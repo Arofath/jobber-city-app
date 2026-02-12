@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:jobber_city_app/routes/app_pages.dart';
+import 'package:get/get.dart';
+import 'package:jobber_city_app/lib/screens/onboarding.dart';
+import 'package:jobber_city_app/utils/fonts/app_text_style.dart';
 
 void main() {
   runApp(const MainApp());
@@ -10,10 +12,19 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
+    return GetMaterialApp(
       debugShowCheckedModeBanner: false,
-      initialRoute: AppPages.INITIAL,
-      routes: AppPages.routes,
+      theme: ThemeData(
+        scaffoldBackgroundColor: Colors.white,
+        textTheme: TextTheme(
+          displayLarge: AppTextStyles.display,
+          bodyLarge: AppTextStyles.body,
+          bodyMedium: AppTextStyles.body.copyWith(fontSize: 14),
+        ),
+      ),
+      home: Onboarding(),
+      // initialRoute: AppPages.INITIAL,
+      // routes: AppPages.routes,
     );
   }
 }

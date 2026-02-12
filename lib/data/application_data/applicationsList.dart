@@ -1,0 +1,50 @@
+// ignore_for_file: public_member_api_docs, sort_constructors_first
+import 'package:flutter/material.dart';
+
+class Applicationslist {
+  String title;
+  String company;
+  String status;
+  String logo;
+  Color statusColor;
+  Color bgColor;
+  double width;
+  double height;
+  String location;
+  String salary;
+  String jobType;
+  String workStyle;
+
+  Applicationslist({
+    required this.title,
+    required this.company,
+    required this.status,
+    required this.logo,
+    required this.statusColor,
+    required this.bgColor,
+    required this.width,
+    required this.height,
+    required this.location,
+    required this.salary,
+    required this.jobType,
+    required this.workStyle,
+  });
+
+  // factory Constructor
+  factory Applicationslist.fromMap(Map<String, dynamic> data) {
+    return Applicationslist(
+      title: data["title"],
+      company: data["company"],
+      status: data["status"],
+      logo: data["logo"],
+      statusColor: data["statusColor"],
+      bgColor: data["bgColor"],
+      width: data["width"].toDouble(),
+      height: data["height"].toDouble(),
+      location: data["location"] ?? "",
+      salary: data["salary"] ?? "",
+      jobType: data["jobType"] ?? "",
+      workStyle: data["workStyle"] ?? "hehe",
+    );
+  }
+}

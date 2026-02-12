@@ -1,23 +1,355 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:jobber_city_app/controllers/bookmark_controller.dart';
+import 'package:jobber_city_app/data/job_data/job_list.dart';
+import 'package:jobber_city_app/models/job_model.dart';
+import 'package:jobber_city_app/routes/app_routes.dart';
+import 'package:jobber_city_app/screens/home_screen/widget/job_card_widget.dart';
+import 'package:jobber_city_app/utils/greeting_util.dart';
+import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/asset_image.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  final BookmarkController bookmarkController = Get.put(BookmarkController());
+  late List<JobModel> allJobs;
+
+  String selectedCategory = "All";
+
+  @override
+  void initState() {
+    super.initState();
+    allJobs = jobList.map((job) => JobModel.fromMap(job)).toList();
+  }
+
+  // Logic សម្រាប់ច្រោះយកតែការងារណាដែលត្រូវនឹង Category
+  List<JobModel> get filteredJobs {
+    if (selectedCategory == "All") {
+      return allJobs;
+    }
+    return allJobs.where((job) => job.category == selectedCategory).toList();
+  }
+
+  // បង្កើត List នៃឈ្មោះ Category សម្រាប់បង្ហាញលើប៊ូតុង (Unique Categories)
+  List<String> get categories {
+    final distinctCategories = allJobs.map((j) => j.category).toSet().toList();
+    return ["All", ...distinctCategories];
+  }
+
+  @override
   Widget build(BuildContext context) {
+    var height = MediaQuery.of(context).size.height;
+    var width = MediaQuery.of(context).size.width;
     return Scaffold(
-      backgroundColor: Color(0xFFE5E5E5),
-      appBar: AppBar(
-        title: Text('Home Screen'),
-        automaticallyImplyLeading: false,
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(65),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
+            child: _buildAppBar(),
+          ),
+        ),
       ),
-      body: Image.asset(
-        AssetIcon.bookmarkFilled,
-        color: Colors.amber,
-        width: 100,
-        height: 100,
+      body: SafeArea(
+        child: Padding(
+          //padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 16.0),
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: Column(
+              children: [
+                SizedBox(height: 20),
+                _buildSearchField(),
+                SizedBox(height: 20),
+                _buildCardPoster(context),
+                const SizedBox(height: 20),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Recommendation',
+                      style: GoogleFonts.roboto(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    Text(
+                      'See All',
+                      style: GoogleFonts.roboto(
+                        fontSize: 14,
+                        color: AppColors.primaryColor,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _buildRecommendation(height, width),
+                const SizedBox(height: 10),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Recent Jobs',
+                      style: GoogleFonts.roboto(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    InkWell(
+                      onTap: () {
+                        Navigator.of(
+                          context,
+                          rootNavigator: true,
+                        ).pushNamed(AppRoutes.RecentJobScreen);
+                      },
+                      child: Text(
+                        'See All',
+                        style: GoogleFonts.roboto(
+                          fontSize: 14,
+                          color: AppColors.primaryColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _buildCategory(),
+                const SizedBox(height: 10),
+                _buildRecentJobs(width),
+                const SizedBox(height: 10),
+              ],
+            ),
+          ),
+        ),
       ),
+    );
+  }
+
+  SizedBox _buildRecommendation(double height, double width) {
+    return SizedBox(
+      height: height * 0.27,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: allJobs.length,
+        itemBuilder: (context, index) {
+          var job = allJobs[index];
+          return GestureDetector(
+            onTap: () {
+              Navigator.of(
+                context,
+                rootNavigator: true,
+              ).pushNamed(AppRoutes.DetailScreen, arguments: job);
+            },
+            child: Obx(() {
+              bool isSaved = bookmarkController.isSaved(job.id.toString());
+              return JobCardWidget(
+                width: width * 0.82,
+                rightPadding: 16,
+                logoUrl: job.logoUrl,
+                jobTitle: job.jobTitle,
+                companyName: job.companyName,
+                location: job.location,
+                salaryMin: job.salaryMin,
+                salaryMax: job.salaryMax,
+                jobType: job.jobType,
+                workMode: job.workMode,
+                icon: isSaved ? AssetIcon.bookmarkFilled : AssetIcon.bookmark,
+                onTap: () =>
+                    bookmarkController.toggleBookmark(job.id.toString()),
+              );
+            }),
+          );
+        },
+      ),
+    );
+  }
+
+  ListView _buildRecentJobs(double width) {
+    return ListView.builder(
+      shrinkWrap: true,
+      physics: NeverScrollableScrollPhysics(),
+      itemCount: filteredJobs.length,
+      itemBuilder: (context, index) {
+        var job = filteredJobs[index];
+        return Obx(() {
+          bool isSaved = bookmarkController.isSaved(job.id.toString());
+          return GestureDetector(
+            onTap: () {
+              // Navigator.of(
+              //   context,
+              //   rootNavigator: true,
+              // ).pushNamed(AppRoutes.DetailScreen, arguments: job);
+              Get.toNamed(AppRoutes.DetailScreen, arguments: job);
+            },
+            child: JobCardWidget(
+              width: width,
+              logoUrl: job.logoUrl,
+              jobTitle: job.jobTitle,
+              companyName: job.companyName,
+              location: job.location,
+              salaryMin: job.salaryMin,
+              salaryMax: job.salaryMax,
+              jobType: job.jobType,
+              workMode: job.workMode,
+              icon: isSaved ? AssetIcon.bookmarkFilled : AssetIcon.bookmark,
+              onTap: () => bookmarkController.toggleBookmark(job.id.toString()),
+            ),
+          );
+        });
+      },
+    );
+  }
+
+  SizedBox _buildCategory() {
+    return SizedBox(
+      height: 40,
+      child: ListView.builder(
+        scrollDirection: Axis.horizontal,
+        itemCount: categories.length,
+        itemBuilder: (context, index) {
+          String category = categories[index];
+          bool isSelected = selectedCategory == category;
+
+          return GestureDetector(
+            onTap: () {
+              setState(() {
+                selectedCategory = category;
+              });
+            },
+            child: Container(
+              margin: const EdgeInsets.only(right: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              decoration: BoxDecoration(
+                color: isSelected ? AppColors.primaryColor : Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.primaryColor),
+              ),
+              child: Center(
+                child: Text(
+                  category,
+                  style: TextStyle(
+                    color: isSelected ? Colors.white : AppColors.primaryColor,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildCardPoster(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(20),
+      child: Image.asset(AssetImages.poster3, fit: BoxFit.cover),
+    );
+  }
+
+  Widget _buildSearchField() {
+    return InkWell(
+      onTap: () {
+        Navigator.of(
+          context,
+          rootNavigator: true,
+        ).pushNamed(AppRoutes.SearchScreen);
+      },
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        decoration: BoxDecoration(
+          color: AppColors.textfieldfillcolor,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            Image.asset(AssetIcon.search, height: 25),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                'Search for jobs or companies',
+                style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
+              ),
+            ),
+            Image.asset(
+              AssetIcon.filter,
+              height: 25,
+              color: AppColors.primaryColor,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAppBar() {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 28,
+          backgroundImage: NetworkImage(
+            'https://plus.unsplash.com/premium_photo-1689568126014-06fea9d5d341?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cHJvZmlsZXxlbnwwfHwwfHx8MA%3D%3D',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              GreetingUtil.getGreeting(),
+              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+            ),
+            Text(
+              'John Does',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          ],
+        ),
+        Spacer(),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            InkWell(
+              onTap: () {
+                Navigator.of(
+                  context,
+                  rootNavigator: true,
+                ).pushNamed(AppRoutes.NotificationScreen);
+              },
+              child: Container(
+                padding: EdgeInsets.all(16),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  border: Border.all(color: Colors.grey.shade300),
+                  shape: BoxShape.circle,
+                ),
+                child: Image.asset(AssetIcon.notifications),
+              ),
+            ),
+            Positioned(
+              right: 19,
+              top: 15,
+              child: Container(
+                width: 8,
+                height: 8,
+                decoration: BoxDecoration(
+                  color: Colors.red,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

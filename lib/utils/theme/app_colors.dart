@@ -8,7 +8,7 @@ class AppColors {
 
   // Text Color
   static const Color textPrimary = Color(0xFF212121);
-  static const Color textSecondary = Color(0xFFB4B4B4);
+  static const Color textSecondary = Color(0xFF616161);
   static const Color textWhite = Color(0xFFFFFFFF);
 
   //Backgorund Color
@@ -17,7 +17,7 @@ class AppColors {
   static const Color primarybackground = Color(0xFFBDBDBD);
 
   // For text fields
-  static const Color textfieldfillcolor = Color(0xFFFAFAFA);
+  static const Color textfieldfillcolor = Color(0xFFF5F5F5);
   static const Color textfieldselected = Color(0xFFEEF4FF);
 
   // Button Color

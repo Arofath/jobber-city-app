@@ -9,7 +9,13 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  get: ^4.7.3
+  google_fonts: ^8.0.0
+  lottie: ^3.3.2
   persistent_bottom_nav_bar: ^6.2.1
+  shared_preferences: ^2.5.4
+  iconsax: ^0.0.8
+  smooth_page_indicator: ^2.0.1
 
 dev_dependencies:
   flutter_test:
@@ -20,4 +26,8 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/card/
     - assets/icons/
+    - assets/logos/
+    - assets/lotties/
+    - assets/img/onBoarding_images/
