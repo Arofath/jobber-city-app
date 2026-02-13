@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:jobber_city_app/lib/screens/onboarding.dart';
+import 'package:jobber_city_app/routes/app_pages.dart';
 import 'package:jobber_city_app/utils/fonts/app_text_style.dart';
 
 void main() {
@@ -22,9 +22,9 @@ class MainApp extends StatelessWidget {
           bodyMedium: AppTextStyles.body.copyWith(fontSize: 14),
         ),
       ),
-      home: Onboarding(),
-      // initialRoute: AppPages.INITIAL,
-      // routes: AppPages.routes,
+      // home: Onboarding(),
+      initialRoute: AppPages.INITIAL,
+      routes: AppPages.routes,
     );
   }
 }

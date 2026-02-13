@@ -22,7 +22,17 @@ class AssetIcon {
   static const String placeholder = "assets/icons/placeholder.png";
   static const String transfer = "assets/icons/transfer.png";
   static const String telegram = "assets/icons/telegram.png";
+  static const String email = "assets/icons/email.png";
+  static const String lock = "assets/icons/lock.png";
+
+  // Social Media
+  static const String facebook = "assets/icons/facebook.png";
+  static const String google = "assets/icons/google.png";
+  static const String apple = "assets/icons/apple.png";
 
   static const String arrowBack1 = "assets/icons/arrow-back1.png";
   static const String arrowBack2 = "assets/icons/arrow-back2.png";
+
+  // App Icons
+  static const String logo = "assets/logos/jbc.png";
 }
