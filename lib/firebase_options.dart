@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -28,10 +25,7 @@ class DefaultFirebaseOptions {
       case TargetPlatform.iOS:
         return ios;
       case TargetPlatform.macOS:
-        throw UnsupportedError(
-          'DefaultFirebaseOptions have not been configured for macos - '
-          'you can reconfigure this by running the FlutterFire CLI again.',
-        );
+        return macos;
       case TargetPlatform.windows:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for windows - '
@@ -63,6 +57,30 @@ class DefaultFirebaseOptions {
     messagingSenderId: '758938555394',
     projectId: 'jobber-city',
     storageBucket: 'jobber-city.firebasestorage.app',
+    androidClientId: '758938555394-s4jcpr9amqjbd07ifuldjenir54p7etq.apps.googleusercontent.com',
+    iosClientId: '758938555394-dkmaguutepjj89uju1qvololsmr223dq.apps.googleusercontent.com',
     iosBundleId: 'com.example.jobberCityApp',
   );
+
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyBeQW-P1qjWTk2iT-qrvmLhxhROvox9M50',
+    appId: '1:758938555394:web:8105216b9a2e04a642831b',
+    messagingSenderId: '758938555394',
+    projectId: 'jobber-city',
+    authDomain: 'jobber-city.firebaseapp.com',
+    storageBucket: 'jobber-city.firebasestorage.app',
+    measurementId: 'G-G99W65FRBB',
+  );
+
+  static const FirebaseOptions macos = FirebaseOptions(
+    apiKey: 'AIzaSyDDrR7U-TKIGHrdhR3827RGk79iaFPEw_4',
+    appId: '1:758938555394:ios:e8d0fc77afbd1d9142831b',
+    messagingSenderId: '758938555394',
+    projectId: 'jobber-city',
+    storageBucket: 'jobber-city.firebasestorage.app',
+    androidClientId: '758938555394-s4jcpr9amqjbd07ifuldjenir54p7etq.apps.googleusercontent.com',
+    iosClientId: '758938555394-dkmaguutepjj89uju1qvololsmr223dq.apps.googleusercontent.com',
+    iosBundleId: 'com.example.jobberCityApp',
+  );
+
 }

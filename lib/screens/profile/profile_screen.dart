@@ -52,7 +52,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   final List<Map<String, dynamic>> profileData = [
     {
-      'icons': AssetIcon.profile,
+      'icons': AssetIcon.profileFilled,
       'title': 'Contact Information',
       'size': 26.0,
       'route': AppRoutes.editContactInfo,

@@ -12,7 +12,20 @@
           "package_name": "com.example.jobber_city_app"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "758938555394-s4jcpr9amqjbd07ifuldjenir54p7etq.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.jobber_city_app",
+            "certificate_hash": "b98c6ca1029fe2b3f953038aec3f8286ce7cb05f"
+          }
+        },
+        {
+          "client_id": "758938555394-ji6bjrg6fmqnl9gst9m307g4qdf3co79.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyA7L04B0wkjCyIvQ0y-cjdTfo_TEwlqu8w"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "758938555394-ji6bjrg6fmqnl9gst9m307g4qdf3co79.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "758938555394-dkmaguutepjj89uju1qvololsmr223dq.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.jobberCityApp"
+              }
+            }
+          ]
         }
       }
     }
