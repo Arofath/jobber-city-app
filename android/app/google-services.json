@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "758938555394",
+    "project_id": "jobber-city",
+    "storage_bucket": "jobber-city.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:758938555394:android:7fcad9aa78d4ce8442831b",
+        "android_client_info": {
+          "package_name": "com.example.jobber_city_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7L04B0wkjCyIvQ0y-cjdTfo_TEwlqu8w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

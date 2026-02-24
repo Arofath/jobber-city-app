@@ -1,27 +1,26 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:jobber_city_app/models/filter_option_model.dart';
-import 'package:jobber_city_app/utils/theme/app_colors.dart';
+import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/filter_controller.dart';
+
+import '../../controllers/city_controller.dart';
 
 class FilterOptionScreen extends StatefulWidget {
   const FilterOptionScreen({super.key});
 
   @override
-  FilterOptionScreenState createState() => FilterOptionScreenState();
+  State<FilterOptionScreen> createState() => _FilterOptionScreenState();
 }
 
-class FilterOptionScreenState extends State<FilterOptionScreen> {
-  Set<String> selectedIds = {"jl_associate", "jl_mid", "et_full"};
-  String selectedWorkTypeId = "wt_onsite";
-  RangeValues _currentRangeValues = const RangeValues(5000, 10000);
-  final String _selectedLocation = "Cambodia";
-  String _salaryPeriod = "per month";
-
+class _FilterOptionScreenState extends State<FilterOptionScreen> {
+  final cityController = Get.put(CityController());
   @override
   Widget build(BuildContext context) {
+    final controller = Get.put(FilterController());
+
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
+        scrolledUnderElevation: 0,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
           icon: const Icon(Icons.close, color: Colors.black),
@@ -37,19 +36,50 @@ class FilterOptionScreenState extends State<FilterOptionScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildSalarySection(), // ផ្នែកទីតាំង និងប្រាក់ខែ
+            _buildSalarySection(context, controller), // ផ្នែកទីតាំង និងប្រាក់ខែ
             const SizedBox(height: 12),
-            // Loop បង្ហាញ Sections ទាំងអស់ពី List របស់អ្នក
-            ...filterSections.map((section) => _buildExpansionCard(section)),
+            _buildDynamicSection("Work Type", [
+              "Onsite",
+              "Remote",
+            ], controller), // Dynamic
+            _buildDynamicSection(
+              "Job Level",
+              controller.dynamicJobLevels,
+              controller,
+            ),
+            _buildDynamicSection(
+              "Employment Type",
+              controller.dynamicEmploymentTypes,
+              controller,
+            ),
+            _buildDynamicSection(
+              "Experience",
+              controller.dynamicJobExperiences,
+              controller,
+            ),
+            _buildDynamicSection(
+              "Education",
+              controller.dynamicEducations,
+              controller,
+            ),
+            _buildDynamicSection(
+              "Job Function",
+              controller.dynamicJobFunctions,
+              controller,
+            ),
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomAction(),
+      bottomNavigationBar: _buildBottomAction(controller), // ប៊ូតុង Apply
     );
   }
 
-  // Widget សម្រាប់ជម្រើសនីមួយៗដែលប្រើ ExpansionTile ធម្មតា
-  Widget _buildExpansionCard(FilterSection section) {
+  // Design Expansion Card ដូចកូដចាស់
+  Widget _buildDynamicSection(
+    String title,
+    List<String> options,
+    FilterController controller,
+  ) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
@@ -57,51 +87,25 @@ class FilterOptionScreenState extends State<FilterOptionScreen> {
         color: Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: Color(0xffEEEEEE)),
+          side: const BorderSide(color: Color(0xffEEEEEE)),
         ),
         child: Theme(
-          data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+          data: ThemeData().copyWith(dividerColor: Colors.transparent),
           child: ExpansionTile(
             maintainState: true,
             title: Text(
-              section.title,
+              title,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
             ),
-            children: section.options.map((option) {
-              // បើជាផ្នែក Work Type ឱ្យបង្ហាញ RadioListTile
-              if (section.title == "Work Type") {
-                return RadioListTile<String>(
-                  title: Text(
-                    option.label,
-                    style: const TextStyle(fontSize: 14),
-                  ),
-                  activeColor: AppColors.primaryColor,
-                  value: option.id,
-                  groupValue:
-                      selectedWorkTypeId, // តម្លៃដែលកំពុងជ្រើសរើសបច្ចុប្បន្ន
-                  onChanged: (String? value) {
-                    setState(() {
-                      selectedWorkTypeId = value!;
-                    });
-                  },
-                );
-              }
-
-              // ក្រៅពីនោះបង្ហាញ CheckboxListTile ធម្មតា
-              return CheckboxListTile(
-                controlAffinity: ListTileControlAffinity.leading,
-                activeColor: AppColors.primaryColor,
-                title: Text(option.label, style: const TextStyle(fontSize: 16)),
-                value: selectedIds.contains(option.id),
-                onChanged: (isChecked) {
-                  setState(() {
-                    if (isChecked == true) {
-                      selectedIds.add(option.id);
-                    } else {
-                      selectedIds.remove(option.id);
-                    }
-                  });
-                },
+            children: options.map((option) {
+              return Obx(
+                () => CheckboxListTile(
+                  controlAffinity: ListTileControlAffinity.leading,
+                  activeColor: const Color(0xFF246AFD),
+                  title: Text(option, style: const TextStyle(fontSize: 16)),
+                  value: controller.selectedIds.contains(option),
+                  onChanged: (val) => controller.toggleSelection(option),
+                ),
               );
             }).toList(),
           ),
@@ -110,7 +114,11 @@ class FilterOptionScreenState extends State<FilterOptionScreen> {
     );
   }
 
-  Widget _buildSalarySection() {
+  // ផ្នែក Salary & Location Design
+  Widget _buildSalarySection(
+    BuildContext context,
+    FilterController controller,
+  ) {
     return Card(
       elevation: 0,
       color: Colors.white,
@@ -128,49 +136,20 @@ class FilterOptionScreenState extends State<FilterOptionScreen> {
           ),
           childrenPadding: const EdgeInsets.all(16),
           children: [
-            TextField(
-              readOnly: true,
-              decoration: InputDecoration(
-                hintText: _selectedLocation,
-                hintStyle: const TextStyle(color: Colors.black),
-                prefixIcon: const Icon(Icons.location_on, color: Colors.black),
-                filled: true,
-                fillColor: Colors.grey.shade50,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-              ),
-            ),
+            _buildLocationPicker(context, controller),
             const SizedBox(height: 20),
-            RangeSlider(
-              values: _currentRangeValues,
-              min: 0,
-              max: 50000,
-              divisions: 50,
-              activeColor: AppColors.primaryColor,
-              inactiveColor: Colors.grey.shade300,
-              labels: RangeLabels(
-                "\$${_currentRangeValues.start.toInt()}k",
-                "\$${_currentRangeValues.end.toInt()}k",
-              ),
-              onChanged: (val) => setState(() => _currentRangeValues = val),
-            ),
-            const SizedBox(height: 10),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(
-                color: Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: DropdownButton<String>(
-                value: _salaryPeriod,
-                isExpanded: true,
-                underline: const SizedBox(),
-                items: ["per month", "per year"]
-                    .map((e) => DropdownMenuItem(value: e, child: Text(e)))
-                    .toList(),
-                onChanged: (val) => setState(() => _salaryPeriod = val!),
+            Obx(
+              () => RangeSlider(
+                values: controller.currentRangeValues.value,
+                min: 0,
+                max: 50000,
+                divisions: 50,
+                activeColor: const Color(0xFF246AFD),
+                labels: RangeLabels(
+                  "\$${controller.currentRangeValues.value.start.toInt()}k",
+                  "\$${controller.currentRangeValues.value.end.toInt()}k",
+                ),
+                onChanged: (val) => controller.currentRangeValues.value = val,
               ),
             ),
           ],
@@ -179,52 +158,137 @@ class FilterOptionScreenState extends State<FilterOptionScreen> {
     );
   }
 
-  Widget _buildBottomAction() {
+  // ប៊ូតុង Reset & Apply
+  Widget _buildBottomAction(FilterController controller) {
     return Container(
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: Colors.grey.shade100)),
-      ),
       child: Row(
         children: [
           Expanded(
             child: OutlinedButton(
-              onPressed: () => setState(() => selectedIds.clear()),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.primaryColor.withOpacity(0.05),
-                side: BorderSide.none,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 15),
-              ),
-              child: const Text(
-                "Reset",
-                style: TextStyle(color: AppColors.primaryColor),
-              ),
+              onPressed: controller.resetFilters,
+              child: const Text("Reset"),
             ),
           ),
           const SizedBox(width: 15),
           Expanded(
             child: ElevatedButton(
               onPressed: () {
-                if (kDebugMode) {
-                  print("Selected IDs: $selectedIds");
-                }
+                // បញ្ជូនទិន្នន័យទៅ HomeScreen
+                Get.back(
+                  result: {
+                    "province": controller.currentLocation.value,
+                    "salaryRange": controller.currentRangeValues.value,
+                    "selectedIds": controller.selectedIds.toSet(),
+                  },
+                );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primaryColor,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(25),
-                ),
-                padding: const EdgeInsets.symmetric(vertical: 15),
+                backgroundColor: const Color(0xFF246AFD),
               ),
               child: const Text("Apply", style: TextStyle(color: Colors.white)),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  // មុខងារជ្រើសរើសទីតាំង
+  Widget _buildLocationPicker(
+    BuildContext context,
+    FilterController controller,
+  ) {
+    return InkWell(
+      onTap: () => _showLocationBottomSheet(context, controller),
+      child: Container(
+        padding: const EdgeInsets.all(15),
+        decoration: BoxDecoration(
+          color: Colors.grey.shade50,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.location_on),
+            const SizedBox(width: 10),
+            Obx(
+              () => Text(
+                controller.currentLocation.value,
+                style: const TextStyle(color: Colors.black),
+              ),
+            ),
+            const Spacer(),
+            const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showLocationBottomSheet(
+    BuildContext context,
+    FilterController controller,
+  ) {
+    // ទាញយក CityController ដែលមានស្រាប់
+
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return Container(
+          height: MediaQuery.of(context).size.height * 0.7,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const Text(
+                "Select Province",
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              ),
+              const Divider(),
+              Expanded(
+                child: ListView.builder(
+                  // ប្រើបញ្ជីខេត្តពី CityController ផ្ទាល់
+                  itemCount: cityController.provinces.length,
+                  itemBuilder: (context, index) {
+                    final provinceName = cityController.provinces[index];
+                    return Obx(() {
+                      final isSelected =
+                          controller.currentLocation.value == provinceName;
+                      return ListTile(
+                        leading: Icon(
+                          Icons.location_city,
+                          color: isSelected
+                              ? const Color(0xFF246AFD)
+                              : Colors.grey,
+                        ),
+                        title: Text(
+                          provinceName,
+                          style: TextStyle(
+                            color: isSelected
+                                ? const Color(0xFF246AFD)
+                                : Colors.black,
+                            fontWeight: isSelected
+                                ? FontWeight.bold
+                                : FontWeight.normal,
+                          ),
+                        ),
+                        onTap: () {
+                          // Update តម្លៃក្នុង FilterController
+                          controller.currentLocation.value = provinceName;
+                          Navigator.pop(context);
+                        },
+                      );
+                    });
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

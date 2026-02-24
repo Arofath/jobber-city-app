@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/auth_screen/widget/custom_text_field.dart';
 import 'package:jobber_city_app/utils/fonts/app_text_style.dart';
@@ -14,95 +15,133 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
+  final _authController = Get.find<AuthController>();
+  final emailCtrl = TextEditingController();
+  final passwordCtrl = TextEditingController();
   bool _isRememberMe = false;
+
+  @override
+  void dispose() {
+    emailCtrl.dispose();
+    passwordCtrl.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: Colors.white,
-      body: Form(
-        child: Padding(
-          padding: const EdgeInsets.all(16.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Image.asset(AssetIcon.logo, height: 250, width: 250),
-              const Text(
-                "Login To Your Account",
-                style: TextStyle(
-                  fontSize: AppTextStyles.sizeDisplay,
-                  fontWeight: FontWeight.bold,
+      body: Obx(() {
+        return Stack(
+          children: [
+            Form(
+              child: Padding(
+                padding: const EdgeInsets.all(16.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Image.asset(AssetIcon.logo, height: 250, width: 250),
+                    const Text(
+                      "Login To Your Account",
+                      style: TextStyle(
+                        fontSize: AppTextStyles.sizeDisplay,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    CustomTextField(
+                      hintText: "Email",
+                      prefixIcon: AssetIcon.email,
+                      controller: emailCtrl,
+                    ),
+                    const SizedBox(height: 20),
+                    CustomTextField(
+                      hintText: "Password",
+                      prefixIcon: AssetIcon.lock,
+                      isPassword: true,
+                      controller: passwordCtrl,
+                    ),
+                    const SizedBox(height: 20),
+                    _buildRememberMe(),
+                    const SizedBox(height: 20),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.primaryColor,
+                        minimumSize: const Size(double.infinity, 52),
+                      ),
+                      onPressed: () {
+                        _authController.loginLocal(
+                          email: emailCtrl.text.trim(),
+                          password: passwordCtrl.text.trim(),
+                        );
+                      },
+                      child: const Text(
+                        "Sign In",
+                        style: TextStyle(color: Colors.white, fontSize: 16),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Divider(
+                            color: AppColors.textSecondary.withValues(
+                              alpha: 0.4,
+                            ),
+                            thickness: 1,
+                          ),
+                        ),
+                        const Text("  Or Continue With  "),
+                        Expanded(
+                          child: Divider(
+                            color: AppColors.textSecondary.withValues(
+                              alpha: 0.4,
+                            ),
+                            thickness: 1,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        _buildSocialMedia(AssetIcon.facebook),
+                        GestureDetector(
+                          onTap: () {
+                            _authController.loginWithGoogle();
+                          },
+                          child: _buildSocialMedia(AssetIcon.google),
+                        ),
+                        _buildSocialMedia(AssetIcon.apple),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text("Don't have an account?"),
+                        TextButton(
+                          onPressed: () {
+                            Get.toNamed(AppRoutes.RegisterScreen);
+                          },
+                          child: const Text(
+                            "Sign Up",
+                            style: TextStyle(color: AppColors.primaryColor),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 20),
-              CustomTextField(hintText: "Email", prefixIcon: AssetIcon.email),
-              const SizedBox(height: 20),
-              CustomTextField(
-                hintText: "Password",
-                prefixIcon: AssetIcon.lock,
-                isPassword: true,
-              ),
-              const SizedBox(height: 20),
-              _buildRememberMe(),
-              const SizedBox(height: 20),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryColor,
-                  minimumSize: const Size(double.infinity, 52),
-                ),
-                onPressed: () {},
-                child: const Text(
-                  "Sign In",
-                  style: TextStyle(color: Colors.white, fontSize: 16),
-                ),
-              ),
-              const SizedBox(height: 20),
-              Row(
-                children: [
-                  Expanded(
-                    child: Divider(
-                      color: AppColors.textSecondary.withValues(alpha: 0.4),
-                      thickness: 1,
-                    ),
-                  ),
-                  const Text("  Or Continue With  "),
-                  Expanded(
-                    child: Divider(
-                      color: AppColors.textSecondary.withValues(alpha: 0.4),
-                      thickness: 1,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  _buildSocialMedia(AssetIcon.facebook),
-                  _buildSocialMedia(AssetIcon.google),
-                  _buildSocialMedia(AssetIcon.apple),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Text("Don't have an account?"),
-                  TextButton(
-                    onPressed: () {
-                      Get.toNamed(AppRoutes.RegisterScreen);
-                    },
-                    child: const Text(
-                      "Sign Up",
-                      style: TextStyle(color: AppColors.primaryColor),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
+            ),
+            if (_authController.isLoading.value)
+              const Center(child: CircularProgressIndicator()),
+          ],
+        );
+      }),
     );
   }
 

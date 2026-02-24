@@ -4,7 +4,7 @@ import 'package:jobber_city_app/screens/application_screen/application_screen.da
 import 'package:jobber_city_app/screens/bookmark_screen/bookmark_screen.dart';
 import 'package:jobber_city_app/screens/home_screen/home_screen.dart';
 import 'package:jobber_city_app/screens/message_screen/message_screen.dart';
-import 'package:jobber_city_app/screens/profile_screen/profile_screen.dart';
+import 'package:jobber_city_app/screens/profile/profile_screen.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';

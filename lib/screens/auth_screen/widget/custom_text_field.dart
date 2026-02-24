@@ -70,7 +70,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
             widget.prefixIcon!,
             height: 20,
             width: 20,
-            color: _focusNode.hasFocus ? AppColors.primaryColor : Colors.black,
+            color: _focusNode.hasFocus
+                ? AppColors.primaryColor
+                : AppColors.textSecondary,
           ),
         ),
 

@@ -1,3 +1,14 @@
+class ContactModel {
+  final String type;
+  final String value;
+
+  ContactModel({required this.type, required this.value});
+
+  factory ContactModel.fromMap(Map<String, dynamic> map) {
+    return ContactModel(type: map['type'] ?? '', value: map['value'] ?? '');
+  }
+}
+
 class JobModel {
   final int id;
   final String jobTitle;
@@ -25,6 +36,14 @@ class JobModel {
   final List<String> requiredSkills;
   final String aboutCompany;
 
+  final String? workingHours; // សម្រាប់បង្ហាញទូទៅ (ឧទាហរណ៍: 8:00 AM - 5:00 PM)
+  final String? workingDays;
+  // បន្ថែមលក្ខខណ្ឌពិសេសសម្រាប់ថ្ងៃសៅរ៍ ឬថ្ងៃផ្សេងៗ
+  final Map<String, String>? specificSchedule;
+  // Ex: {"Saturday": "8:00 AM - 12:00 PM", "Holiday": "Closed"}
+  // ផ្នែកទំនាក់ទំនង (Contact)
+  final List<ContactModel>? contacts;
+
   JobModel({
     required this.id,
     required this.jobTitle,
@@ -49,6 +68,10 @@ class JobModel {
     required this.perksAndBenefits,
     required this.requiredSkills,
     required this.aboutCompany,
+    required this.workingHours,
+    required this.workingDays,
+    this.specificSchedule,
+    required this.contacts,
   });
 
   factory JobModel.fromMap(Map<String, dynamic> map) {
@@ -63,24 +86,47 @@ class JobModel {
       salaryPeriod: map['salaryPeriod'] ?? 'per month',
       jobType: map['timeType'] ?? '',
       workMode: map['workMode'] ?? '',
-      category: map['category'] ?? "General",
+      // បន្ថែមការឆែកទាំងអក្សរតូចធំ ដើម្បីកុំឱ្យចេញតែ 'General'
+      category: (map['category'] ?? map['Category'] ?? 'General').toString(),
       isSaved: map['isSaved'] ?? false,
-
-      // Map ទិន្នន័យថ្មី
       vacancy: map['vacancy'] ?? 0,
       website: map['website'] ?? '',
       jobLevel: map['jobLevel'] ?? '',
       experience: map['experience'] ?? '',
       education: map['education'] ?? '',
       postedAt: map['postedAt'] ?? '',
-      // បំប្លែង List<dynamic> ទៅជា List<String>
-      jobDescription: List<String>.from(map['jobDescription'] ?? []),
-      minimumQualifications: List<String>.from(
-        map['minimumQualifications'] ?? [],
-      ),
-      perksAndBenefits: List<String>.from(map['perksAndBenefits'] ?? []),
-      requiredSkills: List<String>.from(map['requiredSkills'] ?? []),
+
+      jobDescription: (map['jobDescription'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+      minimumQualifications: (map['minimumQualifications'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+      perksAndBenefits: (map['perksAndBenefits'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+      requiredSkills: (map['requiredSkills'] as List? ?? [])
+          .map((e) => e.toString())
+          .toList(),
+
       aboutCompany: map['about'] ?? '',
+      workingHours: map['workingHours'], // ទុកឱ្យ null បើគ្មានទិន្នន័យ
+      workingDays: map['workingDays'], // ទុកឱ្យ null បើគ្មានទិន្នន័យ
+
+      specificSchedule:
+          map['specificSchedule'] is List &&
+              (map['specificSchedule'] as List).isNotEmpty
+          ? {
+              for (var item in (map['specificSchedule'] as List))
+                if (item is Map)
+                  item['day']?.toString() ?? 'Special':
+                      item['hours']?.toString() ?? '',
+            }
+          : null,
+
+      contacts: (map['contacts'] as List? ?? [])
+          .map((x) => ContactModel.fromMap(x is Map<String, dynamic> ? x : {}))
+          .toList(),
     );
   }
 }

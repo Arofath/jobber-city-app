@@ -1,5 +1,10 @@
 class AppRoutes {
   static const SplashScreen = "/splash-screen";
+  static const OnboardingScreen = "/onboarding-screen";
+
+  static const CityBlankScreen = "/city-blank-screen";
+  static const ChooseJobScreen = "/choose-job-screen";
+  static const SelectExpertiseScreen = "/select-expertise-screen";
 
   static const LoginScreen = "/login-screen";
   static const RegisterScreen = "/register-screen";
@@ -14,10 +19,50 @@ class AppRoutes {
   static const NotificationScreen = "/notification-screen";
   static const RecentJobScreen = "/recent-job-screen";
   static const SearchScreen = "/search-screen";
+  static const FilterOptionScreen = "/filter-option-screen";
 
   static const DetailScreen = "/job-detail-screen";
 
   // Application Screen
   static const ApplicationStage = "/application-stage";
   static const SaveJobScreen = "/save-job-screen";
+
+  // ====================== Setting Routes ======================
+  static const String setting = '/setting_screen';
+  static const String jobSeekingStatus = '/job_seeking_status';
+  static const String personalInfo = '/personal_info';
+  static const String linkededAccount = '/linked_account';
+  static const String notification = '/notification';
+  static const String security = '/security';
+  static const String helpCenter = '/help_center';
+  static const String inviteFriends = '/invite_friends';
+  static const String deactivateAccount = '/deactivate_account';
+  static const String customerSevice = '/customer_service';
+
+  // ====================== Account Setup Routes ======================
+  static const String cityBlank = '/city_blank';
+  static const String chosseJob = '/choose_job';
+  static const String selectExpertise = '/select_expertise';
+  static const String fillYourProfile = '/fill_your_profile';
+
+  // ====================== Profile Routes ======================
+  static const String profile = '/profile';
+  static const String editProfile = '/edit_profile';
+  static const String editContactInfo = '/edit_contact_info';
+  static const String summary = '/summary';
+  static const String exectedSalary = '/exected_salary';
+  static const String workExperience = '/work_experience';
+  static const String education = '/education';
+  static const String project = '/project';
+  static const String certifiAndLicen = '/certifi_and_licen';
+  static const String volunteeringExper = '/volunteering_exper';
+  static const String professionalExams = '/professional_exams';
+  static const String awardsAchievements = '/awards_achievements';
+  static const String seminarsTrainings = '/seminars_trainings';
+  static const String organizationActivities = '/organization_activities';
+  static const String languages = '/languages';
+  static const String skill = '/skill';
+  static const String affiliations = '/affiliations';
+  static const String references = '/references';
+  static const String cvAndResume = '/cv_and_resume';
 }
