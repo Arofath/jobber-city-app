@@ -21,11 +21,7 @@ List<Map<String, dynamic>> jobList = [
     "workingDays": "Mon - Sat",
     "workingHours": "8:00 AM - 5:00 PM",
     "specificSchedule": [
-      {
-        "day": "Saturday",
-        "hours": "8:00 AM - 12:00 PM",
-        "note": "Half day work",
-      },
+      {"day": "Saturday", "hours": "8:00 AM - 12:00 PM"},
     ],
     "contacts": [
       {"type": "Email", "value": "careers@google.com"},
@@ -134,7 +130,7 @@ List<Map<String, dynamic>> jobList = [
     "salaryMax": 15000,
     "salaryPeriod": "per month",
     "timeType": "Part Time",
-    "workMode": "On-site",
+    "workMode": "Onsite",
     "category": "Design",
     "isSaved": true,
     "vacancy": 1,
@@ -252,7 +248,7 @@ List<Map<String, dynamic>> jobList = [
     "salaryMax": 25000,
     "salaryPeriod": "per month",
     "timeType": "Full Time",
-    "workMode": "On-site",
+    "workMode": "Onsite",
     "category": "Technology",
     "isSaved": true,
     "vacancy": 4,
@@ -262,7 +258,7 @@ List<Map<String, dynamic>> jobList = [
     "education": "Bachelor's Degree",
     "postedAt": "Posted 4 days ago, ends in 15 Jul.",
 
-    // --- ផ្នែកម៉ោងធ្វើការ (On-site ធ្វើការ ៥ ថ្ងៃកន្លះ) ---
+    // --- ផ្នែកម៉ោងធ្វើការ (Onsite ធ្វើការ ៥ ថ្ងៃកន្លះ) ---
     "workingDays": "Mon - Sat",
     "workingHours": "8:30 AM - 5:30 PM",
     "specificSchedule": [
@@ -371,7 +367,7 @@ List<Map<String, dynamic>> jobList = [
     "salaryMax": 18000,
     "salaryPeriod": "per month",
     "timeType": "Full Time",
-    "workMode": "On-site",
+    "workMode": "Onsite",
     "category": "Marketing",
     "isSaved": false,
     "vacancy": 2,
@@ -381,7 +377,7 @@ List<Map<String, dynamic>> jobList = [
     "education": "Bachelor's Degree",
     "postedAt": "Posted 1 week ago, ends in 30 Aug.",
 
-    // --- ផ្នែកម៉ោងធ្វើការ (On-site ធ្វើការ ៥ ថ្ងៃកន្លះ) ---
+    // --- ផ្នែកម៉ោងធ្វើការ (Onsite ធ្វើការ ៥ ថ្ងៃកន្លះ) ---
     "workingDays": "Mon - Sat",
     "workingHours": "8:00 AM - 5:00 PM",
     "specificSchedule": [
@@ -469,7 +465,7 @@ List<Map<String, dynamic>> jobList = [
       "Record of published research or significant industry impact.",
     ],
     "perksAndBenefits": [
-      "On-site Meals (For Office Visits)",
+      "Onsite Meals (For Office Visits)",
       "Wellness Program",
       "Relocation Support",
       "Full Remote Flexibility",
@@ -546,7 +542,7 @@ List<Map<String, dynamic>> jobList = [
     "salaryMax": 26000,
     "salaryPeriod": "per month",
     "timeType": "Full Time",
-    "workMode": "On-site",
+    "workMode": "Onsite",
     "category": "Engineering",
     "isSaved": true,
     "vacancy": 6,
@@ -556,7 +552,7 @@ List<Map<String, dynamic>> jobList = [
     "education": "Bachelor's Degree",
     "postedAt": "Posted 6 days ago, ends in 10 Sep.",
 
-    // --- ផ្នែកម៉ោងធ្វើការ (On-site ធ្វើការ ៥ ថ្ងៃកន្លះ) ---
+    // --- ផ្នែកម៉ោងធ្វើការ (Onsite ធ្វើការ ៥ ថ្ងៃកន្លះ) ---
     "workingDays": "Mon - Sat",
     "workingHours": "8:30 AM - 5:30 PM",
     "specificSchedule": [

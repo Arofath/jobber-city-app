@@ -82,7 +82,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
                       location: job.location,
                       salaryMin: job.salaryMin,
                       salaryMax: job.salaryMax,
-                      jobType: job.jobType,
+                      jobType: job.timeType,
                       workMode: job.workMode,
                       icon: AssetIcon.bookmarkFilled,
                       onTap: () => _showRemoveConfirmation(

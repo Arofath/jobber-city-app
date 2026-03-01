@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/filter_controller.dart';
+import 'package:jobber_city_app/utils/theme/app_colors.dart';
 
 import '../../controllers/city_controller.dart';
 
@@ -12,11 +13,12 @@ class FilterOptionScreen extends StatefulWidget {
 }
 
 class _FilterOptionScreenState extends State<FilterOptionScreen> {
+  // ១. ផ្លាស់ទី Get.put មកប្រកាសនៅទីនេះ (Level Class) ដើម្បីកុំឱ្យវាកើតឡើងវិញពេល Rebuild
   final cityController = Get.put(CityController());
+  final controller = Get.put(FilterController());
+
   @override
   Widget build(BuildContext context) {
-    final controller = Get.put(FilterController());
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -36,12 +38,14 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildSalarySection(context, controller), // ផ្នែកទីតាំង និងប្រាក់ខែ
+            _buildSalarySection(context, controller),
             const SizedBox(height: 12),
+            // ២. បន្ថែម "All" ទៅក្នុងជម្រើស Work Type
             _buildDynamicSection("Work Type", [
+              "All",
               "Onsite",
               "Remote",
-            ], controller), // Dynamic
+            ], controller),
             _buildDynamicSection(
               "Job Level",
               controller.dynamicJobLevels,
@@ -70,11 +74,11 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomAction(controller), // ប៊ូតុង Apply
+      bottomNavigationBar: _buildBottomAction(controller),
     );
   }
 
-  // Design Expansion Card ដូចកូដចាស់
+  // អនុគមន៍ _buildDynamicSection ទុកដូចដើមគ្មានកែប្រែ
   Widget _buildDynamicSection(
     String title,
     List<String> options,
@@ -114,7 +118,7 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
     );
   }
 
-  // ផ្នែក Salary & Location Design
+  // អនុគមន៍ _buildSalarySection ទុកដូចដើមគ្មានកែប្រែ
   Widget _buildSalarySection(
     BuildContext context,
     FilterController controller,
@@ -127,31 +131,34 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
         side: BorderSide(color: Colors.grey.shade200),
       ),
       child: Theme(
-        data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+        data: ThemeData().copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
           initiallyExpanded: true,
           title: const Text(
             "Location & Salary",
             style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
           ),
-          childrenPadding: const EdgeInsets.all(16),
+          childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
           children: [
             _buildLocationPicker(context, controller),
-            const SizedBox(height: 20),
-            Obx(
-              () => RangeSlider(
-                values: controller.currentRangeValues.value,
-                min: 0,
-                max: 50000,
-                divisions: 50,
-                activeColor: const Color(0xFF246AFD),
-                labels: RangeLabels(
-                  "\$${controller.currentRangeValues.value.start.toInt()}k",
-                  "\$${controller.currentRangeValues.value.end.toInt()}k",
+            const SizedBox(height: 10),
+            const Divider(),
+            ...controller.salaryOptions.map((option) {
+              return Obx(
+                () => RadioListTile<String>(
+                  title: Text(
+                    option['label'],
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                  value: option['label'],
+                  groupValue: controller.selectedSalaryOption.value,
+                  activeColor: const Color(0xFF246AFD),
+                  onChanged: (val) {
+                    controller.selectedSalaryOption.value = val!;
+                  },
                 ),
-                onChanged: (val) => controller.currentRangeValues.value = val,
-              ),
-            ),
+              );
+            }),
           ],
         ),
       ),
@@ -166,19 +173,22 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
         children: [
           Expanded(
             child: OutlinedButton(
+              style: OutlinedButton.styleFrom(
+                side: const BorderSide(color: AppColors.primaryColor),
+              ),
               onPressed: controller.resetFilters,
-              child: const Text("Reset"),
+              child: const Text("Reset", style: TextStyle(color: Colors.black)),
             ),
           ),
           const SizedBox(width: 15),
           Expanded(
             child: ElevatedButton(
               onPressed: () {
-                // បញ្ជូនទិន្នន័យទៅ HomeScreen
+                // ៣. បញ្ជូនតែ ៣ Key នេះទៅបានហើយ ព្រោះ Onsite/Remote វាចូលទៅក្នុង selectedIds បាត់ហើយ
                 Get.back(
                   result: {
                     "province": controller.currentLocation.value,
-                    "salaryRange": controller.currentRangeValues.value,
+                    "salaryLabel": controller.selectedSalaryOption.value,
                     "selectedIds": controller.selectedIds.toSet(),
                   },
                 );
@@ -194,7 +204,7 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
     );
   }
 
-  // មុខងារជ្រើសរើសទីតាំង
+  // អនុគមន៍ _buildLocationPicker ទុកដូចដើមគ្មានកែប្រែ
   Widget _buildLocationPicker(
     BuildContext context,
     FilterController controller,
@@ -225,12 +235,11 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
     );
   }
 
+  // អនុគមន៍ _showLocationBottomSheet ទុកដូចដើមគ្មានកែប្រែ
   void _showLocationBottomSheet(
     BuildContext context,
     FilterController controller,
   ) {
-    // ទាញយក CityController ដែលមានស្រាប់
-
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -250,7 +259,6 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
               const Divider(),
               Expanded(
                 child: ListView.builder(
-                  // ប្រើបញ្ជីខេត្តពី CityController ផ្ទាល់
                   itemCount: cityController.provinces.length,
                   itemBuilder: (context, index) {
                     final provinceName = cityController.provinces[index];
@@ -276,7 +284,6 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
                           ),
                         ),
                         onTap: () {
-                          // Update តម្លៃក្នុង FilterController
                           controller.currentLocation.value = provinceName;
                           Navigator.pop(context);
                         },

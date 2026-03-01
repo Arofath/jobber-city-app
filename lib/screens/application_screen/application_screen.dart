@@ -2,191 +2,228 @@ import 'package:flutter/material.dart';
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
 import 'package:jobber_city_app/data/ds/applications.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
+import 'package:jobber_city_app/screens/application_screen/widget/application/application_card.dart';
+import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
-class ApplicationScreen extends StatelessWidget {
+import 'widget/application/animated_card.dart';
+import 'widget/application/menu_button.dart';
+
+class ApplicationScreen extends StatefulWidget {
   const ApplicationScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final TextEditingController textController = TextEditingController();
-    return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20),
-          child: Form(
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  // top
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        "Application",
-                        style: TextStyle(
-                          fontSize: 30,
-                          color: Colors.black,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+  State<ApplicationScreen> createState() => _ApplicationScreenState();
+}
 
-                      // hamburger Icon
-                      Image.asset(
-                        "assets/images/hamburger.png",
-                        width: 30,
-                        height: 30,
-                        color: Colors.black.withValues(alpha: 0.5),
+class _ApplicationScreenState extends State<ApplicationScreen>
+    with SingleTickerProviderStateMixin {
+  final TextEditingController _searchController = TextEditingController();
+  late AnimationController _animController;
+  String _query = '';
+
+  // Theme colors
+  static const Color _ink = Color(0xFF1A1A1A);
+  static const Color _muted = Color(0xFF8C8C8C);
+
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 600),
+    )..forward();
+    _searchController.addListener(() {
+      setState(() => _query = _searchController.text.toLowerCase());
+    });
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  List<Applicationslist> get _filtered {
+    final all = applicationData
+        .map((e) => Applicationslist.fromMap(e))
+        .toList();
+    if (_query.isEmpty) return all;
+    return all
+        .where(
+          (a) =>
+              a.title.toLowerCase().contains(_query) ||
+              a.company.toLowerCase().contains(_query),
+        )
+        .toList();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final items = _filtered;
+
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Header ──────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          Image.asset(AssetIcon.logo, height: 32),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Applications',
+                            style: TextStyle(
+                              fontSize: 24,
+                              fontWeight: FontWeight.w700,
+                              color: _ink,
+                              letterSpacing: -0.5,
+                              height: 1.1,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 3),
+                      Text(
+                        '${items.length} active',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: _muted,
+                          letterSpacing: 0.2,
+                        ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 20),
-                  // Search
-                  TextField(
-                    controller: textController,
-                    decoration: InputDecoration(
-                      filled: true,
-                      fillColor: Colors.grey.withValues(alpha: 0.3),
-                      prefixIcon: Padding(
-                        padding: const EdgeInsets.only(left: 10),
-                        child: Image.asset("assets/images/search-icon.png"),
-                      ),
-                      hintText: "Search",
-                      enabledBorder: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          width: 2,
-                          color: Colors.transparent,
-                          style: BorderStyle.solid,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      focusedBorder: OutlineInputBorder(
-                        borderSide: BorderSide(
-                          width: 3,
-                          color: Colors.transparent,
-                        ),
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                    ),
-                  ),
+                  MenuButton(),
+                ],
+              ),
+            ),
 
-                  SizedBox(height: 25),
+            const SizedBox(height: 20),
 
-                  ListView.separated(
-                    physics: NeverScrollableScrollPhysics(),
-                    shrinkWrap: true,
+            // ── Search ──────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: _SearchBar(controller: _searchController),
+            ),
 
-                    itemBuilder: (context, index) {
-                      Applicationslist application = Applicationslist.fromMap(
-                        applicationData[index],
-                      );
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Container(
-                            alignment: Alignment.center,
-                            width: 70,
-                            height: 70,
-                            decoration: BoxDecoration(
-                              border: Border.all(
-                                color: Colors.grey,
-                                width: 2,
-                                style: BorderStyle.solid,
-                              ),
-                              borderRadius: BorderRadius.circular(15),
-                            ),
-                            child: Image.asset(
-                              application.logo,
-                              width: application.width,
-                              height: application.height,
-                              // fit: BoxFit.cover,
-                            ),
-                          ),
-                          SizedBox(width: 20),
-                          // info
-                          Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                application.title,
-                                style: TextStyle(
-                                  fontSize: 25,
-                                  color: Colors.black,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              // SizedBox(height: 5),
-                              Text(
-                                application.company,
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  color: Colors.black.withValues(alpha: 0.6),
-                                ),
-                              ),
-                              SizedBox(height: 8),
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: application.bgColor.withValues(
-                                    alpha: 0.5,
-                                  ),
-                                  borderRadius: BorderRadius.circular(15),
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 15,
-                                    vertical: 10,
-                                  ),
-                                  child: Text(
-                                    application.status,
-                                    style: TextStyle(
-                                      fontSize: 17,
-                                      color: application.statusColor,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                          Spacer(),
-                          // Arrow Icon
-                          GestureDetector(
+            const SizedBox(height: 20),
+
+            // ── List ────────────────────────────────────────
+            Expanded(
+              child: items.isEmpty
+                  ? _EmptyState()
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final app = items[index];
+                        final delay = index * 80;
+                        return AnimatedCard(
+                          delay: delay,
+                          child: ApplicationCard(
+                            application: app,
                             onTap: () {
                               Navigator.of(
                                 context,
                                 rootNavigator: true,
                               ).pushNamed(
                                 AppRoutes.ApplicationStage,
-                                arguments: application,
+                                arguments: app,
                               );
                             },
-                            child: Image.asset(
-                              "assets/images/icon_forward.png",
-                              width: 35,
-                              height: 35,
-                            ),
                           ),
-                        ],
-                      );
-                    },
-                    separatorBuilder: (context, index) {
-                      return Column(
-                        children: [
-                          SizedBox(height: 25),
-                          Container(
-                            height: 3,
-                            color: Colors.grey.withValues(alpha: 0.5),
-                          ),
-                          SizedBox(height: 25),
-                        ],
-                      );
-                    },
-                    itemCount: applicationData.length,
-                  ),
-                ],
-              ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SearchBar extends StatelessWidget {
+  final TextEditingController controller;
+  const _SearchBar({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.05),
+            blurRadius: 14,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: TextField(
+        controller: controller,
+        style: const TextStyle(fontSize: 15, color: Color(0xFF1A1A1A)),
+        decoration: InputDecoration(
+          hintText: 'Search jobs or companies…',
+          hintStyle: TextStyle(color: const Color(0xFF8C8C8C), fontSize: 15),
+          prefixIcon: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            child: Image.asset(
+              'assets/images/search-icon.png',
+              width: 18,
+              height: 18,
+              color: const Color(0xFF8C8C8C),
             ),
           ),
+          prefixIconConstraints: const BoxConstraints(
+            minWidth: 48,
+            minHeight: 48,
+          ),
+          contentPadding: const EdgeInsets.symmetric(
+            vertical: 16,
+            horizontal: 4,
+          ),
+          border: InputBorder.none,
+          enabledBorder: InputBorder.none,
+          focusedBorder: InputBorder.none,
         ),
+      ),
+    );
+  }
+}
+
+// ── Empty State ───────────────────────────────────────────────
+class _EmptyState extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.search_off_rounded, size: 48, color: Color(0xFFCCCCCC)),
+          const SizedBox(height: 12),
+          Text(
+            'No results found',
+            style: TextStyle(
+              fontSize: 16,
+              color: Color(0xFF8C8C8C),
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }

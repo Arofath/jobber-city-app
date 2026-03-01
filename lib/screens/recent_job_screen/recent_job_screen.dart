@@ -90,7 +90,7 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
           location: job.location,
           salaryMin: job.salaryMin,
           salaryMax: job.salaryMax,
-          jobType: job.jobType,
+          jobType: job.timeType,
           workMode: job.workMode,
           icon: job.isSaved ? AssetIcon.bookmarkFilled : AssetIcon.bookmark,
         );

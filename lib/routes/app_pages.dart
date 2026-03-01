@@ -3,7 +3,6 @@ import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/account_setup/city_blank_screen.dart';
 import 'package:jobber_city_app/screens/account_setup/select_expertise_screen.dart';
 import 'package:jobber_city_app/screens/application_screen/application_stage.dart';
-import 'package:jobber_city_app/screens/application_screen/save_job_screen.dart';
 import 'package:jobber_city_app/screens/auth_screen/login_screen.dart';
 import 'package:jobber_city_app/screens/auth_screen/register_screen.dart';
 import 'package:jobber_city_app/screens/detail_screen/detail_screen.dart';
@@ -65,7 +64,6 @@ class AppPages {
 
     // Application
     AppRoutes.ApplicationStage: (context) => const ApplicationStage(),
-    AppRoutes.SaveJobScreen: (context) => const SavejobScreem(),
 
     // ====================== Setting ======================
     AppRoutes.setting: (context) => const SettingScreen(),

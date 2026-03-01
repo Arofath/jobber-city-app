@@ -57,9 +57,17 @@ class AuthController extends GetxController {
         authType: 'google',
       );
 
+      // បំបែកឈ្មោះ Google ជា First Name និង Last Name
+      List<String> nameParts =
+          googleUser.displayName?.split(' ') ?? ['Unknown', ''];
+      String fName = nameParts.first;
+      String lName = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
+
       final profile = UserProfileModel(
         userId: googleUser.id,
-        name: googleUser.displayName ?? 'Unknown',
+        firstName: fName, // Andrew
+        lastName: lName, // Ainsley
+        email: googleUser.email, // hhhhh
         photoUrl: googleUser.photoUrl,
       );
 
@@ -70,7 +78,6 @@ class AuthController extends GetxController {
       authData.value = auth;
       profileData.value = profile;
 
-      // បើជាអ្នកប្រើប្រាស់ថ្មី ត្រូវកំណត់ Setup ថា false ដើម្បីឱ្យគាត់ទៅរើស City/Expertise
       if (existingUser == null) {
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool(PrefKeys.isSetupComplete, false);
@@ -86,37 +93,49 @@ class AuthController extends GetxController {
 
   // ៣. មុខងារចុះឈ្មោះ Local
   Future<void> registerLocal({
-    required String name,
+    required String fName, // ប្តូរពី name មក fName
+    required String lName, // បន្ថែម lName
     required String email,
     required String password,
   }) async {
     isLoading.value = true;
     try {
-      // ... (Logic ឆែក Email ដូចដើម)
-
+      // បង្កើត Unique ID សម្រាប់ User
       String uid = DateTime.now().millisecondsSinceEpoch.toString();
+
+      // រៀបចំទិន្នន័យ Auth
       final auth = AuthModel(
         id: uid,
         email: email,
         password: password,
         authType: 'local',
       );
-      final profile = UserProfileModel(userId: uid, name: name);
 
+      // រៀបចំទិន្នន័យ Profile ឱ្យត្រូវតាម Model ថ្មី
+      final profile = UserProfileModel(
+        userId: uid,
+        firstName: fName,
+        lastName: lName,
+        email: email, // បង្ហាញក្នុង Profile
+      );
+
+      // រក្សាទុកក្នុង Database
       await _dbHelper.insertUser(auth.toMap());
       await _dbHelper.insertProfile(profile.toMap());
+
+      // រក្សាទុក Session
       await _saveSession(uid);
 
+      // Update State ក្នុង Controller
       authData.value = auth;
       profileData.value = profile;
 
-      // បន្ទាប់ពីចុះឈ្មោះ ត្រូវរុញទៅកាន់ទំព័រជ្រើសរើសទីក្រុងជាមុនសិន
+      // កំណត់ស្ថានភាព Setup ឱ្យទៅជា False ដើម្បីឱ្យគាត់ទៅរើស City/Expertise បន្ត
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(PrefKeys.isSetupComplete, false);
 
-      Get.offAllNamed(
-        AppRoutes.CityBlankScreen,
-      ); // ប្តូរពី MainScreen មក CityBlankScreen
+      // រុញទៅកាន់ទំព័រ Setup
+      Get.offAllNamed(AppRoutes.CityBlankScreen);
       Get.snackbar("Success", "Account created successfully!");
     } catch (e) {
       Get.snackbar("Registration Error", e.toString());

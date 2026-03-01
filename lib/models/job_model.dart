@@ -18,7 +18,7 @@ class JobModel {
   final double salaryMin;
   final double salaryMax;
   final String salaryPeriod;
-  final String jobType; // Full Time, Part Time, etc.
+  final String timeType; // Full Time, Part Time, etc.
   final String workMode; // Remote, On-site
   final String category;
   final bool isSaved;
@@ -53,7 +53,7 @@ class JobModel {
     required this.salaryMin,
     required this.salaryMax,
     required this.salaryPeriod,
-    required this.jobType,
+    required this.timeType,
     required this.workMode,
     required this.category,
     required this.isSaved,
@@ -84,7 +84,7 @@ class JobModel {
       salaryMin: (map['salaryMin'] ?? 0).toDouble(),
       salaryMax: (map['salaryMax'] ?? 0).toDouble(),
       salaryPeriod: map['salaryPeriod'] ?? 'per month',
-      jobType: map['timeType'] ?? '',
+      timeType: map['timeType'] ?? '',
       workMode: map['workMode'] ?? '',
       // បន្ថែមការឆែកទាំងអក្សរតូចធំ ដើម្បីកុំឱ្យចេញតែ 'General'
       category: (map['category'] ?? map['Category'] ?? 'General').toString(),

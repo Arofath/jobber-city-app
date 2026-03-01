@@ -57,7 +57,7 @@ class _ProfileScreen2State extends State<ProfileScreen2> {
 
               // ២. បង្ហាញឈ្មោះ និងអ៊ីមែល
               Text(
-                profile.name,
+                profile.firstName,
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,

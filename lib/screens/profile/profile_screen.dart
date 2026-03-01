@@ -2,6 +2,8 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart'; // Update
+import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
@@ -172,6 +174,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  final _authController = Get.find<AuthController>();
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -185,138 +188,156 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         actions: [
           IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.settings_outlined, size: 28),
+            onPressed: () {
+              _authController.logout();
+            },
+            icon: const Icon(Icons.logout, size: 28),
           ),
         ],
       ),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Column(
-            children: [
-              const SizedBox(height: 10),
+      body: Obx(() {
+        final profile = _authController.profileData.value;
+        final auth = _authController.authData.value;
 
-              /// PROFILE HEADER
-              Row(
-                children: [
-                  CircleAvatar(
-                    radius: 40,
-                    backgroundColor: Colors.grey[100],
-                    backgroundImage: _avatarPath != null
-                        ? (kIsWeb
-                              ? NetworkImage(_avatarPath!)
-                              : FileImage(File(_avatarPath!)) as ImageProvider)
-                        : null,
-                    child: _avatarPath == null
-                        ? Icon(Icons.person, size: 50, color: Colors.grey[400])
-                        : null,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          _fullName,
-                          style: const TextStyle(
-                            fontSize: 23,
-                            fontWeight: FontWeight.bold,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          _position ?? '',
-                          style: TextStyle(
-                            fontSize: 16,
-                            color: Colors.grey[600],
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
+        // បង្ហាញ Loading បើមិនទាន់មានទិន្នន័យ
+        if (profile == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Column(
+              children: [
+                const SizedBox(height: 10),
+
+                /// PROFILE HEADER
+                Row(
+                  children: [
+                    CircleAvatar(
+                      radius: 40,
+                      backgroundColor: Colors.grey[100],
+                      backgroundImage:
+                          (profile.photoUrl != null &&
+                              profile.photoUrl!.isNotEmpty)
+                          ? (kIsWeb
+                                ? NetworkImage(profile.photoUrl!)
+                                : FileImage(File(profile.photoUrl!))
+                                      as ImageProvider)
+                          : null,
+                      child: _avatarPath == null
+                          ? Icon(
+                              Icons.person,
+                              size: 50,
+                              color: Colors.grey[400],
+                            )
+                          : null,
                     ),
-                  ),
-                  IconButton(
-                    onPressed: _navigateToEditProfile,
-                    icon: const Icon(Icons.edit, color: Colors.blueAccent),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 16),
-              Divider(color: Colors.grey[200], thickness: 1.5),
-
-              /// LIST
-              Expanded(
-                child: ListView.builder(
-                  itemCount: profileData.length + 1,
-                  itemBuilder: (context, index) {
-                    if (index == profileData.length) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 20),
-                        child: Center(
-                          child: Text(
-                            'Add Custom Section',
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '${profile.firstName} ${profile.lastName}',
+                            style: const TextStyle(
+                              fontSize: 23,
+                              fontWeight: FontWeight.bold,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _position ?? '',
                             style: TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.blueAccent,
+                              color: Colors.grey[600],
                             ),
-                          ),
-                        ),
-                      );
-                    }
-
-                    final item = profileData[index];
-
-                    return Container(
-                      margin: const EdgeInsets.symmetric(vertical: 8),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 10,
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: Colors.grey[300]!),
-                      ),
-                      child: Row(
-                        children: [
-                          buildAssetIcon(item['icons'], item['size']),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Text(
-                              item['title'],
-                              style: const TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            onPressed: () {
-                              Navigator.of(
-                                context,
-                                rootNavigator: true,
-                              ).pushNamed(item['route']);
-                            },
-                            icon: const Icon(
-                              Icons.add,
-                              color: Colors.blueAccent,
-                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ],
                       ),
-                    );
-                  },
+                    ),
+                    IconButton(
+                      onPressed: _navigateToEditProfile,
+                      icon: const Icon(Icons.edit, color: Colors.blueAccent),
+                    ),
+                  ],
                 ),
-              ),
-            ],
+
+                const SizedBox(height: 16),
+                Divider(color: Colors.grey[200], thickness: 1.5),
+
+                /// LIST
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: profileData.length + 1,
+                    itemBuilder: (context, index) {
+                      if (index == profileData.length) {
+                        return Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 20),
+                          child: Center(
+                            child: Text(
+                              'Add Custom Section',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.bold,
+                                color: Colors.blueAccent,
+                              ),
+                            ),
+                          ),
+                        );
+                      }
+
+                      final item = profileData[index];
+
+                      return Container(
+                        margin: const EdgeInsets.symmetric(vertical: 8),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: Colors.grey[300]!),
+                        ),
+                        child: Row(
+                          children: [
+                            buildAssetIcon(item['icons'], item['size']),
+                            const SizedBox(width: 14),
+                            Expanded(
+                              child: Text(
+                                item['title'],
+                                style: const TextStyle(
+                                  fontSize: 18,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            IconButton(
+                              onPressed: () {
+                                Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).pushNamed(item['route']);
+                              },
+                              icon: const Icon(
+                                Icons.add,
+                                color: Colors.blueAccent,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      }),
     );
   }
 }

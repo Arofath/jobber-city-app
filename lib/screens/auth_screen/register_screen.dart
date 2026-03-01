@@ -18,7 +18,8 @@ class RegisterScreen extends StatefulWidget {
 
 class _RegisterScreenState extends State<RegisterScreen> {
   final formKey = GlobalKey<FormState>();
-  final nameCtrl = TextEditingController();
+  final firstNameCtrl = TextEditingController();
+  final lastNameCtrl = TextEditingController();
   final emailCtrl = TextEditingController();
   final passwordCtrl = TextEditingController();
   final confirmPasswordCtrl = TextEditingController();
@@ -30,7 +31,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   void dispose() {
     // កុំភ្លេច dispose controllers ដើម្បីការពារ memory leak
-    nameCtrl.dispose();
+    firstNameCtrl.dispose();
+    lastNameCtrl.dispose();
     emailCtrl.dispose();
     passwordCtrl.dispose();
     confirmPasswordCtrl.dispose();
@@ -62,9 +64,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     ),
                     const SizedBox(height: 15),
                     CustomTextField(
-                      hintText: "Full Name",
+                      hintText: "First Name",
                       prefixIcon: AssetIcon.user,
-                      controller: nameCtrl,
+                      controller: firstNameCtrl,
+                      validator: ValidatorHelper.validateName,
+                    ),
+                    const SizedBox(height: 15),
+                    CustomTextField(
+                      hintText: "Last Name",
+                      prefixIcon: AssetIcon.user,
+                      controller: lastNameCtrl,
                       validator: ValidatorHelper.validateName,
                     ),
                     const SizedBox(height: 15),
@@ -105,7 +114,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       onPressed: () {
                         if (formKey.currentState!.validate()) {
                           _authController.registerLocal(
-                            name: nameCtrl.text,
+                            fName: firstNameCtrl.text,
+                            lName: lastNameCtrl.text,
                             email: emailCtrl.text,
                             password: passwordCtrl.text,
                           );

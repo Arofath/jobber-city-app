@@ -44,6 +44,6 @@ flutter:
     - assets/icons/
     - assets/logos/
     - assets/lotties/
-    - assets/img/onBoarding_images/
+    - assets/onboarding/
     - assets/setting_image/
     - assets/setting_icons/

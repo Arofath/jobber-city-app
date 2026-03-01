@@ -212,6 +212,54 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
+  Widget _buildWorkingDaysAndHours() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Working Days & Hours:",
+          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            const Icon(Icons.calendar_today, size: 16, color: Colors.black),
+            const SizedBox(width: 5),
+            Text(
+              job.workingDays!,
+              style: TextStyle(fontSize: 14, color: Colors.black),
+            ),
+            Spacer(),
+            Text(
+              job.workingHours!,
+              style: TextStyle(fontSize: 14, color: Colors.black),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (job.specificSchedule != null) ...[
+          ...job.specificSchedule!.entries.map(
+            (entry) => Row(
+              children: [
+                const Icon(Icons.calendar_today, size: 16, color: Colors.black),
+                const SizedBox(width: 5),
+                Text(
+                  entry.key,
+                  style: TextStyle(fontSize: 14, color: Colors.black),
+                ),
+                Spacer(),
+                Text(
+                  entry.value,
+                  style: TextStyle(fontSize: 14, color: Colors.black),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
   Widget _buildTabItem(String title, int index) {
     bool isActive = _selectedTabIndex == index;
     return GestureDetector(
@@ -320,6 +368,8 @@ class _DetailScreenState extends State<DetailScreen> {
           const SizedBox(height: 20),
           _buildJobSummary(),
           const SizedBox(height: 20),
+          _buildWorkingDaysAndHours(),
+          const SizedBox(height: 20),
           _buildAboutSection(),
         ],
       ],
@@ -394,7 +444,7 @@ class _DetailScreenState extends State<DetailScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              JobTypeWidget(jobType: job.jobType),
+              JobTypeWidget(jobType: job.timeType),
               const SizedBox(width: 8),
               JobTypeWidget(jobType: job.workMode),
             ],

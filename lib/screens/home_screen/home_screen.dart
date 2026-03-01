@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/controllers/bookmark_controller.dart';
-import 'package:jobber_city_app/data/job_data/job_list.dart';
+import 'package:jobber_city_app/controllers/home_filter_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_card_widget.dart';
@@ -11,7 +11,6 @@ import 'package:jobber_city_app/utils/greeting_util.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 import 'package:jobber_city_app/utils/theme/asset_image.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -23,91 +22,24 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final _authController = Get.find<AuthController>();
   final BookmarkController bookmarkController = Get.put(BookmarkController());
-  late List<JobModel> allJobs;
-  var recommendedJobs = <JobModel>[].obs;
+  final filterController = Get.put(HomeFilterController());
 
   String selectedCategory = "All";
 
-  List<String> userExpertise = [];
-  String selectedCity = "";
-
-  @override
-  void initState() {
-    super.initState();
-    allJobs = jobList.map((job) => JobModel.fromMap(job)).toList();
-    // ហៅការទាញ Preferences ជាមុន
-    _loadUserPreferences();
-  }
-
-  List<JobModel> get matchingJobs {
-    return allJobs.where((job) {
-      // ត្រូវប្រើ .contains() និង .toLowerCase() ដើម្បីឱ្យការធៀបទីតាំងកាន់តែសុក្រឹត
-      bool matchCity =
-          selectedCity.isEmpty ||
-          job.location.toLowerCase().contains(selectedCity.toLowerCase());
-
-      bool matchExpertise =
-          userExpertise.isEmpty || userExpertise.contains(job.category);
-
-      return matchCity && matchExpertise;
-    }).toList();
-  }
-
-  Future<void> _loadUserPreferences() async {
-    final prefs = await SharedPreferences.getInstance();
-    // កុំប្រើ setState ត្រង់នេះដើម្បីឱ្យកូដដើរលឿន
-    userExpertise = prefs.getStringList('selected_expertise_list') ?? [];
-    selectedCity = prefs.getString('selected_city') ?? "";
-
-    // បន្ទាប់ពីបាន City និង Expertise ហើយ ទើបយើង Update recommendedJobs
-    recommendedJobs.assignAll(matchingJobs); // ប្រើ assignAll សម្រាប់ RxList
-  }
-
-  // Logic សម្រាប់ច្រោះយកតែការងារណាដែលត្រូវនឹង Category
+  // Category Logic ដែលអ្នកចង់រក្សាទុកក្នុង Screen ដដែល
   List<JobModel> get filteredJobs {
-    if (selectedCategory == "All") {
-      return allJobs;
-    }
-    return allJobs.where((job) => job.category == selectedCategory).toList();
+    if (selectedCategory == "All") return filterController.allJobs;
+    return filterController.allJobs
+        .where((job) => job.category == selectedCategory)
+        .toList();
   }
 
-  // បង្កើត List នៃឈ្មោះ Category សម្រាប់បង្ហាញលើប៊ូតុង (Unique Categories)
   List<String> get categories {
-    final distinctCategories = allJobs.map((j) => j.category).toSet().toList();
+    final distinctCategories = filterController.allJobs
+        .map((j) => j.category)
+        .toSet()
+        .toList();
     return ["All", ...distinctCategories];
-  }
-
-  // នៅក្នុង _HomeScreenState
-  void _applyCompleteFilter(Map<String, dynamic> results) {
-    final filteredList = allJobs.where((job) {
-      // ១. Filter ទីតាំង (Province)
-      bool matchLoc =
-          results["province"] == "Cambodia" ||
-          results["province"] == "All Provinces" ||
-          job.location.contains(results["province"]);
-
-      // ២. Filter ប្រាក់ខែ
-      double minFilter = results["salaryRange"].start * 1000;
-      double maxFilter = results["salaryRange"].end * 1000;
-      bool matchSalary =
-          job.salaryMin >= minFilter && job.salaryMin <= maxFilter;
-
-      // ៣. Filter ជម្រើសផ្សេងៗ (Job Level, Category, ...)
-      Set<String> selectedIds = results["selectedIds"];
-      bool matchOther =
-          selectedIds.isEmpty ||
-          selectedIds.contains(job.jobLevel) ||
-          selectedIds.contains(job.jobType) ||
-          selectedIds.contains(job.category);
-
-      // ៤. Filter Work Mode
-      bool matchWorkMode = results["workMode"] == job.workMode;
-
-      return matchLoc && matchSalary && matchWorkMode && matchOther;
-    }).toList();
-
-    // Update តម្លៃទៅឱ្យ RxList ភ្លាមៗ
-    recommendedJobs.assignAll(filteredList);
   }
 
   @override
@@ -125,7 +57,7 @@ class _HomeScreenState extends State<HomeScreen> {
               if (profile == null) {
                 return const Center(child: CircularProgressIndicator());
               }
-              return _buildAppBar(profile.name);
+              return _buildAppBar("${profile.firstName} ${profile.lastName}");
             }),
           ),
         ),
@@ -209,11 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return SizedBox(
       height: height * 0.27,
       child: Obx(() {
-        // បន្ថែម Obx នៅទីនេះ
-        // ប្រសិនបើ recommendedJobs ទទេ ឱ្យវាបង្ហាញ matchingJobs ជា Default
-        final displayJobs = recommendedJobs.isEmpty
-            ? matchingJobs
-            : recommendedJobs;
+        final displayJobs = filterController.recommendedJobs;
 
         if (displayJobs.isEmpty) {
           return const Center(child: Text("No matching jobs found."));
@@ -237,7 +165,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   location: job.location,
                   salaryMin: job.salaryMin,
                   salaryMax: job.salaryMax,
-                  jobType: job.jobType,
+                  jobType: job.timeType,
                   workMode: job.workMode,
                   icon: isSaved ? AssetIcon.bookmarkFilled : AssetIcon.bookmark,
                   onTap: () =>
@@ -272,7 +200,7 @@ class _HomeScreenState extends State<HomeScreen> {
               location: job.location,
               salaryMin: job.salaryMin,
               salaryMax: job.salaryMax,
-              jobType: job.jobType,
+              jobType: job.timeType,
               workMode: job.workMode,
               icon: isSaved ? AssetIcon.bookmarkFilled : AssetIcon.bookmark,
               onTap: () => bookmarkController.toggleBookmark(job.id.toString()),
@@ -369,9 +297,9 @@ class _HomeScreenState extends State<HomeScreen> {
         InkWell(
           onTap: () async {
             final results = await Get.toNamed(AppRoutes.FilterOptionScreen);
-
             if (results != null && results is Map<String, dynamic>) {
-              _applyCompleteFilter(results); // ហៅ Logic ដើម្បី Update UI
+              // ហៅ Logic ពី Controller
+              filterController.applyCompleteFilter(results);
             }
           },
           child: Container(

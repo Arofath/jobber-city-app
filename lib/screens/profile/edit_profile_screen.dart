@@ -1,338 +1,255 @@
-import 'dart:io';
+// lib/screens/edit_profile_screen.dart
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/edit_profile_controller.dart';
+import 'package:jobber_city_app/screens/profile/widget/edit_profile/app_bar.dart';
+import 'package:jobber_city_app/screens/profile/widget/edit_profile/build_field.dart';
+import 'package:jobber_city_app/screens/profile/widget/edit_profile/date_field.dart';
+import 'package:jobber_city_app/screens/profile/widget/edit_profile/gender_field.dart';
+import 'package:jobber_city_app/screens/profile/widget/edit_profile/marital_status_field.dart';
+import 'package:jobber_city_app/screens/profile/widget/edit_profile/optional_text_field.dart';
+import 'package:jobber_city_app/screens/profile/widget/edit_profile/require_text_field.dart';
 
-class EditProfileScreen extends StatefulWidget {
+import 'widget/edit_profile/address_field.dart';
+import 'widget/edit_profile/avatar_section.dart';
+import 'widget/edit_profile/edit_profile_card.dart';
+
+class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
 
-  @override
-  State<EditProfileScreen> createState() => _EditProfileScreenState();
-}
-
-class _EditProfileScreenState extends State<EditProfileScreen> {
-  XFile? _pickedFile;
-  final ImagePicker _picker = ImagePicker();
-
-  final TextEditingController _firstNameController = TextEditingController();
-  final TextEditingController _middleNameController = TextEditingController();
-  final TextEditingController _lastNameController = TextEditingController();
-
-  String? selectedPosition;
-  final List<String> positions = [
-    'Software Engineer',
-    'UI/UX Designer',
-    'Product Manager',
-    'Data Analyst',
-    'Marketing Manager',
-    'Sales Representative',
-    'Customer Support',
-    'HR Manager',
-    'Financial Analyst',
-    'Project Manager',
-    'Business Analyst',
-    'Operations Manager',
-    'Quality Assurance',
-    'DevOps Engineer',
-    'Full Stack Developer',
-  ];
-
-  /// IMAGE PICKING LOGIC
-  Future<void> _pickImage() async {
-    final XFile? image = await _picker.pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 50, // Compress for storage
-    );
-    if (image != null) {
-      setState(() {
-        _pickedFile = image;
-      });
-    }
-  }
+  // ── Design tokens ────────────────────────────────────────
+  static const Color _bg = Colors.white;
+  static const Color _muted = Color(0xFF8C8C8C);
 
   @override
-  void initState() {
-    super.initState();
-    // Get arguments passed from ProfileScreen
+  Widget build(BuildContext context) {
+    final controller = Get.put(EditProfileController());
+
+    // Load route arguments
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final args =
           ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-      if (args != null) {
-        setState(() {
-          _firstNameController.text = args['firstName'] ?? '';
-          _middleNameController.text = args['middleName'] ?? '';
-          _lastNameController.text = args['lastName'] ?? '';
-          selectedPosition = args['position'];
-          if (args['avatarPath'] != null) {
-            _pickedFile = XFile(args['avatarPath']);
-          }
-        });
-      }
+      controller.loadArgs(args);
     });
+
+    return Scaffold(
+      backgroundColor: _bg,
+      appBar: BuildAppBar(),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Avatar
+            AvatarSection(controller: controller),
+            const SizedBox(height: 28),
+
+            // ── Personal Info ──────────────────────────────
+            _SectionHeader(title: 'Personal Information'),
+            const SizedBox(height: 14),
+            BuildCard(
+              children: [
+                FieldRow(
+                  left: RequiredTextField(
+                    label: 'First Name',
+                    controller: controller.firstNameController,
+                    hint: 'John',
+                  ),
+                  right: RequiredTextField(
+                    label: 'Last Name',
+                    controller: controller.lastNameController,
+                    hint: 'Doe',
+                  ),
+                ),
+                const SizedBox(height: 16),
+                DateField(controller: controller),
+                const SizedBox(height: 16),
+                GenderField(controller: controller),
+                const SizedBox(height: 16),
+                MaritalStatusField(controller: controller),
+                const SizedBox(height: 16),
+                NationalityField(controller: controller),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            // ── Contact ────────────────────────────────────
+            _SectionHeader(title: 'Contact'),
+            const SizedBox(height: 14),
+            BuildCard(
+              children: [
+                RequiredTextField(
+                  label: 'Email Address',
+                  controller: controller.emailController,
+                  hint: 'john@example.com',
+                  keyboardType: TextInputType.emailAddress,
+                  icon: Icons.mail_outline_rounded,
+                ),
+                const SizedBox(height: 16),
+                RequiredTextField(
+                  label: 'Phone Number',
+                  controller: controller.phoneNumberController,
+                  hint: '0123 456 789',
+                  keyboardType: TextInputType.phone,
+                  icon: Icons.phone_outlined,
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            // ── Contact ────────────────────────────────────
+            _SectionHeader(title: 'Current Position'),
+            const SizedBox(height: 14),
+            BuildCard(
+              children: [
+                OptionalTextField(
+                  label: 'Current Position',
+                  controller: controller.currentPositionController,
+                  hint: 'e.g. Senior Software Engineer',
+                  icon: Icons.work_outline_rounded,
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 24),
+
+            // ── Address ────────────────────────────────────
+            _SectionHeader(title: 'Address'),
+            const SizedBox(height: 14),
+            BuildCard(
+              children: [
+                ProvinceField(controller: controller),
+                const SizedBox(height: 16),
+                DistrictField(controller: controller),
+                const SizedBox(height: 16),
+                CommuneField(controller: controller),
+                const SizedBox(height: 16),
+                VillageField(controller: controller),
+                const SizedBox(height: 16),
+                FieldRow(
+                  left: OptionalTextField(
+                    label: 'Street',
+                    controller: controller.streetController,
+                    hint: 'Street name',
+                    icon: Icons.signpost_outlined,
+                  ),
+                  right: OptionalTextField(
+                    label: 'House / No.',
+                    controller: controller.houseController,
+                    hint: 'e.g. 12A',
+                    icon: Icons.home_outlined,
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 32),
+
+            // ── Save Button ────────────────────────────────
+            _SaveButton(controller: controller),
+          ],
+        ),
+      ),
+    );
   }
+}
+
+// ── Section Header ────────────────────────────────────────────
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  const _SectionHeader({required this.title});
 
   @override
-  void dispose() {
-    _firstNameController.dispose();
-    _middleNameController.dispose();
-    _lastNameController.dispose();
-    super.dispose();
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(left: 2),
+      child: Text(
+        title.toUpperCase(),
+        style: const TextStyle(
+          fontSize: 11,
+          fontWeight: FontWeight.w700,
+          color: EditProfileScreen._muted,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
   }
+}
 
-  void _saveAndReturn() {
-    Navigator.pop(context, {
-      'firstName': _firstNameController.text,
-      'middleName': _middleNameController.text,
-      'lastName': _lastNameController.text,
-      'position': selectedPosition,
-      'avatarPath': _pickedFile?.path,
-    });
+// ── Save Button ───────────────────────────────────────────────
+class _SaveButton extends StatelessWidget {
+  final EditProfileController controller;
+  const _SaveButton({required this.controller});
+
+  bool _validate() {
+    final c = controller;
+    return c.firstNameController.text.trim().isNotEmpty &&
+        c.lastNameController.text.trim().isNotEmpty &&
+        c.dateOfBirth.value != null &&
+        c.nationality.value.isNotEmpty &&
+        c.province.value != null &&
+        c.district.value != null &&
+        c.commune.value != null &&
+        c.gender.value.isNotEmpty &&
+        c.maritalStatus.value.isNotEmpty;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: const Text(
-          'Profile',
-          style: TextStyle(
-            color: Colors.black,
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 18),
-          child: Column(
-            children: [
-              _buildProfileAvatar(),
-              SizedBox(height: 20),
-              _buildLine(),
-              const SizedBox(height: 20),
-              _buildTextField('First Name', _firstNameController),
-              const SizedBox(height: 20),
+    return Obx(() {
+      // trigger rebuild on these observables
+      controller.dateOfBirth.value;
+      controller.nationality.value;
+      controller.province.value;
+      controller.district.value;
+      controller.commune.value;
+      controller.gender.value;
+      controller.maritalStatus.value;
 
-              _buildTextField('Middle Name', _middleNameController),
-              const SizedBox(height: 20),
-              _buildTextField('Last Name', _lastNameController),
-              const SizedBox(height: 20),
+      final valid = _validate();
 
-              _buildPositionField(),
-              const Spacer(),
-              _buildButton(),
-              SizedBox(height: 25),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-  // ================= POSITION =================
-
-  Widget _buildPositionField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Current Position',
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () => _showPositionPicker(context),
-          child: _selectBox(
-            text: selectedPosition ?? 'Select Position',
-            selected: selectedPosition != null,
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showPositionPicker(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) {
-        return Column(
-          children: [
-            const SizedBox(height: 12),
-
-            const Text(
-              'Select Position',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      return GestureDetector(
+        onTap: valid
+            ? () => Navigator.pop(context, controller.buildResult())
+            : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          height: 56,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: valid
+                  ? const [Color(0xFF2E5BFF), Color(0xFF5B7FFF)]
+                  : const [Color(0xFFCCCCCC), Color(0xFFDDDDDD)],
+              begin: Alignment.centerLeft,
+              end: Alignment.centerRight,
             ),
-            Expanded(
-              child: ListView.builder(
-                itemCount: positions.length,
-                itemBuilder: (_, index) {
-                  return ListTile(
-                    title: Text(positions[index]),
-                    onTap: () {
-                      setState(() {
-                        selectedPosition = positions[index];
-                      });
-                      Navigator.pop(context);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        );
-      },
-    );
-  }
-
-  // ================= COMMON SELECT BOX =================
-
-  Widget _selectBox({
-    required String text,
-    required bool selected,
-    IconData? icon,
-  }) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: selected ? FontWeight.bold : FontWeight.w300,
-              color: selected ? Colors.black : Colors.grey,
-            ),
+            borderRadius: BorderRadius.circular(18),
+            boxShadow: valid
+                ? [
+                    BoxShadow(
+                      color: const Color(0xFF2E5BFF).withOpacity(0.35),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : [],
           ),
-          Icon(
-            icon ?? Icons.keyboard_arrow_down,
-            color: selected ? Colors.black : Colors.grey,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildLine() => Divider(thickness: 1.5, color: Colors.grey[200]);
-
-  Widget _buildProfileAvatar() {
-    return Center(
-      child: Stack(
-        children: [
-          CircleAvatar(
-            radius: 70,
-            backgroundColor: const Color(0XFFF5F5F8),
-            backgroundImage: _pickedFile != null
-                ? (kIsWeb
-                      ? NetworkImage(_pickedFile!.path)
-                      : FileImage(File(_pickedFile!.path)) as ImageProvider)
-                : null,
-            child: _pickedFile == null
-                ? Icon(Icons.person, size: 80, color: Colors.grey[300])
-                : null,
-          ),
-          Positioned(
-            bottom: 0,
-            right: 0,
-            child: GestureDetector(
-              onTap: _pickImage,
-              child: Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: const Color(0XFF3476FE),
-                  borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: const Icon(Icons.edit, color: Colors.white, size: 20),
+          child: Center(
+            child: Text(
+              'Save Profile',
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: valid ? Colors.white : const Color(0xFFAAAAAA),
+                letterSpacing: 0.1,
               ),
             ),
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildTextField(String hint, TextEditingController controller) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          hint,
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
         ),
-        const SizedBox(height: 10),
-        TextField(
-          controller: controller,
-          style: const TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.bold,
-            color: Colors.black,
-          ),
-          decoration: _inputDecoration(hint),
-        ),
-      ],
-    );
-  }
-
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w300,
-        color: Colors.grey,
-      ),
-      filled: true,
-      fillColor: Colors.grey[100],
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-    );
-  }
-
-  Widget _buildButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 55,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
-          foregroundColor: Colors.white,
-          shadowColor: Colors.blue.withValues(alpha: 0.3),
-          elevation: 8,
-        ),
-        onPressed: _saveAndReturn,
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w400),
-        ),
-      ),
-    );
+      );
+    });
   }
 }
