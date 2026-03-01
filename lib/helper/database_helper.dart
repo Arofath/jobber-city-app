@@ -99,13 +99,10 @@ class DbHelper {
     final db = await instance.database;
     final res = await db.rawQuery(
       '''
-      SELECT u.id, u.email, u.phone, u.position, u.auth_type, 
-             p.first_name, p.last_name, p.dob, p.gender, p.marital_status,
-             p.nationality, p.city_province, p.district_khan, p.photo_url
-      FROM users u
+      SELECT u.id, u.email, u.auth_type, p.* FROM users u
       INNER JOIN profiles p ON u.id = p.user_id
       WHERE u.id = ?
-    ''',
+      ''', // ប្រើ p.* ដើម្បីយកគ្រប់ Column ទាំងអស់ពី Table profiles
       [userId],
     );
 

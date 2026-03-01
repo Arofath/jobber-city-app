@@ -7,11 +7,11 @@ import '../../../../data/cambodia_location_data.dart';
 import 'build_drop_down.dart';
 
 class NationalityField extends StatelessWidget {
-  final EditProfileController controller;
-  const NationalityField({super.key, required this.controller});
+  const NationalityField({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final controller = Get.find<EditProfileController>();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -28,7 +28,9 @@ class NationalityField extends StatelessWidget {
               context: context,
               title: 'Nationality',
               items: nationalities,
-              onSelect: (val) => controller.nationality.value = val,
+              onSelect: (val) {
+                controller.nationality.value = val;
+              },
             ),
           ),
         ),

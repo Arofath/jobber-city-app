@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart'; // Update
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/auth_controller.dart';
@@ -20,14 +19,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String _lastName = 'Ainsley';
   String? _position = 'UI/UX Designer at Paypal Inc.';
   String? _avatarPath;
-
-  String get _fullName {
-    final parts = <String>[];
-    if (_firstName.isNotEmpty) parts.add(_firstName);
-    if (_middleName.isNotEmpty) parts.add(_middleName);
-    if (_lastName.isNotEmpty) parts.add(_lastName);
-    return parts.isNotEmpty ? parts.join(' ') : 'Your Name';
-  }
 
   void _navigateToEditProfile() async {
     final result = await Navigator.of(context, rootNavigator: true).pushNamed(
@@ -49,6 +40,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         _position = result['position'] ?? _position;
         _avatarPath = result['avatarPath'];
       });
+    }
+  }
+
+  ImageProvider? _getAvatarImage(String? path) {
+    if (path == null || path.trim().isEmpty) {
+      return null; // គ្មានរូបភាព
+    }
+    if (path.startsWith('http') || path.startsWith('https')) {
+      return NetworkImage(path); // ជារូបភាពពី Google ឬ Internet
+    } else {
+      return FileImage(File(path)); // ជារូបភាពដែលរើសចេញពី Gallery ទូរស័ព្ទ
     }
   }
 
@@ -189,15 +191,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         actions: [
           IconButton(
             onPressed: () {
-              _authController.logout();
+              Get.toNamed(AppRoutes.setting);
             },
-            icon: const Icon(Icons.logout, size: 28),
+            icon: const Icon(Icons.settings_outlined, size: 28),
           ),
         ],
       ),
       body: Obx(() {
         final profile = _authController.profileData.value;
-        final auth = _authController.authData.value;
 
         // បង្ហាញ Loading បើមិនទាន់មានទិន្នន័យ
         if (profile == null) {
@@ -216,15 +217,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     CircleAvatar(
                       radius: 40,
                       backgroundColor: Colors.grey[100],
-                      backgroundImage:
-                          (profile.photoUrl != null &&
-                              profile.photoUrl!.isNotEmpty)
-                          ? (kIsWeb
-                                ? NetworkImage(profile.photoUrl!)
-                                : FileImage(File(profile.photoUrl!))
-                                      as ImageProvider)
-                          : null,
-                      child: _avatarPath == null
+                      // ប្រើអនុគមន៍ខាងលើដើម្បីផ្តល់ ImageProvider
+                      backgroundImage: _getAvatarImage(profile.photoUrl),
+
+                      // បង្ហាញ Icon ពណ៌ប្រផេះ លុះត្រាតែគ្មានរូបភាពសោះតែប៉ុណ្ណោះ
+                      child:
+                          (profile.photoUrl == null ||
+                              profile.photoUrl!.trim().isEmpty)
                           ? Icon(
                               Icons.person,
                               size: 50,
@@ -248,7 +247,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           ),
                           const SizedBox(height: 6),
                           Text(
-                            _position ?? '',
+                            profile.position ?? '',
                             style: TextStyle(
                               fontSize: 16,
                               color: Colors.grey[600],

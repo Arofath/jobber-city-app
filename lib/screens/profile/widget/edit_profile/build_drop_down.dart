@@ -1,5 +1,6 @@
 // ── Dropdown Tile ─────────────────────────────────────────────
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 import 'edit_profile_colors.dart';
 import 'input_decoration_helper.dart';
@@ -179,7 +180,8 @@ class _PickerSheetState extends State<_PickerSheet> {
                   ),
                   onTap: () {
                     widget.onSelect(_filtered[i]);
-                    Navigator.pop(context);
+                    // ប្រើ Get.back() ជំនួស Navigator.pop(context)
+                    Get.back();
                   },
                 ),
               ),

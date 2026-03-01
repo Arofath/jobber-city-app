@@ -9,6 +9,7 @@ import '../models/auth_model.dart';
 import '../models/user_model.dart';
 import '../routes/app_routes.dart';
 import '../services/auth_service.dart';
+import 'edit_profile_controller.dart';
 
 class AuthController extends GetxController {
   final AuthService _authService = AuthService();
@@ -57,7 +58,6 @@ class AuthController extends GetxController {
         authType: 'google',
       );
 
-      // បំបែកឈ្មោះ Google ជា First Name និង Last Name
       List<String> nameParts =
           googleUser.displayName?.split(' ') ?? ['Unknown', ''];
       String fName = nameParts.first;
@@ -65,9 +65,9 @@ class AuthController extends GetxController {
 
       final profile = UserProfileModel(
         userId: googleUser.id,
-        firstName: fName, // Andrew
-        lastName: lName, // Ainsley
-        email: googleUser.email, // hhhhh
+        firstName: fName,
+        lastName: lName,
+        email: googleUser.email,
         photoUrl: googleUser.photoUrl,
       );
 
@@ -93,17 +93,15 @@ class AuthController extends GetxController {
 
   // ៣. មុខងារចុះឈ្មោះ Local
   Future<void> registerLocal({
-    required String fName, // ប្តូរពី name មក fName
-    required String lName, // បន្ថែម lName
+    required String fName,
+    required String lName,
     required String email,
     required String password,
   }) async {
     isLoading.value = true;
     try {
-      // បង្កើត Unique ID សម្រាប់ User
       String uid = DateTime.now().millisecondsSinceEpoch.toString();
 
-      // រៀបចំទិន្នន័យ Auth
       final auth = AuthModel(
         id: uid,
         email: email,
@@ -111,30 +109,25 @@ class AuthController extends GetxController {
         authType: 'local',
       );
 
-      // រៀបចំទិន្នន័យ Profile ឱ្យត្រូវតាម Model ថ្មី
       final profile = UserProfileModel(
         userId: uid,
         firstName: fName,
         lastName: lName,
-        email: email, // បង្ហាញក្នុង Profile
+        email: email,
       );
 
-      // រក្សាទុកក្នុង Database
       await _dbHelper.insertUser(auth.toMap());
       await _dbHelper.insertProfile(profile.toMap());
 
-      // រក្សាទុក Session
       await _saveSession(uid);
 
-      // Update State ក្នុង Controller
+      // ធានាថា State ត្រូវបាន Update ជាមួយ User ថ្មី!
       authData.value = auth;
       profileData.value = profile;
 
-      // កំណត់ស្ថានភាព Setup ឱ្យទៅជា False ដើម្បីឱ្យគាត់ទៅរើស City/Expertise បន្ត
       final prefs = await SharedPreferences.getInstance();
       await prefs.setBool(PrefKeys.isSetupComplete, false);
 
-      // រុញទៅកាន់ទំព័រ Setup
       Get.offAllNamed(AppRoutes.CityBlankScreen);
       Get.snackbar("Success", "Account created successfully!");
     } catch (e) {
@@ -167,9 +160,8 @@ class AuthController extends GetxController {
           profileData.value = UserProfileModel.fromMap(fullData);
           await _saveSession(userMap['id']);
 
-          final prefs = await SharedPreferences.getInstance();
-          await prefs.setBool(PrefKeys.isSetupComplete, true);
-
+          // មិនគួរកំណត់ SetupComplete ជា true ភ្លាមៗទេ គួរតែឆែកមើលសិន
+          // ព្រោះ User អាចធ្លាប់ Login តែមិនទាន់ Setup ចប់
           checkUserStatus();
         }
       } else {
@@ -260,9 +252,17 @@ class AuthController extends GetxController {
     try {
       await _authService.signOut();
       final prefs = await SharedPreferences.getInstance();
+
+      // លុប Session ID
       await prefs.remove(PrefKeys.sessionId);
+
+      // លុប State របស់ User ចាស់ចេញពី Controller
       authData.value = null;
       profileData.value = null;
+
+      // លុប EditProfileController ចេញពី Memory ប្រសិនបើមាន ដើម្បីការពារការជាប់ទិន្នន័យចាស់
+      Get.delete<EditProfileController>(force: true);
+
       Get.offAllNamed(AppRoutes.LoginScreen);
     } catch (e) {
       Get.snackbar("Logout Error", e.toString());

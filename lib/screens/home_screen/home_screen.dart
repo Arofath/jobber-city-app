@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -42,6 +44,17 @@ class _HomeScreenState extends State<HomeScreen> {
     return ["All", ...distinctCategories];
   }
 
+  ImageProvider? _getAvatarImage(String? path) {
+    if (path == null || path.trim().isEmpty) {
+      return null; // គ្មានរូបភាព
+    }
+    if (path.startsWith('http') || path.startsWith('https')) {
+      return NetworkImage(path); // ជារូបភាពពី Google ឬ Internet
+    } else {
+      return FileImage(File(path)); // ជារូបភាពដែលរើសចេញពី Gallery ទូរស័ព្ទ
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
@@ -57,7 +70,10 @@ class _HomeScreenState extends State<HomeScreen> {
               if (profile == null) {
                 return const Center(child: CircularProgressIndicator());
               }
-              return _buildAppBar("${profile.firstName} ${profile.lastName}");
+              return _buildAppBar(
+                "${profile.firstName} ${profile.lastName}",
+                profile.photoUrl,
+              );
             }),
           ),
         ),
@@ -319,15 +335,16 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildAppBar(String name) {
+  Widget _buildAppBar(String name, String? avatarPath) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         CircleAvatar(
           radius: 28,
-          backgroundImage: NetworkImage(
-            'https://plus.unsplash.com/premium_photo-1689568126014-06fea9d5d341?fm=jpg&q=60&w=3000&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8MXx8cHJvZmlsZXxlbnwwfHwwfHx8MA%3D%3D',
-          ),
+          backgroundImage: _getAvatarImage(avatarPath),
+          child: (avatarPath == null || avatarPath.trim().isEmpty)
+              ? Icon(Icons.person, size: 50, color: Colors.grey[400])
+              : null,
         ),
         const SizedBox(width: 12),
         Column(

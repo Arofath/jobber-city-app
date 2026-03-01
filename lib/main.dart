@@ -5,11 +5,22 @@ import 'package:jobber_city_app/bindings/auth_binding.dart';
 import 'package:jobber_city_app/firebase_options.dart';
 import 'package:jobber_city_app/routes/app_pages.dart';
 import 'package:jobber_city_app/utils/fonts/app_text_style.dart';
+import 'package:jobber_city_app/utils/theme/theme_provider.dart';
+import 'package:provider/provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
-  runApp(const MainApp());
+  runApp(
+    // រុំកម្មវិធីទាំងមូលជាមួយ MultiProvider ឬ ChangeNotifierProvider
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
+        // ប្រសិនបើអ្នកមាន Provider ផ្សេងទៀត អាចដាក់តគ្នានៅទីនេះបាន
+      ],
+      child: const MainApp(), // MyApp របស់អ្នកដែល return GetMaterialApp
+    ),
+  );
 }
 
 class MainApp extends StatelessWidget {

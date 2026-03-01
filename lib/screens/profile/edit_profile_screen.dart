@@ -11,6 +11,7 @@ import 'package:jobber_city_app/screens/profile/widget/edit_profile/marital_stat
 import 'package:jobber_city_app/screens/profile/widget/edit_profile/optional_text_field.dart';
 import 'package:jobber_city_app/screens/profile/widget/edit_profile/require_text_field.dart';
 
+import '../../controllers/auth_controller.dart';
 import 'widget/edit_profile/address_field.dart';
 import 'widget/edit_profile/avatar_section.dart';
 import 'widget/edit_profile/edit_profile_card.dart';
@@ -25,14 +26,6 @@ class EditProfileScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final controller = Get.put(EditProfileController());
-
-    // Load route arguments
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final args =
-          ModalRoute.of(context)?.settings.arguments as Map<String, dynamic>?;
-      controller.loadArgs(args);
-    });
-
     return Scaffold(
       backgroundColor: _bg,
       appBar: BuildAppBar(),
@@ -69,7 +62,7 @@ class EditProfileScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 MaritalStatusField(controller: controller),
                 const SizedBox(height: 16),
-                NationalityField(controller: controller),
+                NationalityField(),
               ],
             ),
 
@@ -199,22 +192,13 @@ class _SaveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final authController = Get.find<AuthController>();
     return Obx(() {
-      // trigger rebuild on these observables
-      controller.dateOfBirth.value;
-      controller.nationality.value;
-      controller.province.value;
-      controller.district.value;
-      controller.commune.value;
-      controller.gender.value;
-      controller.maritalStatus.value;
-
-      final valid = _validate();
+      final bool valid = controller.isFormValid.value;
+      final bool isLoading = authController.isLoading.value;
 
       return GestureDetector(
-        onTap: valid
-            ? () => Navigator.pop(context, controller.buildResult())
-            : null,
+        onTap: (valid && !isLoading) ? () => controller.saveProfile() : null,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 250),
           height: 56,
@@ -238,15 +222,25 @@ class _SaveButton extends StatelessWidget {
                 : [],
           ),
           child: Center(
-            child: Text(
-              'Save Profile',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: valid ? Colors.white : const Color(0xFFAAAAAA),
-                letterSpacing: 0.1,
-              ),
-            ),
+            // បង្ហាញ Loading Spinner បើកំពុង Save
+            child: isLoading
+                ? const SizedBox(
+                    height: 24,
+                    width: 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2.5,
+                    ),
+                  )
+                : Text(
+                    'Save Profile',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: valid ? Colors.white : const Color(0xFFBBBBBB),
+                      letterSpacing: 0.1,
+                    ),
+                  ),
           ),
         ),
       );
