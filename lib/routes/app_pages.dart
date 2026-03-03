@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
+import 'package:jobber_city_app/screens/account_setup/choose_job_screen.dart';
 import 'package:jobber_city_app/screens/account_setup/city_blank_screen.dart';
 import 'package:jobber_city_app/screens/account_setup/select_expertise_screen.dart';
 import 'package:jobber_city_app/screens/application_screen/application_stage.dart';
@@ -31,6 +32,7 @@ import 'package:jobber_city_app/screens/profile/volunteering_exper_screen.dart';
 import 'package:jobber_city_app/screens/profile/work_experience_screen.dart';
 import 'package:jobber_city_app/screens/recent_job_screen/recent_job_screen.dart';
 import 'package:jobber_city_app/screens/search_screen/search_screen.dart';
+import 'package:jobber_city_app/screens/setting/about_us_screen.dart';
 import 'package:jobber_city_app/screens/setting/customer_service_screen.dart';
 import 'package:jobber_city_app/screens/setting/deactivate_account_screen.dart';
 import 'package:jobber_city_app/screens/setting/help_center_screen.dart';
@@ -54,6 +56,7 @@ class AppPages {
 
     AppRoutes.CityBlankScreen: (context) => const CityBlankScreen(),
     AppRoutes.SelectExpertiseScreen: (context) => const SelectExpertiseScreen(),
+    AppRoutes.chosseJob: (context) => const ChooseJobScreen(),
 
     AppRoutes.MainScreen: (context) => const MainScreen(),
     AppRoutes.NotificationScreen: (context) => const NotificationScreen(),
@@ -76,6 +79,7 @@ class AppPages {
     AppRoutes.deactivateAccount: (context) => DeactivateAccountScreen(),
     AppRoutes.customerSevice: (context) => const CustomerServiceScreen(),
     AppRoutes.linkededAccount: (context) => const LinkedAccountScreen(),
+    AppRoutes.aboutUs: (context) => const AboutUsScreen(),
 
     // ====================== Profile ======================
     AppRoutes.profile: (context) => ProfileScreen(),

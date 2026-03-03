@@ -162,7 +162,12 @@ class _SettingScreenState extends State<SettingScreen> {
                 24,
                 24,
               ),
-              _buildSettingItem('About us', AssetIcon.aboutUs, 24, 24),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pushNamed(context, AppRoutes.aboutUs);
+                },
+                child: _buildSettingItem('About us', AssetIcon.aboutUs, 24, 24),
+              ),
               _buildDivider(),
               GestureDetector(
                 onTap: () {

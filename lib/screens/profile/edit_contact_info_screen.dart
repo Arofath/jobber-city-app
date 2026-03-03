@@ -149,7 +149,9 @@ class _EditContactInfoScreenState extends State<EditContactInfoScreen> {
         ),
       ),
       onChanged: (value) {
-        setState(() {});
+        setState(() {
+          _phoneController.text = value;
+        });
       },
     );
   }

@@ -115,15 +115,6 @@ class _MessageScreenState extends State<MessageScreen> {
         scrolledUnderElevation: 0,
         backgroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: GestureDetector(
-            onTap: () {
-              Navigator.pop(context);
-            },
-            child: const Icon(Icons.arrow_back, color: Color(0xFF1A075F)),
-          ),
-          onPressed: () {},
-        ),
         title: Row(
           children: [
             CircleAvatar(

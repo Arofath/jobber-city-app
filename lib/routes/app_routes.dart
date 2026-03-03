@@ -38,6 +38,7 @@ class AppRoutes {
   static const String inviteFriends = '/invite_friends';
   static const String deactivateAccount = '/deactivate_account';
   static const String customerSevice = '/customer_service';
+  static const String aboutUs = '/about_us';
 
   // ====================== Account Setup Routes ======================
   static const String cityBlank = '/city_blank';

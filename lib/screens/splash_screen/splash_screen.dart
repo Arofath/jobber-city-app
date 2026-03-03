@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/auth_controller.dart';
+import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -21,14 +22,12 @@ class _SplashScreenState extends State<SplashScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(
+    return Scaffold(
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // ដាក់ Logo App របស់អ្នកនៅទីនេះ
-            //FlutterLogo(size: 100),
-            Icon(Icons.brightness_5_rounded, size: 200, color: Colors.blue),
+            Image.asset(AssetIcon.logo, height: 300),
             SizedBox(height: 20),
             CircularProgressIndicator(),
           ],

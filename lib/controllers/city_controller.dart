@@ -52,6 +52,6 @@ class CityController extends GetxController {
     if (selectedCity.isEmpty) return;
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString('selected_city', selectedCity.value);
-    Get.toNamed(AppRoutes.SelectExpertiseScreen);
+    Get.toNamed(AppRoutes.chosseJob);
   }
 }
