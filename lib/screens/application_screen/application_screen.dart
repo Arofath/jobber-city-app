@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/application_controller.dart';
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
-import 'package:jobber_city_app/data/ds/applications.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/application_screen/widget/application/application_card.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
@@ -23,7 +24,6 @@ class _ApplicationScreenState extends State<ApplicationScreen>
 
   // Theme colors
   static const Color _ink = Color(0xFF1A1A1A);
-  static const Color _muted = Color(0xFF8C8C8C);
 
   @override
   void initState() {
@@ -44,11 +44,26 @@ class _ApplicationScreenState extends State<ApplicationScreen>
     super.dispose();
   }
 
+  final ApplicationController appCtrl = Get.put(ApplicationController());
+
+  // List<Applicationslist> get _filtered {
+  //   final all = applicationData
+  //       .map((e) => Applicationslist.fromMap(e))
+  //       .toList();
+  //   if (_query.isEmpty) return all;
+  //   return all
+  //       .where(
+  //         (a) =>
+  //             a.title.toLowerCase().contains(_query) ||
+  //             a.company.toLowerCase().contains(_query),
+  //       )
+  //       .toList();
+  // }
+
   List<Applicationslist> get _filtered {
-    final all = applicationData
-        .map((e) => Applicationslist.fromMap(e))
-        .toList();
-    if (_query.isEmpty) return all;
+    // យកទិន្នន័យពី Controller មកច្រោះ
+    final all = appCtrl.appliedJobsList;
+    if (_query.isEmpty) return all.toList();
     return all
         .where(
           (a) =>
@@ -60,8 +75,6 @@ class _ApplicationScreenState extends State<ApplicationScreen>
 
   @override
   Widget build(BuildContext context) {
-    final items = _filtered;
-
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
@@ -94,15 +107,6 @@ class _ApplicationScreenState extends State<ApplicationScreen>
                           ),
                         ],
                       ),
-                      const SizedBox(height: 3),
-                      Text(
-                        '${items.length} active',
-                        style: TextStyle(
-                          fontSize: 13,
-                          color: _muted,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
                     ],
                   ),
                   MenuButton(),
@@ -122,31 +126,34 @@ class _ApplicationScreenState extends State<ApplicationScreen>
 
             // ── List ────────────────────────────────────────
             Expanded(
-              child: items.isEmpty
-                  ? _EmptyState()
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                      itemCount: items.length,
-                      itemBuilder: (context, index) {
-                        final app = items[index];
-                        final delay = index * 80;
-                        return AnimatedCard(
-                          delay: delay,
-                          child: ApplicationCard(
-                            application: app,
-                            onTap: () {
-                              Navigator.of(
-                                context,
-                                rootNavigator: true,
-                              ).pushNamed(
-                                AppRoutes.ApplicationStage,
-                                arguments: app,
-                              );
-                            },
-                          ),
-                        );
-                      },
-                    ),
+              child: Obx(() {
+                final items = _filtered;
+                return items.isEmpty
+                    ? _EmptyState()
+                    : ListView.builder(
+                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                        itemCount: items.length,
+                        itemBuilder: (context, index) {
+                          final app = items[index];
+                          final delay = index * 80;
+                          return AnimatedCard(
+                            delay: delay,
+                            child: ApplicationCard(
+                              application: app,
+                              onTap: () {
+                                Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).pushNamed(
+                                  AppRoutes.ApplicationStage,
+                                  arguments: app,
+                                );
+                              },
+                            ),
+                          );
+                        },
+                      );
+              }),
             ),
           ],
         ),

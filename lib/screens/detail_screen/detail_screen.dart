@@ -2,14 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/application_controller.dart';
 import 'package:jobber_city_app/controllers/bookmark_controller.dart';
-import 'package:jobber_city_app/controllers/cv_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_type_widget.dart';
 import 'package:jobber_city_app/utils/fonts/app_text_style.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
-
-import '../../routes/app_routes.dart';
 
 class DetailScreen extends StatefulWidget {
   const DetailScreen({super.key});
@@ -111,25 +108,39 @@ class _DetailScreenState extends State<DetailScreen> {
         height: 55, // កម្ពស់ប៊ូតុងឱ្យស្របតាមរូបភាព
         child: ElevatedButton(
           onPressed: () {
-            final cvCtrl = Get.put(CvController());
+            // final cvCtrl = Get.put(CvController());
+            // final appCtrl = Get.put(ApplicationController());
+            // if (cvCtrl.savedCvPath.value.isEmpty) {
+            //   Get.snackbar(
+            //     "No CV Selected",
+            //     "Please upload your CV first",
+            //     backgroundColor: Colors.orange,
+            //     colorText: Colors.white,
+            //   );
+            //   Get.toNamed(AppRoutes.cvAndResume);
+            // } else {
+            //   appCtrl.applyJob(job);
+            //   Get.snackbar(
+            //     "Application Sent",
+            //     "Your application has been sent successfully!",
+            //     backgroundColor: Colors.green,
+            //     colorText: Colors.white,
+            //   );
+            // }
+
             final appCtrl = Get.put(ApplicationController());
-            if (cvCtrl.savedCvPath.value.isEmpty) {
-              Get.snackbar(
-                "No CV Selected",
-                "Please upload your CV first",
-                backgroundColor: Colors.orange,
-                colorText: Colors.white,
-              );
-              Get.toNamed(AppRoutes.cvAndResume);
-            } else {
-              appCtrl.applyJob(job);
-              Get.snackbar(
-                "Application Sent",
-                "Your application has been sent successfully!",
-                backgroundColor: Colors.green,
-                colorText: Colors.white,
-              );
-            }
+
+            // ២. បញ្ជូន Job នេះទៅកាន់ Controller
+            appCtrl.applyJob(job);
+
+            // ៣. បង្ហាញសារជោគជ័យ
+            Get.snackbar(
+              "Application Sent",
+              "Your application has been sent successfully!",
+              backgroundColor: Colors.green,
+              colorText: Colors.white,
+              snackPosition: SnackPosition.TOP,
+            );
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primaryColor, // ពណ៌ខៀវដិត (Primary Blue)
