@@ -32,22 +32,23 @@ class _Skill {
 // ── Sample data (replace imagePath with your actual assets) ───
 const _developers = [
   _Developer(
-    name: 'Sopheak Chan',
-    role: 'Lead Flutter Developer',
+    name: 'Seat Satya',
+    role: 'Team Leader Flutter Developer',
     imagePath: 'assets/images/dev1.png',
     bio:
         'Passionate about crafting smooth, pixel-perfect mobile experiences. 4+ years building cross-platform apps.',
     skills: [
       _Skill('Flutter', Color(0xFF54C5F8)),
-      _Skill('Dart', Color(0xFF00B4AB)),
-      _Skill('Firebase', Color(0xFFFFA000)),
+      _Skill('Slides', Color(0xFF00B4AB)),
+      _Skill('Cut Video', Color(0xFFFFA000)),
+      _Skill('Design', Color(0xFFFFA000)),
     ],
     github: 'github.com/sopheak',
     linkedin: 'linkedin.com/in/sopheak',
   ),
   _Developer(
-    name: 'Dara Pich',
-    role: 'UI/UX Designer',
+    name: 'Sles Rofath',
+    role: 'Member Team, Flutter Developer',
     imagePath: 'assets/images/dev2.png',
     bio:
         'Turning complex problems into elegant, user-centric interfaces. Believer in design that feels invisible.',
@@ -60,8 +61,22 @@ const _developers = [
     linkedin: 'linkedin.com/in/darapich',
   ),
   _Developer(
-    name: 'Mony Sok',
-    role: 'Backend Developer',
+    name: 'Lim Devith',
+    role: 'Member Team, Flutter Developer',
+    imagePath: 'assets/images/dev3.png',
+    bio:
+        'Building the invisible foundations that power great apps. API architect and performance enthusiast.',
+    skills: [
+      _Skill('Node.js', Color(0xFF68A063)),
+      _Skill('PostgreSQL', Color(0xFF336791)),
+      _Skill('REST API', Color(0xFFE74C3C)),
+    ],
+    github: 'github.com/monysok',
+    linkedin: 'linkedin.com/in/monysok',
+  ),
+  _Developer(
+    name: 'Lov KimSea',
+    role: 'Member Team, Flutter Developer',
     imagePath: 'assets/images/dev3.png',
     bio:
         'Building the invisible foundations that power great apps. API architect and performance enthusiast.',
@@ -96,11 +111,7 @@ class _AboutUsScreenState extends State<AboutUsScreen>
   // ── Design tokens ─────────────────────────────────────────
   static const Color _bg = Colors.white;
   static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _muted = Color(0xFF8A8A8A);
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _accentSoft = Color(0xFFEEF2FF);
   static const Color _cardBg = Color(0xFFFAFAFA);
-  static const Color _divider = Color(0xFFEEEEEE);
 
   @override
   void initState() {

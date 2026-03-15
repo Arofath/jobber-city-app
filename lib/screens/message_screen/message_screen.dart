@@ -1,7 +1,12 @@
+// lib/screens/message_screen.dart
+
 import 'package:flutter/material.dart';
 import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_ui/flutter_chat_ui.dart';
-import 'package:uuid/uuid.dart';
+import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/chat_controller.dart';
+// កុំភ្លេច Import ChatController របស់អ្នកមកទីនេះផង
+// import 'package:jobber_city_app/controllers/chat_controller.dart';
 
 class MessageScreen extends StatefulWidget {
   const MessageScreen({super.key});
@@ -11,187 +16,231 @@ class MessageScreen extends StatefulWidget {
 }
 
 class _MessageScreenState extends State<MessageScreen> {
-  final List<types.Message> _messages = [];
+  // ហៅ Controller មកប្រើប្រាស់
+  final ChatController chatController = Get.put(ChatController());
 
-  // The local user (You - Purple bubbles)
-  final _user = const types.User(id: '82091008-a484-4a89-ae75-a22bf8d6f3ac');
-
-  // The remote user (Orlando - Cream bubbles)
-  final _orlando = const types.User(
-    id: 'orlando-id',
-    firstName: 'Orlando',
-    lastName: 'Diggs',
-    imageUrl: 'https://i.pravatar.cc/300?img=11', // Sample avatar
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _loadMessages();
-  }
-
-  void _loadMessages() {
-    // Adding the initial messages from your image
-    final initialMessages = [
-      types.TextMessage(
-        author: _orlando,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text: 'Oh yes, please send your CV/Resume here',
-      ),
-      types.TextMessage(
-        author: _user,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text:
-            'I saw the UI/UX Designer vacancy that you uploaded on linkedin yesterday and I am interested in joining your company.',
-      ),
-      types.TextMessage(
-        author: _orlando,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text: 'Morning, Can i help you ?',
-      ),
-      types.TextMessage(
-        author: _user,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text: 'I want to apply a job',
-      ),
-      types.TextMessage(
-        author: _orlando,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text: 'Why are you intertested ?',
-      ),
-      types.TextMessage(
-        author: _user,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text: 'Hello sir, Good Morning',
-      ),
-      types.TextMessage(
-        author: _orlando,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text: 'You can come to office ?',
-      ),
-      types.TextMessage(
-        author: _user,
-        createdAt: DateTime.now().millisecondsSinceEpoch,
-        id: const Uuid().v4(),
-        text: 'Hello sir, Good Morning',
-      ),
-    ];
-
-    setState(() {
-      _messages.addAll(initialMessages);
-    });
-  }
-
-  void _addMessage(types.Message message) {
-    setState(() {
-      _messages.insert(0, message);
-    });
-  }
-
-  void _handleSendPressed(types.PartialText message) {
-    final textMessage = types.TextMessage(
-      author: _user,
-      createdAt: DateTime.now().millisecondsSinceEpoch,
-      id: const Uuid().v4(),
-      text: message.text,
-    );
-
-    _addMessage(textMessage);
-  }
+  // ── Design tokens ────────────
+  static const Color _ink = Color(0xFF0F0F0F);
+  static const Color _sentBg = Color(0xFF2E5BFF);
+  static const Color _receivedBg = Color(0xFFF2F4FF);
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        automaticallyImplyLeading: false,
-        scrolledUnderElevation: 0,
-        backgroundColor: Colors.white,
-        elevation: 0,
-        title: Row(
-          children: [
-            CircleAvatar(
-              backgroundImage: NetworkImage(_orlando.imageUrl!),
-              radius: 20,
+      appBar: _buildAppBar(context),
+      // រុំ Chat ជាមួយ Obx ដើម្បីឱ្យវា Update ពេលមានសារថ្មី
+      body: Obx(() {
+        return Chat(
+          messages: chatController.messages.toList(), // ទាញ List ពី Controller
+          onSendPressed: (types.PartialText message) {
+            chatController.sendMessage(message.text); // បញ្ជូនទៅ Controller
+          },
+          user: chatController.userProfile, // ទាញ User ពី Controller
+          showUserAvatars: true,
+          showUserNames: false,
+          avatarBuilder: _buildAvatar,
+          typingIndicatorOptions: TypingIndicatorOptions(
+            typingUsers: chatController.isTyping.value
+                ? [chatController.aiProfile]
+                : [],
+          ),
+          theme: DefaultChatTheme(
+            backgroundColor: const Color(0xFFF8F9FF),
+            primaryColor: _sentBg,
+            secondaryColor: _receivedBg,
+            sentMessageBodyTextStyle: const TextStyle(
+              color: Colors.white,
+              fontSize: 14,
+              height: 1.45,
             ),
-            const SizedBox(width: 12),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text(
-                  'Orlando Diggs',
-                  style: TextStyle(
-                    color: Colors.black,
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-                Text(
-                  '● Online',
-                  style: TextStyle(color: Colors.green, fontSize: 12),
+            receivedMessageBodyTextStyle: const TextStyle(
+              color: Color(0xFF1A1A1A),
+              fontSize: 14,
+              height: 1.45,
+            ),
+            messageBorderRadius: 18,
+            messageInsetsHorizontal: 14,
+            messageInsetsVertical: 10,
+            inputBackgroundColor: Colors.white,
+            inputTextColor: _ink,
+            inputTextStyle: const TextStyle(fontSize: 14, height: 1.4),
+            inputPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 14,
+            ),
+            inputMargin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
+            inputBorderRadius: const BorderRadius.all(Radius.circular(20)),
+            inputContainerDecoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.07),
+                  blurRadius: 16,
+                  offset: const Offset(0, 4),
                 ),
               ],
             ),
+            sendButtonIcon: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
+                ),
+                shape: BoxShape.circle,
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF2E5BFF).withOpacity(0.35),
+                    blurRadius: 10,
+                    offset: const Offset(0, 3),
+                  ),
+                ],
+              ),
+              child: const Icon(
+                Icons.send_rounded,
+                color: Colors.white,
+                size: 18,
+              ),
+            ),
+            typingIndicatorTheme: TypingIndicatorTheme(
+              animatedCirclesColor: const Color(
+                0xFF2E5BFF,
+              ), // ពណ៌ចំណុចលោតៗ (ពណ៌ខៀវ)
+              animatedCircleSize: 5.0,
+              bubbleBorder: const BorderRadius.all(Radius.circular(27.0)),
+              bubbleColor: const Color(0xFFF2F4FF), // ពណ៌ផ្ទៃខាងក្រោយរបស់វា
+              countAvatarColor: const Color(0xFF2E5BFF),
+              countTextColor: Colors.white,
+              multipleUserTextStyle: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w500,
+                color: Color(0xFF1A1A1A),
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+
+  Widget _buildAvatar(types.User author) {
+    if (author.id != chatController.aiProfile.id)
+      return const SizedBox.shrink();
+
+    return const Padding(
+      padding: EdgeInsets.only(right: 8),
+      child: CircleAvatar(
+        radius: 16,
+        backgroundColor: Color(0xFFEEF2FF),
+        child: Icon(
+          Icons.smart_toy_rounded,
+          size: 20,
+          color: Color(0xFF2E5BFF),
+        ),
+      ),
+    );
+  }
+
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: Colors.white,
+      elevation: 0,
+      surfaceTintColor: Colors.transparent,
+      automaticallyImplyLeading: false,
+      titleSpacing: 0,
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(1),
+        child: Container(height: 1, color: const Color(0xFFEEEEEE)),
+      ),
+      title: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        child: Row(
+          children: [
+            Stack(
+              children: [
+                const CircleAvatar(
+                  radius: 20,
+                  backgroundColor: Color(0xFFEEF2FF),
+                  child: Icon(
+                    Icons.auto_awesome,
+                    color: Color(0xFF2E5BFF),
+                    size: 22,
+                  ),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: Container(
+                    width: 12,
+                    height: 12,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF22C55E),
+                      shape: BoxShape.circle,
+                      border: Border.all(color: Colors.white, width: 2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(width: 12),
+            const Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Jobber AI',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF0F0F0F),
+                      letterSpacing: -0.2,
+                    ),
+                  ),
+                  SizedBox(height: 2),
+                  Text(
+                    'Always here to help',
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: Color(0xFF22C55E),
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            _AppBarAction(
+              icon: Icons.cleaning_services_rounded,
+              // ហៅ Clear Chat ពី Controller
+              onTap: () => chatController.clearChat(),
+            ),
+            const SizedBox(width: 8),
           ],
         ),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.phone_outlined, color: Colors.orange),
-            onPressed: () {},
-          ),
-          IconButton(
-            icon: const Icon(Icons.search, color: Colors.orange),
-            onPressed: () {},
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
-      body: Chat(
-        messages: _messages,
-        onSendPressed: _handleSendPressed,
-        user: _user,
-        showUserAvatars: true,
-        showUserNames: true,
-        theme: DefaultChatTheme(
-          // Colors from image
-          primaryColor: const Color(0xFF1A075F), // Dark Purple
-          secondaryColor: const Color(0xFFFDEFD9), // Cream/Beige
-          backgroundColor: Colors.white,
+    );
+  }
+}
 
-          // Input Field Styling
-          inputBackgroundColor: const Color(0xFFF8F8F8),
-          inputTextColor: Colors.black,
-          inputPadding: const EdgeInsets.all(20),
-          inputMargin: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-          inputBorderRadius: const BorderRadius.all(Radius.circular(15)),
+class _AppBarAction extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
 
-          // Message text colors
-          sentMessageBodyTextStyle: const TextStyle(
-            color: Colors.white,
-            fontSize: 14,
-          ),
-          receivedMessageBodyTextStyle: const TextStyle(
-            color: Colors.black87,
-            fontSize: 14,
-          ),
+  const _AppBarAction({required this.icon, required this.onTap});
 
-          // Send Button Styling
-          sendButtonIcon: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: const BoxDecoration(
-              color: Color(0xFF1A075F),
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(Icons.send, color: Colors.white, size: 20),
-          ),
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 38,
+        height: 38,
+        decoration: BoxDecoration(
+          color: const Color(0xFFF5F5F5),
+          borderRadius: BorderRadius.circular(12),
         ),
+        child: Icon(icon, size: 18, color: const Color(0xFF2E5BFF)),
       ),
     );
   }

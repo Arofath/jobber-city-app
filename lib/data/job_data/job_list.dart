@@ -591,4 +591,63 @@ List<Map<String, dynamic>> jobList = [
     "about":
         "Amazon.com, Inc. is an American multinational technology company. Our engineering presence in Cambodia focuses on enhancing cloud infrastructure and global logistics systems.",
   },
+  {
+    "id": 11,
+    "jobTitle": "Interns for Accounting Team",
+    "company": "DFDL",
+    "logo": "assets/logos/DFDL.png",
+    "location": "Toul Kork, Phnom Penh",
+    "salaryMin": 300, // មិនមានបញ្ជាក់ក្នុងអត្ថបទ
+    "salaryMax": 500, // មិនមានបញ្ជាក់ក្នុងអត្ថបទ
+    "salaryPeriod": "per month",
+    "timeType": "Full Time",
+    "workMode": "Onsite",
+    "category": "Accounting",
+    "isSaved": false,
+    "vacancy": 2,
+    "website": "www.dfdl.com",
+    "jobLevel": "Internship",
+    "experience": "Fresh Graduates",
+    "education": "Bachelor's Degree",
+    "postedAt": "Open until filled",
+
+    // --- ផ្នែកម៉ោងធ្វើការ (ថ្ងៃសៅរ៍មិនធ្វើការ) ---
+    "workingDays": "Mon - Fri",
+    "workingHours": "8:00 AM - 6:00 PM",
+    "specificSchedule": [],
+    // --- ផ្នែកព័ត៌មានទំនាក់ទំនង ---
+    "contacts": [], // មិនមានបញ្ជាក់ក្នុងអត្ថបទ
+
+    "jobDescription": [
+      "Provide support and assistance to Senior Accounting Consultant/Manager.",
+      "Provide administrative support relevant to client matters.",
+      "Assist in processing invoices, preparing trust deposits, filing, scanning, and maintaining accurate records of financial transactions.",
+      "Assist Senior in inputting financial transactions into accounting software or spreadsheets (e.g., invoices, receipts, journal entries).",
+      "Assisting in the preparation of simple reports or summaries, under supervision.",
+      "Participate in professional development and Firm administrative activities as requested.",
+      "Other tasks not specifically listed in this document may be assigned to you from time to time.",
+    ],
+    "minimumQualifications": [
+      "Bachelor’s degree in relevant subjects, e.g. accounting, finance, economics, laws (having an accounting or finance background or qualifications in these fields is a plus point). Fresh graduates are welcome.",
+      "Microsoft Office 2007 or 2010 – Word, Excel and Outlook.",
+      "Good analytical skills, logical thinking and enjoy working with numbers as well as writing.",
+      "Careful and detail oriented.",
+      "Enthusiastic, proactive, and eager to learn.",
+      "Good command of English and Khmer.",
+    ],
+    "perksAndBenefits": [
+      "Opportunity to gain valuable experience in Accounting practice.",
+      "May be considered for a Junior Accountant position upon successful completion.",
+    ],
+    "requiredSkills": [
+      "Accounting",
+      "Data Entry",
+      "Analytical Skills",
+      "Microsoft Office",
+      "Attention to Detail",
+      "Bilingual (English & Khmer)",
+    ],
+    "about":
+        "DFDL was established in 1994 and founded on a unique vision: to create an integrated legal and tax advisory ﬁrm, with in-depth knowledge of the developing jurisdictions in which we are based. We strive to provide concise, commercially focused and innovative advice, staying true to our original motto: 'One Region. One Firm'.",
+  },
 ];

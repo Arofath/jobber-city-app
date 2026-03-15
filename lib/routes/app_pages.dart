@@ -8,6 +8,11 @@ import 'package:jobber_city_app/screens/auth_screen/login_screen.dart';
 import 'package:jobber_city_app/screens/auth_screen/register_screen.dart';
 import 'package:jobber_city_app/screens/detail_screen/detail_screen.dart';
 import 'package:jobber_city_app/screens/filter_option/filter_option_screen.dart';
+import 'package:jobber_city_app/screens/find_employee_screen/applicants_screen.dart';
+import 'package:jobber_city_app/screens/find_employee_screen/employer_main_screen.dart%20.dart';
+import 'package:jobber_city_app/screens/find_employee_screen/employer_profile_screen.dart';
+import 'package:jobber_city_app/screens/find_employee_screen/post_job_screen.dart';
+import 'package:jobber_city_app/screens/find_employee_screen/recruit_screen.dart';
 import 'package:jobber_city_app/screens/main_screen/main_screen.dart';
 import 'package:jobber_city_app/screens/notification_screen/notification_screen.dart';
 import 'package:jobber_city_app/screens/onboarding_screen.dart/onboarding_screen.dart';
@@ -56,7 +61,7 @@ class AppPages {
 
     AppRoutes.CityBlankScreen: (context) => const CityBlankScreen(),
     AppRoutes.SelectExpertiseScreen: (context) => const SelectExpertiseScreen(),
-    AppRoutes.chosseJob: (context) => const ChooseJobScreen(),
+    AppRoutes.ChooseJobScreen: (context) => const ChooseJobScreen(),
 
     AppRoutes.MainScreen: (context) => const MainScreen(),
     AppRoutes.NotificationScreen: (context) => const NotificationScreen(),
@@ -102,5 +107,12 @@ class AppPages {
     AppRoutes.affiliations: (context) => AffiliationsScreen(),
     AppRoutes.references: (context) => ReferencesScreen(),
     AppRoutes.cvAndResume: (context) => CvAndResumeScreen(),
+
+    // ====================== Employer ======================
+    AppRoutes.employerMainScreen: (context) => const EmployerMainScreen(),
+    AppRoutes.applicantsScreen: (context) => const ApplicantsScreen(),
+    AppRoutes.recruitScreen: (context) => const RecruitScreen(),
+    AppRoutes.employerProfileScreen: (context) => const EmployerProfileScreen(),
+    AppRoutes.postJobScreen: (context) => const PostJobScreen(),
   };
 }

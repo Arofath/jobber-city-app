@@ -40,12 +40,6 @@ class AppRoutes {
   static const String customerSevice = '/customer_service';
   static const String aboutUs = '/about_us';
 
-  // ====================== Account Setup Routes ======================
-  static const String cityBlank = '/city_blank';
-  static const String chosseJob = '/choose_job';
-  static const String selectExpertise = '/select_expertise';
-  static const String fillYourProfile = '/fill_your_profile';
-
   // ====================== Profile Routes ======================
   static const String profile = '/profile';
   static const String editProfile = '/edit_profile';
@@ -66,4 +60,11 @@ class AppRoutes {
   static const String affiliations = '/affiliations';
   static const String references = '/references';
   static const String cvAndResume = '/cv_and_resume';
+
+  // ====================== Employer Routes ======================
+  static const String employerMainScreen = '/employer_main_screen';
+  static const String applicantsScreen = '/applicants_screen';
+  static const String recruitScreen = '/recruit_screen';
+  static const String employerProfileScreen = '/employer_profile_screen';
+  static const String postJobScreen = '/post_job_screen';
 }

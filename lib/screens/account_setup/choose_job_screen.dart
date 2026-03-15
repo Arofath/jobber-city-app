@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:jobber_city_app/constants/pref_keys.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -191,6 +192,8 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
     );
   }
 
+  // choose_job_screen.dart (កន្លែង _buildButton)
+
   Widget _buildButton() {
     return SizedBox(
       width: double.infinity,
@@ -208,16 +211,31 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
           if (selectedJobId == null) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(
-                content: Text('Please select a job type to continue'),
+                content: Text('Please select a role to continue'),
                 backgroundColor: Colors.orange,
               ),
             );
             return;
           }
 
-          await _saveJobTypeData();
-          // Logic check: different routes based on selection?
-          Get.toNamed(AppRoutes.SelectExpertiseScreen);
+          final prefs = await SharedPreferences.getInstance();
+
+          // 🌟 ១. ទាញយក UID របស់គណនីដែលទើបតែ Login/Register
+          String? currentUid = prefs.getString(PrefKeys.sessionId);
+
+          if (currentUid != null) {
+            // 🌟 ២. រក្សាទុកជម្រើសនេះដោយភ្ជាប់ជាមួយ UID របស់គណនីនោះ
+            await prefs.setString('${currentUid}_job_type', selectedJobId!);
+
+            // ៣. តម្រង់ទិស
+            if (selectedJobId == 'seeker') {
+              Get.toNamed(AppRoutes.CityBlankScreen);
+            } else if (selectedJobId == 'recruiter') {
+              // ពេលរើស Recruiter អាចចាត់ទុកថា Setup រួចរាល់តែម្ដងក៏បាន
+              await prefs.setBool('${currentUid}_isSetupComplete', true);
+              Get.offAllNamed(AppRoutes.employerMainScreen);
+            }
+          }
         },
         child: const Text(
           "Continue",

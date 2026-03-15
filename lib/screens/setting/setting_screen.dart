@@ -144,7 +144,7 @@ class _SettingScreenState extends State<SettingScreen> {
               ),
               GestureDetector(
                 onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.cityBlank);
+                  Navigator.pushNamed(context, AppRoutes.CityBlankScreen);
                 },
                 child: _buildSettingItem('Rate us', AssetIcon.rateUs, 24, 24),
               ),

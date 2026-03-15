@@ -8,6 +8,7 @@ import 'package:jobber_city_app/controllers/bookmark_controller.dart';
 import 'package:jobber_city_app/controllers/home_filter_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
+import 'package:jobber_city_app/screens/home_screen/widget/carousel_card_slider.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_card_widget.dart';
 import 'package:jobber_city_app/utils/greeting_util.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
@@ -267,10 +268,18 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  List<String> slideShows = [
+    AssetImages.poster3,
+    AssetImages.poster4,
+    AssetImages.poster5,
+  ];
+
   Widget _buildCardPoster(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
-      child: Image.asset(AssetImages.poster3, fit: BoxFit.cover),
+    return CarouselCardSlider(
+      images: slideShows, // your existing list
+      height: 180,
+      autoPlay: true,
+      autoPlayInterval: Duration(seconds: 4),
     );
   }
 

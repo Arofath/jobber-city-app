@@ -94,8 +94,9 @@ class EditProfileController extends GetxController {
   List<String> get villages {
     if (province.value == null ||
         district.value == null ||
-        commune.value == null)
+        commune.value == null) {
       return [];
+    }
     return cambodiaData[province.value]?[district.value]?[commune.value] ?? [];
   }
 

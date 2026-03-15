@@ -59,6 +59,41 @@ class DbHelper {
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
       )
     ''');
+
+    // ៣. បង្កើត Table សម្រាប់ Jobs
+    await db.execute('''
+      CREATE TABLE jobs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id TEXT, 
+        jobTitle TEXT NOT NULL,
+        companyName TEXT,
+        logoUrl TEXT,
+        location TEXT,
+        salaryMin REAL,
+        salaryMax REAL,
+        salaryPeriod TEXT,
+        timeType TEXT,
+        workMode TEXT,
+        category TEXT,
+        isSaved INTEGER DEFAULT 0,
+        vacancy INTEGER,
+        website TEXT,
+        jobLevel TEXT,
+        experience TEXT,
+        education TEXT,
+        postedAt TEXT,
+        jobDescription TEXT,
+        minimumQualifications TEXT,
+        perksAndBenefits TEXT,
+        requiredSkills TEXT,
+        aboutCompany TEXT,
+        workingHours TEXT,
+        workingDays TEXT,
+        specificSchedule TEXT,
+        contacts TEXT,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+      )
+    ''');
   }
 
   // --- CRUD សម្រាប់ Users (Auth) ---
@@ -121,5 +156,54 @@ class DbHelper {
       whereArgs: [email, password],
     );
     return res.isNotEmpty ? res.first : null;
+  }
+
+  // ==========================================
+  // --- CRUD សម្រាប់ Jobs ---
+  // ==========================================
+
+  // ១. បង្កើតការងារថ្មី (Create)
+  Future<int> insertJob(Map<String, dynamic> jobData, String employerId) async {
+    final db = await instance.database;
+    // បញ្ចូល employerId ទៅក្នុង data ដើម្បីដឹងថាការងារនេះរបស់អ្នកណា
+    jobData['user_id'] = employerId;
+    return await db.insert('jobs', jobData);
+  }
+
+  // ២. ទាញយកការងារទាំងអស់ (Read All)
+  Future<List<Map<String, dynamic>>> getAllJobs() async {
+    final db = await instance.database;
+    // តម្រៀបតាម id ធំមុន (ការងារថ្មីៗនៅខាងលើគេ)
+    return await db.query('jobs', orderBy: 'id DESC');
+  }
+
+  // ៣. ទាញយកការងារតែមួយរបស់អ្នកប្រើប្រាស់ (Read by Employer)
+  Future<List<Map<String, dynamic>>> getJobsByEmployer(
+    String employerId,
+  ) async {
+    final db = await instance.database;
+    return await db.query(
+      'jobs',
+      where: 'user_id = ?',
+      whereArgs: [employerId],
+      orderBy: 'id DESC',
+    );
+  }
+
+  // ៤. កែប្រែការងារ (Update)
+  Future<int> updateJob(int jobId, Map<String, dynamic> jobData) async {
+    final db = await instance.database;
+    return await db.update(
+      'jobs',
+      jobData,
+      where: 'id = ?',
+      whereArgs: [jobId],
+    );
+  }
+
+  // ៥. លុបការងារ (Delete)
+  Future<int> deleteJob(int jobId) async {
+    final db = await instance.database;
+    return await db.delete('jobs', where: 'id = ?', whereArgs: [jobId]);
   }
 }

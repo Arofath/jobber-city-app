@@ -80,7 +80,7 @@ class AuthController extends GetxController {
 
       if (existingUser == null) {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setBool(PrefKeys.isSetupComplete, false);
+        await prefs.setBool('${googleUser.id}_isSetupComplete', false);
       }
 
       checkUserStatus();
@@ -126,9 +126,9 @@ class AuthController extends GetxController {
       profileData.value = profile;
 
       final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool(PrefKeys.isSetupComplete, false);
+      await prefs.setBool('${uid}_isSetupComplete', false);
 
-      Get.offAllNamed(AppRoutes.CityBlankScreen);
+      Get.offAllNamed(AppRoutes.ChooseJobScreen);
       Get.snackbar("Success", "Account created successfully!");
     } catch (e) {
       Get.snackbar("Registration Error", e.toString());
@@ -191,13 +191,28 @@ class AuthController extends GetxController {
       Get.offAllNamed(AppRoutes.LoginScreen);
       return;
     }
+    String? jobType = prefs.getString('${uid}_job_type');
+    if (jobType == null) {
+      // បើមិនទាន់រើសទេ ត្រូវបញ្ជូនទៅ Choose Job Screen សិន
+      Get.offAllNamed(
+        AppRoutes.ChooseJobScreen,
+      ); // ត្រូវប្រាកដថាអ្នកមាន Route នេះ
+      return;
+    }
 
     // គ. ឆែកស្ថានភាព Setup (ទីក្រុង និង ជំនាញ)
-    bool isSetupComplete = prefs.getBool(PrefKeys.isSetupComplete) ?? false;
+    bool isSetupComplete = prefs.getBool('${uid}_isSetupComplete') ?? false;
 
     if (!isSetupComplete) {
-      // បើមិនទាន់ Setup រួចរាល់ទេ ត្រូវឱ្យទៅកាន់ទំព័រ CityBlankScreen
-      Get.offAllNamed(AppRoutes.CityBlankScreen);
+      // ទីនេះយើងបែងចែកតាម Job Type
+      if (jobType == 'seeker') {
+        Get.offAllNamed(AppRoutes.CityBlankScreen);
+      } else if (jobType == 'recruiter') {
+        // ប្រសិនបើ Recruiter មិនត្រូវការ Setup ទេ អាចឱ្យចូល Main តែម្ដង
+        Get.offAllNamed(
+          AppRoutes.employerMainScreen,
+        ); // ដូរឈ្មោះ Route តាមកូដពិតរបស់អ្នក
+      }
       return;
     }
 
@@ -206,7 +221,11 @@ class AuthController extends GetxController {
     if (fullData != null) {
       authData.value = AuthModel.fromMap(fullData);
       profileData.value = UserProfileModel.fromMap(fullData);
-      Get.offAllNamed(AppRoutes.MainScreen);
+      if (jobType == 'seeker') {
+        Get.offAllNamed(AppRoutes.MainScreen);
+      } else {
+        Get.offAllNamed(AppRoutes.employerMainScreen);
+      }
     } else {
       Get.offAllNamed(AppRoutes.LoginScreen);
     }
@@ -214,8 +233,20 @@ class AuthController extends GetxController {
 
   Future<void> completeSetup() async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(PrefKeys.isSetupComplete, true);
-    Get.offAllNamed(AppRoutes.MainScreen);
+    String? uid = prefs.getString(PrefKeys.sessionId);
+
+    if (uid != null) {
+      // 🌟 ដូរ Key ទៅជាមានភ្ជាប់ UID
+      await prefs.setBool('${uid}_isSetupComplete', true);
+
+      // អ្នកក៏ត្រូវឆែក Job Type ទីនេះដែរ ដើម្បីដឹងថាត្រូវទៅ MainScreen ឬ EmployerMainScreen
+      String? jobType = prefs.getString('${uid}_job_type');
+      if (jobType == 'seeker') {
+        Get.offAllNamed(AppRoutes.MainScreen);
+      } else {
+        Get.offAllNamed(AppRoutes.employerMainScreen);
+      }
+    }
   }
 
   // --- មុខងារជំនួយផ្សេងៗ (Helper Functions) ---

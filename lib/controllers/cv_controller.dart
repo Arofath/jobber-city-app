@@ -14,6 +14,7 @@ class CvController extends GetxController {
   var savedCvPath = "".obs;
 
   final String _apiKey = "AIzaSyAfS5uohqbZkn4UFIsDY6xnQseCqOMKm_Y";
+  var extractedCvData = <String, dynamic>{}.obs;
 
   @override
   void onInit() {
@@ -43,7 +44,7 @@ class CvController extends GetxController {
       final prompt = TextPart('''
         You are an expert HR ATS (Applicant Tracking System). I will provide you with a PDF document.
         
-        Task 1: Determine if this document is a valid CV or Resume. If it is a book, invoice, or random text, it is NOT a CV.
+        Task 1: Determine if this document is a valid CV or Resume.
         Task 2: If it IS a CV, extract the applicant's core information.
         
         Return ONLY a JSON object strictly matching this schema:
@@ -55,7 +56,23 @@ class CvController extends GetxController {
              "last_name": "String or null",
              "email": "String or null",
              "phone": "String or null",
-             "skills": ["Skill 1", "Skill 2"]
+             "summary": "String or null",
+             "skills": ["Skill 1", "Skill 2"],
+             "experience": [
+                {
+                  "company": "String", 
+                  "position": "String", 
+                  "duration": "String (e.g., Jan 2020 - Present)", 
+                  "description": "String"
+                }
+             ],
+             "education": [
+                {
+                  "institution": "String", 
+                  "degree": "String", 
+                  "year": "String"
+                }
+             ]
           }
         }
       ''');
@@ -88,16 +105,13 @@ class CvController extends GetxController {
           );
         } else {
           // ជោគជ័យ! ជា CV ពិតប្រាកដ
-          final extractedData = data['extracted_data'];
+          extractedCvData.value = data['extracted_data'];
           Get.snackbar(
             "Scanning Successful",
-            "The CV belongs to: ${extractedData['first_name']} ${extractedData['last_name']}",
+            "Your CV has been scanned successfully!",
             backgroundColor: Colors.green,
             colorText: Colors.white,
           );
-
-          // លោកអ្នកអាចយក extractedData នេះទៅ Save ចូល UserProfileModel ក៏បាន
-          debugPrint("Skills: ${extractedData['skills']}");
         }
       }
     } catch (e) {
