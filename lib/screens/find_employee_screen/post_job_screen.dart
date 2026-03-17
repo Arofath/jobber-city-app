@@ -301,6 +301,7 @@ class _PostJobScreenState extends State<PostJobScreen>
     }
 
     JobModel newJob = JobModel(
+
       id: widget.jobToEdit?.id ?? 0,
       jobTitle: _jobTitleCtrl.text,
       companyName: 'My Company',
@@ -364,7 +365,7 @@ class _PostJobScreenState extends State<PostJobScreen>
       );
     } else {
       Get.snackbar(
-        "Failed",
+        "Failed", 
         "Something went wrong. Please try again.",
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
