@@ -266,6 +266,7 @@ class _PostJobScreenState extends State<PostJobScreen>
   // ត្រូវប្រាកដថាអ្នកដាក់ពាក្យ async នៅទីនេះ
   Future<void> _submitJob() async {
     final PostJobController jobCtrl = Get.find<PostJobController>();
+    final currentUserId = Get.find<AuthController>().authData.value?.id ?? '';
 
     // ១. Validation
     if (_jobTitleCtrl.text.trim().isEmpty ||
@@ -302,6 +303,7 @@ class _PostJobScreenState extends State<PostJobScreen>
 
     JobModel newJob = JobModel(
       id: widget.jobToEdit?.id ?? 0,
+      user_id: currentUserId,
       jobTitle: _jobTitleCtrl.text,
       companyName: 'My Company',
       logoUrl: _companyLogo?.path ?? '',
