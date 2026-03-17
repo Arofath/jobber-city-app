@@ -1,11 +1,13 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:jobber_city_app/helper/database_helper.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/job_data/job_list.dart';
 
 class HomeFilterController extends GetxController {
-  late List<JobModel> allJobs;
+  var allJobs = <JobModel>[].obs;
 
   // ប្រើ RxList ដើម្បីឱ្យ UI Update ស្វ័យប្រវត្តិ
   var recommendedJobs = <JobModel>[].obs;
@@ -17,8 +19,36 @@ class HomeFilterController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    allJobs = jobList.map((job) => JobModel.fromMap(job)).toList();
+    allJobs.value = jobList.map((job) => JobModel.fromMap(job)).toList();
     _loadInitialData();
+    fetchAllJobs();
+  }
+
+  Future<void> fetchAllJobs() async {
+    isLoading.value = true;
+    try {
+      // ក. ទាញ Dynamic Data ពី SQLite
+      final List<Map<String, dynamic>> dbJobsMap = await DbHelper.instance
+          .getAllJobs();
+      final List<JobModel> dynamicJobs = dbJobsMap
+          .map((map) => JobModel.fromMap(map))
+          .toList();
+
+      // ខ. ទាញ Static Data ពីឯកសារគំរូ
+      final List<JobModel> staticJobs = jobList
+          .map((job) => JobModel.fromMap(job))
+          .toList();
+
+      // គ. Merge បញ្ចូលគ្នា (ដាក់ Dynamic លើគេ ដើម្បីឱ្យឃើញការងារថ្មីមុនគេ)
+      allJobs.value = [...dynamicJobs, ...staticJobs];
+
+      // ឃ. ហៅការ Filter ដើម្បីចែកទៅ Recommended
+      _applyInitialFilter();
+    } catch (e) {
+      debugPrint("Error fetching combined jobs: $e");
+    } finally {
+      isLoading.value = false;
+    }
   }
 
   // ទាញទិន្នន័យ Preference ដំបូង

@@ -17,6 +17,7 @@ class ContactModel {
 
 class JobModel {
   final int id;
+  final String user_id;
   final String jobTitle;
   final String companyName;
   final String logoUrl;
@@ -52,6 +53,7 @@ class JobModel {
 
   JobModel({
     required this.id,
+    required this.user_id,
     required this.jobTitle,
     required this.companyName,
     required this.logoUrl,
@@ -147,6 +149,7 @@ class JobModel {
 
     return JobModel(
       id: map['id'] ?? 0,
+      user_id: map['user_id'] ?? '',
       jobTitle: map['jobTitle'] ?? '',
       // ឆែកទាំង ២ ឈ្មោះដើម្បីឱ្យត្រូវទាំង SQLite និង Mock Data
       companyName: map['company'] ?? map['companyName'] ?? '',
@@ -182,6 +185,7 @@ class JobModel {
   Map<String, dynamic> toMap() {
     return {
       // មិនបាច់ដាក់ id ទេបើចង់ឲ្យ SQLite បង្កើត Auto Increment
+      'user_id': user_id,
       'jobTitle': jobTitle,
       'companyName': companyName,
       'logoUrl': logoUrl,

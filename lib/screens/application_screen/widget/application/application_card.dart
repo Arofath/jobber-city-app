@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
+import 'package:jobber_city_app/utils/dynamic_image.dart';
 
 class ApplicationCard extends StatelessWidget {
   final Applicationslist application;
   final VoidCallback onTap;
 
-  const ApplicationCard({super.key, required this.application, required this.onTap});
+  const ApplicationCard({
+    super.key,
+    required this.application,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -38,8 +43,8 @@ class ApplicationCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: Center(
-                    child: Image.asset(
-                      application.logo,
+                    child: DynamicImage(
+                      path: application.logo,
                       width: application.width,
                       height: application.height,
                     ),

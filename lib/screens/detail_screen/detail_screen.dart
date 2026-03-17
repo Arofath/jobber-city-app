@@ -6,6 +6,7 @@ import 'package:jobber_city_app/controllers/cv_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_type_widget.dart';
+import 'package:jobber_city_app/utils/dynamic_image.dart';
 import 'package:jobber_city_app/utils/fonts/app_text_style.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
@@ -129,20 +130,6 @@ class _DetailScreenState extends State<DetailScreen> {
                 colorText: Colors.white,
               );
             }
-
-            // final appCtrl = Get.put(ApplicationController());
-
-            // // ២. បញ្ជូន Job នេះទៅកាន់ Controller
-            // appCtrl.applyJob(job);
-
-            // // ៣. បង្ហាញសារជោគជ័យ
-            // Get.snackbar(
-            //   "Application Sent",
-            //   "Your application has been sent successfully!",
-            //   backgroundColor: Colors.green,
-            //   colorText: Colors.white,
-            //   snackPosition: SnackPosition.TOP,
-            // );
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.primaryColor, // ពណ៌ខៀវដិត (Primary Blue)
@@ -438,7 +425,7 @@ class _DetailScreenState extends State<DetailScreen> {
                 width: 0.5,
               ),
             ),
-            child: Image.asset(job.logoUrl, height: 50, width: 50),
+            child: DynamicImage(path: job.logoUrl, height: 50, width: 50),
           ),
           const SizedBox(height: 10),
           Text(

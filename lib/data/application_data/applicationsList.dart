@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 class Applicationslist {
+  final String jobId;
   String title;
   String company;
   String status;
@@ -16,6 +17,7 @@ class Applicationslist {
   String workStyle;
 
   Applicationslist({
+    required this.jobId,
     required this.title,
     required this.company,
     required this.status,
@@ -33,6 +35,7 @@ class Applicationslist {
   // factory Constructor
   factory Applicationslist.fromMap(Map<String, dynamic> data) {
     return Applicationslist(
+      jobId: data["jobId"],
       title: data["title"],
       company: data["company"],
       status: data["status"],

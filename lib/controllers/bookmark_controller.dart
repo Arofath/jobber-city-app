@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
-import 'package:jobber_city_app/data/job_data/job_list.dart';
+import 'package:jobber_city_app/controllers/home_filter_controller.dart'; // 🌟 កុំភ្លេច Import
+import 'package:jobber_city_app/models/job_model.dart'; // 🌟 កុំភ្លេច Import
 import 'package:shared_preferences/shared_preferences.dart';
 
 class BookmarkController extends GetxController {
@@ -38,19 +39,28 @@ class BookmarkController extends GetxController {
   // ឆែកមើលស្ថានភាពបច្ចុប្បន្ន
   bool isSaved(String jobId) => savedJobIds.contains(jobId);
 
-  List<Map<String, dynamic>> get filteredSavedJobs {
-    // ១. ចម្រាញ់យកតែការងារដែលបាន Save ទុក
-    var saved = jobList
-        .where((job) => savedJobIds.contains(job['id'].toString()))
+  // 🌟 កែប្រែប្រភេទ Return ទៅជា List<JobModel>
+  List<JobModel> get filteredSavedJobs {
+    // 🌟 ១. ត្រូវប្រាកដថា HomeFilterController មានដំណើរការ
+    if (!Get.isRegistered<HomeFilterController>()) return [];
+
+    // 🌟 ២. ទាញយកបញ្ជីការងារទាំងអស់ (Static + Dynamic)
+    final allJobs = Get.find<HomeFilterController>().allJobs;
+
+    // 🌟 ៣. ចម្រាញ់យកតែការងារដែលបាន Save ទុក
+    var saved = allJobs
+        .where((job) => savedJobIds.contains(job.id.toString()))
         .toList();
 
-    // ២. បើមានពាក្យស្វែងរក ត្រូវចម្រាញ់បន្តទៀត
+    // 🌟 ៤. បើមានពាក្យស្វែងរក ត្រូវចម្រាញ់បន្តទៀត
     if (searchQuery.value.isEmpty) return saved;
 
     return saved.where((job) {
-      final title = job['jobTitle'].toString().toLowerCase();
-      final company = job['company'].toString().toLowerCase();
+      final title = job.jobTitle.toLowerCase();
+      // ប្រើ companyName របស់ JobModel ផ្ទាល់
+      final company = job.companyName.toLowerCase();
       final query = searchQuery.value.toLowerCase();
+
       return title.contains(query) || company.contains(query);
     }).toList();
   }

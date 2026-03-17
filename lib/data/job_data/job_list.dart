@@ -1,6 +1,6 @@
 List<Map<String, dynamic>> jobList = [
   {
-    "id": 1,
+    "id": 1001,
     "jobTitle": "UI/UX Designer",
     "company": "Google LLC",
     "logo": "assets/logos/google.png",
@@ -60,7 +60,7 @@ List<Map<String, dynamic>> jobList = [
         "Google LLC is an American multinational technology company that focuses on search engine technology, online advertising, cloud computing, computer software, quantum computing, e-commerce, artificial intelligence, and consumer electronics.",
   },
   {
-    "id": 2,
+    "id": 1002,
     "jobTitle": "Sales & Marketing",
     "company": "Paypal",
     "logo": "assets/logos/paypal.png",
@@ -121,11 +121,11 @@ List<Map<String, dynamic>> jobList = [
         "PayPal Holdings, Inc. is an American multinational financial technology company operating an online payments system. Our Cambodia branch focuses on expanding digital payment solutions for local businesses and freelancers.",
   },
   {
-    "id": 3,
-    "jobTitle": "Writing & Content",
-    "company": "Pinterest",
-    "logo": "assets/logos/pinterest.png",
-    "location": "Khan Toul Kork, Phnom Penh",
+    "id": 1003,
+    "jobTitle": "Business Analyst",
+    "company": "Apple Inc.",
+    "logo": "assets/logos/apple.png",
+    "location": "Khan 7 Makara, Phnom Penh",
     "salaryMin": 5000,
     "salaryMax": 15000,
     "salaryPeriod": "per month",
@@ -180,7 +180,7 @@ List<Map<String, dynamic>> jobList = [
         "Pinterest is a visual discovery engine for finding ideas like recipes, home and style inspiration, and more. Our Phnom Penh creative hub focuses on localized visual content for the region.",
   },
   {
-    "id": 4,
+    "id": 1004,
     "jobTitle": "Business Analyst",
     "company": "Apple Inc.",
     "logo": "assets/logos/apple.png",
@@ -239,7 +239,7 @@ List<Map<String, dynamic>> jobList = [
         "Apple Inc. designs, manufactures, and markets smartphones, personal computers, tablets, wearables, and accessories worldwide. Our freelance network supports global operations from various regions including Southeast Asia.",
   },
   {
-    "id": 5,
+    "id": 1005,
     "jobTitle": "Quality Assurance",
     "company": "Spotify",
     "logo": "assets/logos/spotify.png",
@@ -305,7 +305,7 @@ List<Map<String, dynamic>> jobList = [
         "Spotify is a proprietary Swedish audio streaming and media services provider. Our Phnom Penh engineering hub focuses on maintaining the highest quality standards for our localized services in Southeast Asia.",
   },
   {
-    "id": 6,
+    "id": 1006,
     "jobTitle": "Software Engineer",
     "company": "Microsoft",
     "logo": "assets/logos/microsoft.png",
@@ -358,7 +358,7 @@ List<Map<String, dynamic>> jobList = [
         "Microsoft Corporation is an American multinational technology corporation. Our remote engineering teams in Cambodia contribute to global cloud and productivity solutions.",
   },
   {
-    "id": 7,
+    "id": 1007,
     "jobTitle": "Brand Manager",
     "company": "Coca Cola",
     "logo": "assets/logos/coca_cola.png",
@@ -422,7 +422,7 @@ List<Map<String, dynamic>> jobList = [
         "The Coca-Cola Company is an American multinational beverage corporation. Our Cambodia operation is committed to bringing our global brands to the local market with a focus on sustainability.",
   },
   {
-    "id": 8,
+    "id": 1008,
     "jobTitle": "Data Scientist",
     "company": "Meta",
     "logo": "assets/logos/meta.png",
@@ -480,7 +480,7 @@ List<Map<String, dynamic>> jobList = [
         "Meta Platforms, Inc. builds technologies that help people connect. Our Data Science hub in Phnom Penh leads advanced analytics for the APAC region.",
   },
   {
-    "id": 9,
+    "id": 1009,
     "jobTitle": "Community Officer",
     "company": "Reddit",
     "logo": "assets/logos/reddit.png",
@@ -533,7 +533,7 @@ List<Map<String, dynamic>> jobList = [
         "Reddit is an American social news aggregation and discussion website. This internship role in Cambodia aims to foster growth for local Southeast Asian communities.",
   },
   {
-    "id": 10,
+    "id": 1010,
     "jobTitle": "Backend Developer",
     "company": "Amazon",
     "logo": "assets/logos/amazon.png",
@@ -592,7 +592,7 @@ List<Map<String, dynamic>> jobList = [
         "Amazon.com, Inc. is an American multinational technology company. Our engineering presence in Cambodia focuses on enhancing cloud infrastructure and global logistics systems.",
   },
   {
-    "id": 11,
+    "id": 1011,
     "jobTitle": "Interns for Accounting Team",
     "company": "DFDL",
     "logo": "assets/logos/DFDL.png",

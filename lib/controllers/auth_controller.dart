@@ -2,6 +2,9 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:jobber_city_app/constants/pref_keys.dart';
+import 'package:jobber_city_app/controllers/bookmark_controller.dart';
+import 'package:jobber_city_app/controllers/home_filter_controller.dart';
+import 'package:jobber_city_app/controllers/post_job_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helper/database_helper.dart';
@@ -50,39 +53,60 @@ class AuthController extends GetxController {
   Future<void> _handleSocialAuth(GoogleSignInAccount googleUser) async {
     isLoading.value = true;
     try {
+      // ឆែកមើលថាតើមានទិន្នន័យចាស់ក្នុង SQLite ដែរឬទេ?
       final existingUser = await _dbHelper.getFullUserData(googleUser.id);
 
-      final auth = AuthModel(
-        id: googleUser.id,
-        email: googleUser.email,
-        authType: 'google',
-      );
+      if (existingUser != null) {
+        // ---------------------------------------------------------
+        // 🌟 ករណីទី ១៖ ធ្លាប់ Login រួចហើយ (Account ចាស់)
+        // ---------------------------------------------------------
 
-      List<String> nameParts =
-          googleUser.displayName?.split(' ') ?? ['Unknown', ''];
-      String fName = nameParts.first;
-      String lName = nameParts.length > 1 ? nameParts.sublist(1).join(' ') : '';
+        // ទាញយកទិន្នន័យចាស់ទាំងស្រុងមកដាក់ក្នុង State
+        authData.value = AuthModel.fromMap(existingUser);
+        profileData.value = UserProfileModel.fromMap(existingUser);
 
-      final profile = UserProfileModel(
-        userId: googleUser.id,
-        firstName: fName,
-        lastName: lName,
-        email: googleUser.email,
-        photoUrl: googleUser.photoUrl,
-      );
+        // Save តែ Session ប៉ុណ្ណោះ (ហាមហៅកូដ Insert ចូល DB ជាន់គ្នាទៀត)
+        await _saveSession(googleUser.id);
+      } else {
+        // ---------------------------------------------------------
+        // 🌟 ករណីទី ២៖ មិនធ្លាប់ Login សោះ (Account ថ្មីស្រឡាង)
+        // ---------------------------------------------------------
 
-      await _dbHelper.insertUser(auth.toMap());
-      await _dbHelper.insertProfile(profile.toMap());
-      await _saveSession(auth.id);
+        final auth = AuthModel(
+          id: googleUser.id,
+          email: googleUser.email,
+          authType: 'google',
+        );
 
-      authData.value = auth;
-      profileData.value = profile;
+        List<String> nameParts =
+            googleUser.displayName?.split(' ') ?? ['Unknown', ''];
+        String fName = nameParts.first;
+        String lName = nameParts.length > 1
+            ? nameParts.sublist(1).join(' ')
+            : '';
 
-      if (existingUser == null) {
+        final profile = UserProfileModel(
+          userId: googleUser.id,
+          firstName: fName,
+          lastName: lName,
+          email: googleUser.email,
+          photoUrl: googleUser.photoUrl,
+        );
+
+        // ទើបតែ Save ចូល SQLite នៅពេលដែលវាជា Account ថ្មី!
+        await _dbHelper.insertUser(auth.toMap());
+        await _dbHelper.insertProfile(profile.toMap());
+
+        await _saveSession(auth.id);
+
+        authData.value = auth;
+        profileData.value = profile;
+
         final prefs = await SharedPreferences.getInstance();
         await prefs.setBool('${googleUser.id}_isSetupComplete', false);
       }
 
+      // ឆែកមើលស្ថានភាពដើម្បីបញ្ជូនទៅ Home ឬ Setup Screen
       checkUserStatus();
     } catch (e) {
       Get.snackbar("Database Error", e.toString());
@@ -284,16 +308,28 @@ class AuthController extends GetxController {
       await _authService.signOut();
       final prefs = await SharedPreferences.getInstance();
 
-      // លុប Session ID
+      // ១. លុប Session ID
       await prefs.remove(PrefKeys.sessionId);
 
-      // លុប State របស់ User ចាស់ចេញពី Controller
+      // ២. លុប State របស់ User ចាស់ចេញពី AuthController
       authData.value = null;
       profileData.value = null;
 
-      // លុប EditProfileController ចេញពី Memory ប្រសិនបើមាន ដើម្បីការពារការជាប់ទិន្នន័យចាស់
+      // 🌟 ៣. លុប Controllers ទាំងអស់ដែលផ្ទុកទិន្នន័យរបស់ User ចាស់ចេញពី Memory
       Get.delete<EditProfileController>(force: true);
+      Get.delete<HomeFilterController>(
+        force: true,
+      ); // 👈 សំខាន់! ការពារបញ្ហាឃើញ Job ចាស់ពេល Login ថ្មី
 
+      // ប្រសិនបើអ្នកមាន Controller ទាំងនេះ សូម Uncomment វាផងដែរ៖
+      if (Get.isRegistered<PostJobController>()) {
+        Get.delete<PostJobController>(force: true);
+      }
+      if (Get.isRegistered<BookmarkController>()) {
+        Get.delete<BookmarkController>(force: true);
+      }
+
+      // ៤. លោតទៅកាន់ទំព័រ Login និងលុបប្រវត្តិទំព័រចាស់ៗចោល
       Get.offAllNamed(AppRoutes.LoginScreen);
     } catch (e) {
       Get.snackbar("Logout Error", e.toString());
@@ -304,5 +340,24 @@ class AuthController extends GetxController {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(PrefKeys.isFirstTime, false);
     Get.offAllNamed(AppRoutes.LoginScreen);
+  }
+
+  // មុខងារសម្រាប់ Update Profile ចូលទៅកាន់ SQLite
+  Future<bool> updateProfile(UserProfileModel updatedProfile) async {
+    isLoading.value = true;
+    try {
+      // ១. បញ្ជូនទិន្នន័យទៅ Update ក្នុង SQLite
+      await _dbHelper.updateProfile(updatedProfile.toMap());
+
+      // ២. Update State របស់ Controller ដើម្បីឱ្យ UI ទាំងអស់ផ្លាស់ប្តូរតាម
+      profileData.value = updatedProfile;
+
+      return true; // ជោគជ័យ
+    } catch (e) {
+      debugPrint("Update Profile Error: $e");
+      return false; // បរាជ័យ
+    } finally {
+      isLoading.value = false;
+    }
   }
 }

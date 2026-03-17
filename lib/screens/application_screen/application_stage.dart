@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
+import 'package:jobber_city_app/utils/dynamic_image.dart';
 
 class ApplicationStage extends StatefulWidget {
   const ApplicationStage({super.key});
@@ -147,8 +148,8 @@ class _JobCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Center(
-                child: Image.asset(
-                  args.logo,
+                child: DynamicImage(
+                  path: args.logo,
                   width: args.width,
                   height: args.height,
                 ),

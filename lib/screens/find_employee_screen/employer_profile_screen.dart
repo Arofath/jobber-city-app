@@ -1,9 +1,13 @@
 // lib/screens/employer/employer_profile_screen.dart
 
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/auth_controller.dart';
-import 'package:jobber_city_app/data/company_data.dart';
+import 'package:jobber_city_app/controllers/post_job_controller.dart';
+import 'package:jobber_city_app/screens/find_employee_screen/edit_employer_profile_screen.dart'; // ត្រូវប្រាកដថាបាន Import
+// import 'package:jobber_city_app/screens/employer/edit_employer_profile_screen.dart'; // កុំភ្លេច Import ទំព័រ Edit
 
 class EmployerProfileScreen extends StatefulWidget {
   const EmployerProfileScreen({super.key});
@@ -18,6 +22,10 @@ class _EmployerProfileScreenState extends State<EmployerProfileScreen>
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
 
+  // 🌟 ១. ហៅ Controllers មកប្រើប្រាស់
+  final AuthController _authCtrl = Get.find<AuthController>();
+  final PostJobController _jobCtrl = Get.find<PostJobController>();
+
   @override
   void initState() {
     super.initState();
@@ -30,6 +38,10 @@ class _EmployerProfileScreenState extends State<EmployerProfileScreen>
       begin: const Offset(0, 0.04),
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _animCtrl, curve: Curves.easeOut));
+
+    // បើចង់ឱ្យច្បាស់ថាទិន្នន័យលោតមកថ្មីៗ អាចហៅ fetch ទីនេះបាន
+    // String? uid = Get.find<SharedPreferences>().getString(PrefKeys.sessionId);
+    // if (uid != null) _jobCtrl.fetchMyPostedJobs(uid);
   }
 
   @override
@@ -38,7 +50,29 @@ class _EmployerProfileScreenState extends State<EmployerProfileScreen>
     super.dispose();
   }
 
-  final job = sampleJob;
+  // អនុគមន៍ជំនួយសម្រាប់បង្ហាញ Logo
+  Widget _buildCompanyLogo(String? path) {
+    if (path == null || path.isEmpty) {
+      return const Icon(
+        Icons.business_rounded,
+        size: 36,
+        color: Color(0xFF2E5BFF),
+      );
+    }
+    if (path.startsWith('http') || path.startsWith('https')) {
+      return Image.network(path, fit: BoxFit.cover);
+    } else {
+      return Image.file(
+        File(path),
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) => const Icon(
+          Icons.business_rounded,
+          size: 36,
+          color: Color(0xFF2E5BFF),
+        ),
+      );
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,179 +82,259 @@ class _EmployerProfileScreenState extends State<EmployerProfileScreen>
         opacity: _fadeAnim,
         child: SlideTransition(
           position: _slideAnim,
-          child: CustomScrollView(
-            physics: const BouncingScrollPhysics(),
-            slivers: [
-              // ── App bar with cover ──────────────────
-              SliverAppBar(
-                expandedHeight: 200,
-                floating: false,
-                pinned: true,
-                backgroundColor: Colors.white,
-                surfaceTintColor: Colors.transparent,
-                automaticallyImplyLeading: false,
-                actions: [
-                  Container(
-                    margin: const EdgeInsets.only(right: 16),
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.9),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.edit_outlined,
-                      size: 18,
-                      color: Color(0xFF2E5BFF),
-                    ),
-                  ),
-                ],
-                flexibleSpace: FlexibleSpaceBar(
-                  background: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      // Gradient cover
-                      Container(
-                        decoration: const BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF1A3A8F),
-                              Color(0xFF2E5BFF),
-                              Color(0xFF5B7FFF),
-                            ],
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
+          // 🌟 ២. រុំ CustomScrollView ទាំងមូលជាមួយ Obx ដើម្បីឱ្យវា Update ស្វ័យប្រវត្តិ
+          child: Obx(() {
+            // ទាញយកទិន្នន័យពី State របស់ Controller
+            final profile = _authCtrl.profileData.value;
+            final myJobs = _jobCtrl.myPostedJobs;
+
+            // 🌟 ៣. រៀបចំទិន្នន័យ Profile ដើម្បីយកទៅបង្ហាញ
+            // ប្រើ companyName បើមាន បើគ្មានប្រើ firstName ជំនួសសិន
+            final String companyName =
+                profile?.companyName ?? profile?.firstName ?? 'Your Company';
+            final String website = profile?.website ?? 'www.yourcompany.com';
+            final String about =
+                profile?.aboutCompany ??
+                profile?.position ??
+                'No description provided.';
+
+            // រៀបចំបញ្ជី Contacts
+            List<Map<String, String>> contactList = [];
+            if (profile?.email != null && profile!.email!.isNotEmpty) {
+              contactList.add({'type': 'Email', 'value': profile.email!});
+            }
+            if (profile?.phone != null && profile!.phone!.isNotEmpty) {
+              contactList.add({'type': 'Phone', 'value': profile.phone!});
+            }
+            if (profile?.telegram != null && profile!.telegram!.isNotEmpty) {
+              contactList.add({'type': 'Telegram', 'value': profile.telegram!});
+            }
+
+            // គណនាស្ថិតិ
+            final int totalJobs = myJobs.length;
+            final int totalVacancies = myJobs.fold<int>(
+              0,
+              (sum, j) => sum + j.vacancy,
+            );
+            final int totalApplicants = 0; // ដាក់ 0 សិនរហូតមាន Table Applicants
+
+            return CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                // ── App bar with cover ──────────────────
+                SliverAppBar(
+                  expandedHeight: 200,
+                  floating: false,
+                  pinned: true,
+                  backgroundColor: Colors.white,
+                  surfaceTintColor: Colors.transparent,
+                  automaticallyImplyLeading: false,
+                  actions: [
+                    // 🌟 ៤. ប៊ូតុង Edit Profile
+                    GestureDetector(
+                      onTap: () {
+                        // បើកទំព័រ Edit Employer Profile របស់អ្នកនៅទីនេះ
+                        Get.to(() => const EditEmployerProfileScreen());
+                      },
+                      child: Container(
+                        margin: const EdgeInsets.only(right: 16),
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.9),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: Color(0xFF2E5BFF),
                         ),
                       ),
-                      // Decorative circles
-                      Positioned(
-                        top: -30,
-                        right: -20,
-                        child: Container(
-                          width: 150,
-                          height: 150,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: Colors.white.withOpacity(0.07),
+                    ),
+                  ],
+                  flexibleSpace: FlexibleSpaceBar(
+                    background: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Color(0xFF1A3A8F),
+                                Color(0xFF2E5BFF),
+                                Color(0xFF5B7FFF),
+                              ],
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                            ),
                           ),
                         ),
-                      ),
-                      // Company logo centered
-                      Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const SizedBox(height: 24),
-                            Container(
-                              width: 72,
-                              height: 72,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withOpacity(0.15),
-                                    blurRadius: 16,
-                                    offset: const Offset(0, 6),
-                                  ),
-                                ],
-                              ),
-                              child: Padding(
-                                padding: const EdgeInsets.all(12),
-                                child: Image.asset(
-                                  job.logo,
-                                  fit: BoxFit.contain,
-                                  errorBuilder: (_, __, ___) => const Icon(
-                                    Icons.business_rounded,
-                                    size: 36,
-                                    color: Color(0xFF2E5BFF),
+                        Positioned(
+                          top: -30,
+                          right: -20,
+                          child: Container(
+                            width: 150,
+                            height: 150,
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              color: Colors.white.withOpacity(0.07),
+                            ),
+                          ),
+                        ),
+                        Center(
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const SizedBox(height: 24),
+                              Container(
+                                width: 72,
+                                height: 72,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withOpacity(0.15),
+                                      blurRadius: 16,
+                                      offset: const Offset(0, 6),
+                                    ),
+                                  ],
+                                ),
+                                child: Padding(
+                                  padding: const EdgeInsets.all(4),
+                                  child: ClipRRect(
+                                    borderRadius: BorderRadius.circular(16),
+                                    child: _buildCompanyLogo(profile?.photoUrl),
                                   ),
                                 ),
                               ),
-                            ),
-                            const SizedBox(height: 10),
-                            Text(
-                              job.company,
-                              style: const TextStyle(
-                                fontSize: 20,
-                                fontWeight: FontWeight.w800,
-                                color: Colors.white,
-                                letterSpacing: -0.4,
+                              const SizedBox(height: 10),
+                              Text(
+                                companyName,
+                                style: const TextStyle(
+                                  fontSize: 20,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                  letterSpacing: -0.4,
+                                ),
                               ),
-                            ),
-                            Text(
-                              job.website,
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: Colors.white.withOpacity(0.75),
+                              Text(
+                                website,
+                                style: TextStyle(
+                                  fontSize: 12,
+                                  color: Colors.white.withOpacity(0.75),
+                                ),
                               ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 🌟 ៥. បង្ហាញស្ថិតិពិតប្រាកដ
+                        Row(
+                          children: [
+                            _ProfileStat(
+                              value: '$totalJobs',
+                              label: 'Jobs',
+                              color: const Color(0xFF2E5BFF),
+                            ),
+                            const _VDivider(),
+                            _ProfileStat(
+                              value: '$totalApplicants',
+                              label: 'Applicants',
+                              color: const Color(0xFFFFA000),
+                            ),
+                            const _VDivider(),
+                            _ProfileStat(
+                              value: '$totalVacancies',
+                              label: 'Vacancies',
+                              color: const Color(0xFF16A34A),
                             ),
                           ],
                         ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
+                        const SizedBox(height: 24),
 
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 24, 20, 100),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Quick stats
-                      _ProfileStatsRow(job: job),
-                      const SizedBox(height: 24),
-
-                      // About
-                      _ProfileSection(
-                        title: 'About Company',
-                        child: Text(
-                          job.about,
-                          style: const TextStyle(
-                            fontSize: 14,
-                            color: Color(0xFF555555),
-                            height: 1.6,
+                        // About
+                        _ProfileSection(
+                          title: 'About Company',
+                          child: Text(
+                            about,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              color: Color(0xFF555555),
+                              height: 1.6,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                      // Contact
-                      _ProfileSection(
-                        title: 'Contact Information',
-                        child: Column(
-                          children: job.contacts.map((c) {
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 10),
-                              child: _ContactRow(contact: c),
-                            );
-                          }).toList(),
+                        // 🌟 ៦. បង្ហាញ Contact Information
+                        _ProfileSection(
+                          title: 'Contact Information',
+                          child: contactList.isEmpty
+                              ? const Text(
+                                  "No contact information provided.",
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 13,
+                                  ),
+                                )
+                              : Column(
+                                  children: contactList.map((c) {
+                                    return Padding(
+                                      padding: const EdgeInsets.only(
+                                        bottom: 10,
+                                      ),
+                                      child: _ContactRow(contact: c),
+                                    );
+                                  }).toList(),
+                                ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                      // Active jobs summary
-                      _ProfileSection(
-                        title: 'Active Positions',
-                        child: Column(
-                          children: allJobPosts.map((j) {
-                            return _ActiveJobRow(job: j);
-                          }).toList(),
+                        // 🌟 ៧. បង្ហាញ Active Jobs ពី Database
+                        _ProfileSection(
+                          title: 'Active Positions',
+                          child: myJobs.isEmpty
+                              ? const Text(
+                                  "No active positions.",
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 13,
+                                  ),
+                                )
+                              : Column(
+                                  children: myJobs.map((j) {
+                                    // បញ្ជូនទិន្នន័យចាំបាច់ទៅ Widget ខាងក្រោម
+                                    return _ActiveJobRow(
+                                      jobTitle: j.jobTitle,
+                                      timeType: j.timeType,
+                                      isActive:
+                                          true, // កំណត់ពិតសិន ឬយកពី Model របស់អ្នក
+                                    );
+                                  }).toList(),
+                                ),
                         ),
-                      ),
-                      const SizedBox(height: 20),
+                        const SizedBox(height: 20),
 
-                      // Logout / settings
-                      _SettingsSection(),
-                    ],
+                        // Logout / settings
+                        _SettingsSection(),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            );
+          }),
         ),
       ),
     );
@@ -228,51 +342,8 @@ class _EmployerProfileScreenState extends State<EmployerProfileScreen>
 }
 
 // ── Profile Stats ──────────────────────────────────────────────
-class _ProfileStatsRow extends StatelessWidget {
-  final JobPost job;
-  const _ProfileStatsRow({required this.job});
-
-  @override
-  Widget build(BuildContext context) {
-    final totalApps = allJobPosts.expand((j) => j.applicants).length;
-    final accepted = allJobPosts
-        .expand((j) => j.applicants)
-        .where((a) => a.status == ApplicationStatus.accepted)
-        .length;
-
-    return Row(
-      children: [
-        _ProfileStat(
-          value: '${allJobPosts.length}',
-          label: 'Jobs',
-          color: const Color(0xFF2E5BFF),
-        ),
-        const _VDivider(),
-        _ProfileStat(
-          value: '$totalApps',
-          label: 'Applicants',
-          color: const Color(0xFFFFA000),
-        ),
-        const _VDivider(),
-        _ProfileStat(
-          value: '$accepted',
-          label: 'Hired',
-          color: const Color(0xFF16A34A),
-        ),
-        const _VDivider(),
-        _ProfileStat(
-          value: job.category,
-          label: 'Category',
-          color: const Color(0xFF8A8A8A),
-        ),
-      ],
-    );
-  }
-}
-
 class _VDivider extends StatelessWidget {
   const _VDivider();
-
   @override
   Widget build(BuildContext context) =>
       Container(width: 1, height: 36, color: const Color(0xFFEEEEEE));
@@ -451,8 +522,15 @@ class _ContactRow extends StatelessWidget {
 
 // ── Active Job Row ─────────────────────────────────────────────
 class _ActiveJobRow extends StatelessWidget {
-  final JobPost job;
-  const _ActiveJobRow({required this.job});
+  final String jobTitle;
+  final String timeType;
+  final bool isActive;
+
+  const _ActiveJobRow({
+    required this.jobTitle,
+    required this.timeType,
+    required this.isActive,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -467,10 +545,10 @@ class _ActiveJobRow extends StatelessWidget {
               color: const Color(0xFFF5F5F5),
               borderRadius: BorderRadius.circular(12),
             ),
-            child: Icon(
+            child: const Icon(
               Icons.work_outline_rounded,
               size: 18,
-              color: const Color(0xFF2E5BFF),
+              color: Color(0xFF2E5BFF),
             ),
           ),
           const SizedBox(width: 12),
@@ -479,7 +557,7 @@ class _ActiveJobRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  job.jobTitle,
+                  jobTitle,
                   style: const TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -487,7 +565,7 @@ class _ActiveJobRow extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '${job.applicants.length} applicants · ${job.timeType}',
+                  '0 applicants · $timeType',
                   style: const TextStyle(
                     fontSize: 12,
                     color: Color(0xFF8A8A8A),
@@ -499,17 +577,17 @@ class _ActiveJobRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
             decoration: BoxDecoration(
-              color: job.isActive
+              color: isActive
                   ? const Color(0xFF16A34A).withOpacity(0.10)
                   : const Color(0xFFEEEEEE),
               borderRadius: BorderRadius.circular(20),
             ),
             child: Text(
-              job.isActive ? 'Active' : 'Closed',
+              isActive ? 'Active' : 'Closed',
               style: TextStyle(
                 fontSize: 11,
                 fontWeight: FontWeight.w700,
-                color: job.isActive
+                color: isActive
                     ? const Color(0xFF16A34A)
                     : const Color(0xFF8A8A8A),
               ),
@@ -551,9 +629,7 @@ class _SettingsSection extends StatelessWidget {
               if (i != 0) const Divider(height: 1, color: Color(0xFFF5F5F5)),
               ListTile(
                 onTap: () {
-                  if (label == 'Sign Out') {
-                    _showLogoutDialog();
-                  }
+                  if (label == 'Sign Out') _showLogoutDialog();
                 },
                 leading: Container(
                   width: 36,
@@ -605,21 +681,17 @@ class _SettingsSection extends StatelessWidget {
         ),
         actionsPadding: const EdgeInsets.only(right: 16, bottom: 16),
         actions: [
-          // ── ប៊ូតុង No (Cancel) ──
           TextButton(
-            onPressed: () => Get.back(), // បិទផ្ទាំង Dialog វិញ
+            onPressed: () => Get.back(),
             child: const Text(
               "No, Cancel",
               style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
             ),
           ),
-
-          // ── ប៊ូតុង Yes (Logout) ──
           ElevatedButton(
             onPressed: () {
-              Get.back(); // បិទផ្ទាំង Dialog ជាមុនសិន
-              Get.find<AuthController>()
-                  .logout(); // រួចទើបហៅមុខងារ Logout ពិតប្រាកដ
+              Get.back();
+              Get.find<AuthController>().logout();
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
@@ -638,8 +710,7 @@ class _SettingsSection extends StatelessWidget {
           ),
         ],
       ),
-      barrierDismissible:
-          false, // ការពារកុំឱ្យចុចក្រៅផ្ទាំងហើយបិទ ត្រូវតែចុចប៊ូតុង
+      barrierDismissible: false,
     );
   }
 }

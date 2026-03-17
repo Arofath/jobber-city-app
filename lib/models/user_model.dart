@@ -11,6 +11,11 @@ class UserProfileModel {
   final String? position; //
   final String? photoUrl;
 
+  final String? companyName;
+  final String? aboutCompany;
+  final String? website;
+  final String? telegram;
+
   // ផ្នែកអាសយដ្ឋាន (Address Section)
   final String? cityProvince;
   final String? districtKhan;
@@ -37,6 +42,10 @@ class UserProfileModel {
     this.houseNo,
     this.phone,
     this.position,
+    this.companyName,
+    this.aboutCompany,
+    this.website,
+    this.telegram,
   });
 
   // Convert Object to Map for sqflite
@@ -53,6 +62,10 @@ class UserProfileModel {
       'phone': phone,
       'position': position,
       'photo_url': photoUrl,
+      'company_name': companyName,
+      'about_company': aboutCompany,
+      'website': website,
+      'telegram': telegram,
       'city_province': cityProvince,
       'district_khan': districtKhan,
       'commune_sangkat': communeSangkat,
@@ -76,12 +89,64 @@ class UserProfileModel {
       phone: map['phone'],
       position: map['position'],
       photoUrl: map['photo_url'],
+      companyName: map['company_name'],
+      aboutCompany: map['about_company'],
+      website: map['website'],
+      telegram: map['telegram'],
       cityProvince: map['city_province'],
       districtKhan: map['district_khan'],
       communeSangkat: map['commune_sangkat'],
       village: map['village'],
       street: map['street'],
       houseNo: map['house_no'],
+    );
+  }
+
+  UserProfileModel copyWith({
+    String? userId,
+    String? firstName,
+    String? lastName,
+    String? email,
+    String? phone,
+    String? position,
+    String? photoUrl,
+    String? companyName,
+    String? aboutCompany,
+    String? website,
+    String? telegram,
+    String? dob,
+    String? gender,
+    String? maritalStatus,
+    String? nationality,
+    String? cityProvince,
+    String? districtKhan,
+    String? communeSangkat,
+    String? village,
+    String? street,
+    String? houseNo,
+  }) {
+    return UserProfileModel(
+      userId: userId ?? this.userId,
+      firstName: firstName ?? this.firstName,
+      lastName: lastName ?? this.lastName,
+      email: email ?? this.email,
+      phone: phone ?? this.phone,
+      position: position ?? this.position,
+      photoUrl: photoUrl ?? this.photoUrl,
+      companyName: companyName ?? this.companyName,
+      aboutCompany: aboutCompany ?? this.aboutCompany,
+      website: website ?? this.website,
+      telegram: telegram ?? this.telegram,
+      dob: dob ?? this.dob,
+      gender: gender ?? this.gender,
+      maritalStatus: maritalStatus ?? this.maritalStatus,
+      nationality: nationality ?? this.nationality,
+      cityProvince: cityProvince ?? this.cityProvince,
+      districtKhan: districtKhan ?? this.districtKhan,
+      communeSangkat: communeSangkat ?? this.communeSangkat,
+      village: village ?? this.village,
+      street: street ?? this.street,
+      houseNo: houseNo ?? this.houseNo,
     );
   }
 }

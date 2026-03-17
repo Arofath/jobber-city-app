@@ -50,6 +50,10 @@ class DbHelper {
         phone TEXT,
         position TEXT,
         photo_url TEXT,
+        company_name TEXT,
+        about_company TEXT,
+        website TEXT,
+        telegram TEXT,
         city_province TEXT,
         district_khan TEXT,
         commune_sangkat TEXT,
@@ -64,10 +68,9 @@ class DbHelper {
     await db.execute('''
       CREATE TABLE jobs (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
-        user_id TEXT, 
+        user_id TEXT, -- 🌟 ស្ពានភ្ជាប់ទៅថៅកែ (Company)
+        
         jobTitle TEXT NOT NULL,
-        companyName TEXT,
-        logoUrl TEXT,
         location TEXT,
         salaryMin REAL,
         salaryMax REAL,
@@ -77,7 +80,6 @@ class DbHelper {
         category TEXT,
         isSaved INTEGER DEFAULT 0,
         vacancy INTEGER,
-        website TEXT,
         jobLevel TEXT,
         experience TEXT,
         education TEXT,
@@ -86,12 +88,30 @@ class DbHelper {
         minimumQualifications TEXT,
         perksAndBenefits TEXT,
         requiredSkills TEXT,
-        aboutCompany TEXT,
         workingHours TEXT,
         workingDays TEXT,
         specificSchedule TEXT,
-        contacts TEXT,
+        
+        -- ចំណាំ: Contacts អាចទុកនៅទីនេះបាន ព្រោះការងារមួយអាចមាន HR ទទួលបន្ទុកខុសៗគ្នា
+        contacts TEXT, 
+        
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+      )
+    ''');
+
+    await db.execute('''
+      CREATE TABLE applications (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        job_id INTEGER,
+        seeker_id TEXT, -- ID របស់អ្នកដាក់ពាក្យ
+        employer_id TEXT, -- ID របស់ថៅកែ (ដើម្បីឱ្យថៅកែងាយស្រួលទាញមើល)
+        status TEXT, -- ឧ. 'Pending', 'Reviewed', 'Rejected'
+        applied_at TEXT,
+        cv_path TEXT, -- ទីតាំង File CV ដែលគាត់បានផ្ញើ
+        
+        FOREIGN KEY (job_id) REFERENCES jobs (id) ON DELETE CASCADE,
+        FOREIGN KEY (seeker_id) REFERENCES users (id) ON DELETE CASCADE,
+        FOREIGN KEY (employer_id) REFERENCES users (id) ON DELETE CASCADE
       )
     ''');
   }
@@ -126,6 +146,12 @@ class DbHelper {
       where: 'user_id = ?',
       whereArgs: [profileData['user_id']],
     );
+  }
+
+  Future<Map<String, dynamic>?> getUserByEmail(String email) async {
+    final db = await instance.database;
+    final res = await db.query('users', where: 'email = ?', whereArgs: [email]);
+    return res.isNotEmpty ? res.first : null;
   }
 
   // --- JOIN ទាញទិន្នន័យ (Update ឱ្យត្រូវតាម Fields ថ្មី) ---
@@ -165,16 +191,40 @@ class DbHelper {
   // ១. បង្កើតការងារថ្មី (Create)
   Future<int> insertJob(Map<String, dynamic> jobData, String employerId) async {
     final db = await instance.database;
-    // បញ្ចូល employerId ទៅក្នុង data ដើម្បីដឹងថាការងារនេះរបស់អ្នកណា
-    jobData['user_id'] = employerId;
-    return await db.insert('jobs', jobData);
+
+    // ចម្លង Map ដើម្បីកុំឱ្យប៉ះពាល់ទិន្នន័យដើម
+    final Map<String, dynamic> mapToInsert = Map<String, dynamic>.from(jobData);
+
+    // លុប Field ដែលជាន់គ្នាចេញ
+    mapToInsert.remove('companyName');
+    mapToInsert.remove('logoUrl');
+    mapToInsert.remove('website');
+    mapToInsert.remove('aboutCompany');
+
+    // 🌟 ចំណុចសំខាន់បំផុតគឺនៅទីនេះ!
+    // ត្រូវតែលុប 'id' ចេញ ដើម្បីឱ្យ SQLite បង្កើតលេខរៀងថ្មីដោយស្វ័យប្រវត្តិ
+    mapToInsert.remove('id');
+
+    mapToInsert['user_id'] = employerId;
+    return await db.insert('jobs', mapToInsert);
   }
 
   // ២. ទាញយកការងារទាំងអស់ (Read All)
   Future<List<Map<String, dynamic>>> getAllJobs() async {
     final db = await instance.database;
-    // តម្រៀបតាម id ធំមុន (ការងារថ្មីៗនៅខាងលើគេ)
-    return await db.query('jobs', orderBy: 'id DESC');
+    // 🌟 ទាញទិន្នន័យការងារ បូកបញ្ចូលជាមួយទិន្នន័យក្រុមហ៊ុនដោយស្វ័យប្រវត្តិ
+    final List<Map<String, dynamic>> maps = await db.rawQuery('''
+      SELECT 
+        j.*, 
+        p.company_name AS companyName, 
+        p.photo_url AS logoUrl,
+        p.about_company AS aboutCompany,
+        p.website AS website
+      FROM jobs j
+      INNER JOIN profiles p ON j.user_id = p.user_id
+      ORDER BY j.id DESC
+    ''');
+    return maps;
   }
 
   // ៣. ទាញយកការងារតែមួយរបស់អ្នកប្រើប្រាស់ (Read by Employer)
@@ -182,20 +232,42 @@ class DbHelper {
     String employerId,
   ) async {
     final db = await instance.database;
-    return await db.query(
-      'jobs',
-      where: 'user_id = ?',
-      whereArgs: [employerId],
-      orderBy: 'id DESC',
+    // 🌟 ប្តូរមកប្រើ INNER JOIN ដើម្បីឱ្យ JobModel ទទួលបាន companyName, logoUrl... ដូចគ្នា
+    final List<Map<String, dynamic>> maps = await db.rawQuery(
+      '''
+      SELECT 
+        j.*, 
+        p.company_name AS companyName, 
+        p.photo_url AS logoUrl,
+        p.about_company AS aboutCompany,
+        p.website AS website
+      FROM jobs j
+      INNER JOIN profiles p ON j.user_id = p.user_id
+      WHERE j.user_id = ?
+      ORDER BY j.id DESC
+    ''',
+      [employerId],
     );
+
+    return maps;
   }
 
   // ៤. កែប្រែការងារ (Update)
   Future<int> updateJob(int jobId, Map<String, dynamic> jobData) async {
     final db = await instance.database;
+
+    final Map<String, dynamic> mapToUpdate = Map<String, dynamic>.from(jobData);
+
+    // 🌟 លុប Field ដែលមិនមានក្នុង Table 'jobs' ចេញមុននឹង Update
+    mapToUpdate.remove('companyName');
+    mapToUpdate.remove('logoUrl');
+    mapToUpdate.remove('website');
+    mapToUpdate.remove('aboutCompany');
+    mapToUpdate.remove('id'); // កុំឱ្យវា Update ID ជាន់គ្នា
+
     return await db.update(
       'jobs',
-      jobData,
+      mapToUpdate,
       where: 'id = ?',
       whereArgs: [jobId],
     );
@@ -205,5 +277,35 @@ class DbHelper {
   Future<int> deleteJob(int jobId) async {
     final db = await instance.database;
     return await db.delete('jobs', where: 'id = ?', whereArgs: [jobId]);
+  }
+
+  // ==========================================
+  // --- CRUD សម្រាប់ Applications ---
+  // ==========================================
+
+  Future<int> insertApplication(Map<String, dynamic> appData) async {
+    final db = await instance.database;
+    return await db.insert('applications', appData);
+  }
+
+  Future<List<Map<String, dynamic>>> getApplicationsForEmployer(
+    String employerId,
+  ) async {
+    final db = await instance.database;
+    // ប្រើ INNER JOIN ដើម្បីទាញយក Profile អ្នកសុំ និងព័ត៌មានការងារមកជាមួយគ្នា
+    return await db.rawQuery(
+      '''
+      SELECT 
+        a.*, 
+        p.first_name, p.last_name, p.photo_url, p.email, p.phone,
+        j.jobTitle 
+      FROM applications a
+      INNER JOIN profiles p ON a.seeker_id = p.user_id
+      INNER JOIN jobs j ON a.job_id = j.id
+      WHERE a.employer_id = ?
+      ORDER BY a.id DESC
+    ''',
+      [employerId],
+    );
   }
 }

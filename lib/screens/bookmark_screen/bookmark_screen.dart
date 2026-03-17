@@ -69,7 +69,7 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
 
                 itemCount: savedJobs.length,
                 itemBuilder: (context, index) {
-                  final job = JobModel.fromMap(savedJobs[index]);
+                  final job = savedJobs[index];
                   return InkWell(
                     onTap: () {
                       Get.toNamed(AppRoutes.DetailScreen, arguments: job);

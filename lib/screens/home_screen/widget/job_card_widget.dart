@@ -1,3 +1,5 @@
+import 'dart:io'; // 🌟 កុំភ្លេច Import មួយនេះដើម្បីអាចប្រើ File បាន
+
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_type_widget.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
@@ -34,6 +36,45 @@ class JobCardWidget extends StatelessWidget {
   final double? rightPadding;
   final VoidCallback? onTap;
 
+  // 🌟 អនុគមន៍ជំនួយសម្រាប់ត្រួតពិនិត្យប្រភេទរូបភាព
+  Widget _buildLogo(String path) {
+    // ករណីគ្មាន Logo
+    if (path.trim().isEmpty) {
+      return const Icon(Icons.business_rounded, color: Colors.grey, size: 24);
+    }
+    // ករណីរូបភាពទាញពី Internet
+    if (path.startsWith('http') || path.startsWith('https')) {
+      return Image.network(
+        path,
+        height: 37,
+        width: 37,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) =>
+            const Icon(Icons.business_rounded, color: Colors.grey),
+      );
+    }
+    // ករណីរូបភាពជា Static Data (Asset)
+    if (path.startsWith('assets/')) {
+      return Image.asset(
+        path,
+        height: 37,
+        width: 37,
+        fit: BoxFit.cover,
+        errorBuilder: (_, __, ___) =>
+            const Icon(Icons.business_rounded, color: Colors.grey),
+      );
+    }
+    // ករណីរូបភាពទាញពី Storage ទូរស័ព្ទ (Dynamic Data ពី SQLite)
+    return Image.file(
+      File(path),
+      height: 37,
+      width: 37,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) =>
+          const Icon(Icons.business_rounded, color: Colors.grey),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -61,7 +102,11 @@ class JobCardWidget extends StatelessWidget {
                     color: AppColors.textSecondary,
                   ),
                 ),
-                child: Image.asset(logoUrl, height: 37, width: 37),
+                // 🌟 ហៅអនុគមន៍ _buildLogo មកប្រើនៅទីនេះ (ជំនួសឱ្យ Image.asset)
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: _buildLogo(logoUrl),
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -130,5 +175,3 @@ class JobCardWidget extends StatelessWidget {
     );
   }
 }
-
-//job.isSaved ? AssetIcon.bookmarkFilled : AssetIcon.bookmark,

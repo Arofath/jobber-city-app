@@ -6,9 +6,11 @@ import 'package:jobber_city_app/screens/account_setup/select_expertise_screen.da
 import 'package:jobber_city_app/screens/application_screen/application_stage.dart';
 import 'package:jobber_city_app/screens/auth_screen/login_screen.dart';
 import 'package:jobber_city_app/screens/auth_screen/register_screen.dart';
+import 'package:jobber_city_app/screens/detail_screen/apply_success_screen.dart';
 import 'package:jobber_city_app/screens/detail_screen/detail_screen.dart';
 import 'package:jobber_city_app/screens/filter_option/filter_option_screen.dart';
 import 'package:jobber_city_app/screens/find_employee_screen/applicants_screen.dart';
+import 'package:jobber_city_app/screens/find_employee_screen/edit_employer_profile_screen.dart';
 import 'package:jobber_city_app/screens/find_employee_screen/employer_main_screen.dart%20.dart';
 import 'package:jobber_city_app/screens/find_employee_screen/employer_profile_screen.dart';
 import 'package:jobber_city_app/screens/find_employee_screen/post_job_screen.dart';
@@ -69,6 +71,7 @@ class AppPages {
     AppRoutes.SearchScreen: (context) => const SearchScreen(),
     AppRoutes.FilterOptionScreen: (context) => const FilterOptionScreen(),
     AppRoutes.DetailScreen: (context) => const DetailScreen(),
+    AppRoutes.ApplySuccessScreen: (context) => const ApplySuccessScreen(),
 
     // Application
     AppRoutes.ApplicationStage: (context) => const ApplicationStage(),
@@ -114,5 +117,7 @@ class AppPages {
     AppRoutes.recruitScreen: (context) => const RecruitScreen(),
     AppRoutes.employerProfileScreen: (context) => const EmployerProfileScreen(),
     AppRoutes.postJobScreen: (context) => const PostJobScreen(),
+    AppRoutes.editEmployerProfileScreen: (context) =>
+        const EditEmployerProfileScreen(),
   };
 }

@@ -6,8 +6,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/controllers/post_job_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
+
+import '../../controllers/home_filter_controller.dart';
 
 class PostJobScreen extends StatefulWidget {
   final JobModel? jobToEdit; // បន្ថែម parameter សម្រាប់ Mode កែប្រែ
@@ -19,7 +22,6 @@ class PostJobScreen extends StatefulWidget {
 
 class _PostJobScreenState extends State<PostJobScreen>
     with TickerProviderStateMixin {
-  final PostJobController _jobController = Get.put(PostJobController());
   // ── Step control ──────────────────────────────────────────
   int _currentStep = 0;
   static const int _totalSteps = 4;
@@ -53,6 +55,7 @@ class _PostJobScreenState extends State<PostJobScreen>
   final List<String> _skills = [];
   final _perkCtrl = TextEditingController();
   final _skillCtrl = TextEditingController();
+  final _customCategoryCtrl = TextEditingController();
 
   // ── Step 4: Schedule & Contact ────────────────────────────
   String? _selectedWorkingDays;
@@ -64,16 +67,9 @@ class _PostJobScreenState extends State<PostJobScreen>
 
   // ── Dropdown options ──────────────────────────────────────
   static const _categories = [
-    'Technology',
-    'Customer Service',
-    'Marketing',
-    'Finance',
-    'Design',
-    'Sales',
-    'HR',
-    'Operations',
-    'Education',
-    'Healthcare',
+    'Design', 'Marketing', 'Technology', 'Engineering', 'Customer Service',
+    'Accounting', 'HR', 'Operations', 'Education', 'Healthcare',
+    'Other (Type your own)', // 🌟 បន្ថែមមួយនេះ
   ];
   static const _timeTypes = [
     'Full Time',
@@ -82,7 +78,7 @@ class _PostJobScreenState extends State<PostJobScreen>
     'Freelance',
     'Internship',
   ];
-  static const _workModes = ['On-site', 'Remote', 'Hybrid'];
+  static const _workModes = ['Onsite', 'Remote', 'Hybrid'];
   static const _jobLevels = [
     'Internship / OJT',
     'Junior',
@@ -118,6 +114,37 @@ class _PostJobScreenState extends State<PostJobScreen>
     'Flexible',
   ];
 
+  // ── Time Picker Helper ───────────────────────────────────
+  Future<void> _pickWorkingHours(BuildContext context) async {
+    // ១. ជ្រើសរើសម៉ោងចូលធ្វើការ (Start Time)
+    final TimeOfDay? startTime = await showTimePicker(
+      context: context,
+      initialTime: const TimeOfDay(hour: 8, minute: 0),
+      helpText: 'Select Start Time',
+    );
+
+    if (startTime != null) {
+      // ២. ជ្រើសរើសម៉ោងចេញពីធ្វើការ (End Time)
+      final TimeOfDay? endTime = await showTimePicker(
+        context: context,
+        initialTime: const TimeOfDay(hour: 17, minute: 0), // ម៉ោង 5 ល្ងាច
+        helpText: 'Select End Time',
+      );
+
+      if (endTime != null && mounted) {
+        // ៣. បម្លែងម៉ោងទៅជាអក្សរ (AM/PM) ហើយបញ្ចូលគ្នា
+        final localizations = MaterialLocalizations.of(context);
+        final formattedStart = localizations.formatTimeOfDay(startTime);
+        final formattedEnd = localizations.formatTimeOfDay(endTime);
+
+        setState(() {
+          // ឧទាហរណ៍លទ្ធផល: "8:00 AM - 5:00 PM"
+          _workingHoursCtrl.text = '$formattedStart - $formattedEnd';
+        });
+      }
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -131,7 +158,12 @@ class _PostJobScreenState extends State<PostJobScreen>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _stepAnimCtrl, curve: Curves.easeOut));
 
+    // 🌟 ១. ទាញយក Profile របស់ថៅកែពី AuthController
+    final profile = Get.find<AuthController>().profileData.value;
+
+    // 🌟 ២. ពិនិត្យមើលថាតើគាត់កំពុង Edit Job ចាស់ ឬ Post Job ថ្មី
     if (widget.jobToEdit != null) {
+      // ករណី Edit Job៖ ទាញទិន្នន័យពីការងារចាស់មកបង្ហាញ
       final job = widget.jobToEdit!;
 
       if (job.logoUrl.isNotEmpty) _companyLogo = File(job.logoUrl);
@@ -149,14 +181,12 @@ class _PostJobScreenState extends State<PostJobScreen>
       _selectedExperience = job.experience;
       _selectedEducation = job.education;
 
-      // បម្លែង List ទៅជា Text ដែលមានចុះបន្ទាត់ (\n)
       _descCtrl.text = job.jobDescription.join('\n');
       _qualCtrl.text = job.minimumQualifications.join('\n');
-      _aboutCtrl.text = job.aboutCompany;
 
+      _aboutCtrl.text = job.aboutCompany; // ទាញ About ពី Job ចាស់
       _perks.addAll(job.perksAndBenefits);
       _skills.addAll(job.requiredSkills);
-
       _selectedWorkingDays = job.workingDays;
       _workingHoursCtrl.text = job.workingHours ?? '';
 
@@ -164,6 +194,30 @@ class _PostJobScreenState extends State<PostJobScreen>
         for (var contact in job.contacts!) {
           if (contact.type == 'Email') _emailCtrl.text = contact.value;
           if (contact.type == 'Telegram') _telegramCtrl.text = contact.value;
+        }
+      }
+    } else {
+      // 🌟 ករណី Post Job ថ្មី៖ ធ្វើការ Auto-fill ទិន្នន័យពី Profile
+      if (profile != null) {
+        // Auto-fill Logo
+        if (profile.photoUrl != null && profile.photoUrl!.isNotEmpty) {
+          _companyLogo = File(profile.photoUrl!);
+        }
+
+        // Auto-fill About Company
+        if (profile.aboutCompany != null && profile.aboutCompany!.isNotEmpty) {
+          _aboutCtrl.text = profile.aboutCompany!;
+        } else if (profile.position != null) {
+          // បើអត់មាន about យក position មកដាក់សិន
+          _aboutCtrl.text = profile.position!;
+        }
+
+        // Auto-fill Contact Info (Email & Telegram)
+        if (profile.email != null) {
+          _emailCtrl.text = profile.email!;
+        }
+        if (profile.telegram != null) {
+          _telegramCtrl.text = profile.telegram!;
         }
       }
     }
@@ -186,6 +240,7 @@ class _PostJobScreenState extends State<PostJobScreen>
       _workingHoursCtrl,
       _emailCtrl,
       _telegramCtrl,
+      _customCategoryCtrl,
     ]) {
       c.dispose();
     }
@@ -237,6 +292,14 @@ class _PostJobScreenState extends State<PostJobScreen>
         .where((e) => e.trim().isNotEmpty)
         .toList();
 
+    // 🌟 កំណត់ Category ចុងក្រោយ
+    String finalCategory = _selectedCategory ?? 'Other';
+    if (_selectedCategory == 'Other (Type your own)') {
+      finalCategory = _customCategoryCtrl.text.trim();
+      // បើគាត់រើស Other តែអត់វាយអក្សរ យើងដាក់ General ឱ្យ
+      if (finalCategory.isEmpty) finalCategory = 'General';
+    }
+
     JobModel newJob = JobModel(
       id: widget.jobToEdit?.id ?? 0,
       jobTitle: _jobTitleCtrl.text,
@@ -247,7 +310,7 @@ class _PostJobScreenState extends State<PostJobScreen>
       salaryMax: double.tryParse(_salaryMaxCtrl.text) ?? 0.0,
       salaryPeriod: _salaryPeriod,
       timeType: _selectedTimeType ?? 'Full Time',
-      workMode: _selectedWorkMode ?? 'On-site',
+      workMode: _selectedWorkMode ?? 'Onsite',
       category: _selectedCategory ?? 'Other',
       isSaved: false,
       vacancy: int.tryParse(_vacancyCtrl.text) ?? 1,
@@ -281,17 +344,23 @@ class _PostJobScreenState extends State<PostJobScreen>
     }
     // ៤. ឆែកលទ្ធផល
     if (isSuccess) {
-      // 🌟 ដោះស្រាយបញ្ហានៅទីនេះ៖ ហៅ Get.back() មុនគេ! 🌟
-      Get.back(); // បិទទំព័រ Post Job នេះចោលសិន
+      Get.back(); // បិទទំព័រ Post Job
 
-      // បន្ទាប់មកទើបបង្ហាញសារជោគជ័យ (វានឹងលោតនៅលើទំព័រ RecruitScreen វិញ)
+      // 🌟 ១. ប្រាប់ HomeFilterController ឱ្យទាញទិន្នន័យថ្មីពី Database មកវិញភ្លាមៗ 🌟
+      if (Get.isRegistered<HomeFilterController>()) {
+        Get.find<HomeFilterController>().fetchAllJobs();
+      }
+
+      // 🌟 ២. (បើមាន) ប្រាប់ PostJobController ឱ្យ Refresh បញ្ជីការងាររបស់ថៅកែ (My Jobs)
+      // ដើម្បីឱ្យទំព័រ Profile របស់គាត់ឃើញការងារទី ៤ នេះដែរ
+      // Get.find<PostJobController>().fetchMyPostedJobs(អាយឌីថៅកែ);
+
       Get.snackbar(
         "Success",
         "Job posted successfully!",
         backgroundColor: Colors.green,
         colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-        margin: const EdgeInsets.all(16),
+        snackPosition: SnackPosition.TOP,
       );
     } else {
       Get.snackbar(
@@ -299,7 +368,7 @@ class _PostJobScreenState extends State<PostJobScreen>
         "Something went wrong. Please try again.",
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
+        snackPosition: SnackPosition.TOP,
         margin: const EdgeInsets.all(16),
       );
     }
@@ -358,6 +427,7 @@ class _PostJobScreenState extends State<PostJobScreen>
           onRemoveLogo: () => setState(() => _companyLogo = null),
           jobTitleCtrl: _jobTitleCtrl,
           locationCtrl: _locationCtrl,
+          customCategoryCtrl: _customCategoryCtrl,
           selectedCategory: _selectedCategory,
           selectedTimeType: _selectedTimeType,
           selectedWorkMode: _selectedWorkMode,
@@ -422,6 +492,7 @@ class _PostJobScreenState extends State<PostJobScreen>
           telegramCtrl: _telegramCtrl,
           workingDaysOptions: _workingDaysOptions,
           onWorkingDaysChanged: (v) => setState(() => _selectedWorkingDays = v),
+          onPickWorkingHours: () => _pickWorkingHours(context),
         );
       default:
         return const SizedBox.shrink();
@@ -581,6 +652,7 @@ class _Step1BasicInfo extends StatelessWidget {
 
   final TextEditingController jobTitleCtrl;
   final TextEditingController locationCtrl;
+  final TextEditingController customCategoryCtrl;
   final String? selectedCategory;
   final String? selectedTimeType;
   final String? selectedWorkMode;
@@ -600,6 +672,7 @@ class _Step1BasicInfo extends StatelessWidget {
     required this.onRemoveLogo,
     required this.jobTitleCtrl,
     required this.locationCtrl,
+    required this.customCategoryCtrl,
     required this.selectedCategory,
     required this.selectedTimeType,
     required this.selectedWorkMode,
@@ -689,11 +762,26 @@ class _Step1BasicInfo extends StatelessWidget {
             _FormField(
               label: 'Category',
               required: true,
-              child: _DropField(
-                hint: 'Select category',
-                value: selectedCategory,
-                items: categories,
-                onChanged: onCategoryChanged,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _DropField(
+                    hint: 'Select category',
+                    value: selectedCategory,
+                    items: categories,
+                    onChanged: onCategoryChanged,
+                  ),
+                  // 🌟 លោតប្រអប់វាយអក្សរ បើគាត់រើសយក "Other"
+                  if (selectedCategory == 'Other (Type your own)') ...[
+                    const SizedBox(height: 10),
+                    _TextInput(
+                      controller:
+                          customCategoryCtrl, // កុំភ្លេច pass controller នេះពី PostJobScreen មកផង
+                      hint: 'e.g. Construction, Real Estate...',
+                      icon: Icons.edit_note_rounded,
+                    ),
+                  ],
+                ],
               ),
             ),
             const SizedBox(height: 16),
@@ -1309,6 +1397,7 @@ class _Step4Schedule extends StatelessWidget {
   final TextEditingController workingHoursCtrl, emailCtrl, telegramCtrl;
   final List<String> workingDaysOptions;
   final ValueChanged<String?> onWorkingDaysChanged;
+  final VoidCallback onPickWorkingHours;
 
   const _Step4Schedule({
     required this.selectedWorkingDays,
@@ -1317,6 +1406,7 @@ class _Step4Schedule extends StatelessWidget {
     required this.telegramCtrl,
     required this.workingDaysOptions,
     required this.onWorkingDaysChanged,
+    required this.onPickWorkingHours,
   });
 
   @override
@@ -1350,6 +1440,8 @@ class _Step4Schedule extends StatelessWidget {
                 controller: workingHoursCtrl,
                 hint: 'e.g. 8:00 AM – 5:00 PM or Flexible Hours (20h/week)',
                 icon: Icons.access_time_rounded,
+                readOnly: true, // 🌟 បិទមិនឱ្យវាយអក្សរ
+                onTap: onPickWorkingHours, // 🌟 ហៅមុខងារពេលចុចលើប្រអប់
               ),
             ),
           ],
@@ -1744,6 +1836,8 @@ class _TextInput extends StatelessWidget {
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final IconData? icon;
+  final bool readOnly; // 🌟 ១. បន្ថែមអថេរនេះ
+  final VoidCallback? onTap; // 🌟 ២. បន្ថែមអថេរនេះ
 
   const _TextInput({
     required this.controller,
@@ -1752,6 +1846,8 @@ class _TextInput extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.icon,
+    this.readOnly = false, // 🌟 កំណត់លំនាំដើម
+    this.onTap, // 🌟
   });
 
   @override
@@ -1761,6 +1857,8 @@ class _TextInput extends StatelessWidget {
       maxLines: maxLines,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
+      readOnly: readOnly, // 🌟 ៣. បញ្ចូលទៅក្នុង TextField
+      onTap: onTap, // 🌟 ៤. បញ្ចូលទៅក្នុង TextField
       style: const TextStyle(
         fontSize: 14,
         color: Color(0xFF0F0F0F),

@@ -10,7 +10,7 @@ class AppRoutes {
   static const RegisterScreen = "/register-screen";
 
   static const MainScreen = "/main-screen";
-  static const HomeScren = "/home-screen";
+  static const HomeScreen = "/home-screen";
   static const BookmarkScreen = "/bookmark-screen";
   static const ApplicationScreen = "/application-screen";
   static const MessageScreen = "/message-screen";
@@ -22,6 +22,7 @@ class AppRoutes {
   static const FilterOptionScreen = "/filter-option-screen";
 
   static const DetailScreen = "/job-detail-screen";
+  static const ApplySuccessScreen = "/apply-success-screen";
 
   // Application Screen
   static const ApplicationStage = "/application-stage";
@@ -67,4 +68,6 @@ class AppRoutes {
   static const String recruitScreen = '/recruit_screen';
   static const String employerProfileScreen = '/employer_profile_screen';
   static const String postJobScreen = '/post_job_screen';
+  static const String editEmployerProfileScreen =
+      '/edit_employer_profile_screen';
 }

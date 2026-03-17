@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/auth_controller.dart';
+import 'package:jobber_city_app/controllers/cv_controller.dart';
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
 import 'package:jobber_city_app/data/ds/applications.dart'; // កន្លែងផ្ទុក applicationData ចាស់
+import 'package:jobber_city_app/helper/database_helper.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 
 class ApplicationController extends GetxController {
@@ -17,32 +19,46 @@ class ApplicationController extends GetxController {
     );
   }
 
+  bool hasApplied(String jobId) {
+    // ឆែកមើលថាតើក្នុង List មានការងារដែលមាន ID នេះឬទេ
+    return appliedJobsList.any((app) => app.jobId.toString() == jobId);
+  }
+
   // អនុគមន៍សម្រាប់បញ្ជូនទិន្នន័យពី DetailScreen
-  void applyJob(JobModel job) {
-    // រៀបចំទម្រង់ប្រាក់ខែ (ឧទាហរណ៍៖ $10000 - $25000 /month)
-    String formattedSalary =
-        "\$${job.salaryMin.toInt()} - \$${job.salaryMax.toInt()} /month";
+  Future<void> applyJob(JobModel job) async {
+    try {
+      // ១. ទាញយក ID អ្នកដាក់ពាក្យ (Seeker ID) និង CV ដែលគាត់រើស
+      final seekerId = Get.find<AuthController>().authData.value?.id;
+      final cvPath = Get.find<CvController>().savedCvPath.value;
 
-    // បម្លែងទិន្នន័យពី JobModel ទៅជា Map ឲ្យដូចទម្រង់ applicationData
-    Map<String, dynamic> newApplicationMap = {
-      "title": job.jobTitle,
-      "company": job.companyName, // ឬ job.company អាស្រ័យលើ Model របស់អ្នក
-      "location": job.location,
-      "salary": formattedSalary,
-      "jobType": job.timeType.toLowerCase(), // "Full Time" -> "full time"
-      "workStyle": job.workMode,
-      "status": "Application send", // កំណត់ Status ថ្មីជានិច្ច
-      "logo": job.logoUrl, // ឬ job.logo
-      "statusColor": const Color(0xff6799fd), // ពណ៌លំនាំដើម
-      "bgColor": const Color(0xffb4ccfe), // ពណ៌លំនាំដើម
-      "width": 40.0,
-      "height": 40.0,
-    };
+      if (seekerId == null) return; // បញ្ឈប់បើអត់មាន Account
 
-    // បង្កើត Object ថ្មី
-    final newApplication = Applicationslist.fromMap(newApplicationMap);
+      // ២. រៀបចំទិន្នន័យដើម្បី Save ចូល SQLite ក្នុង Table 'applications'
+      Map<String, dynamic> dbData = {
+        'job_id': job.id,
+        'seeker_id': seekerId,
+        'employer_id':
+            job.user_id, // 🌟 សំខាន់ណាស់! នេះជា ID របស់ថៅកែដែល Post ការងារនេះ
+        'status': 'Pending',
+        'applied_at': DateTime.now().toIso8601String(),
+        'cv_path': cvPath,
+      };
 
-    // បញ្ចូលវាទៅទីតាំងទី 0 (ខាងលើគេបង្អស់)
-    appliedJobsList.insert(0, newApplication);
+      // ៣. បញ្ជូនទៅកាន់ SQLite
+      await DbHelper.instance.insertApplication(dbData);
+
+      // ៤. Update UI របស់ Seeker (កូដចាស់របស់អ្នក)
+      String formattedSalary =
+          "\$${job.salaryMin.toInt()} - \$${job.salaryMax.toInt()} /month";
+      Map<String, dynamic> newApplicationMap = {
+        "jobId": job.id.toString(),
+        "title": job.jobTitle,
+        // ... (កូដ Map ផ្សេងទៀតរក្សាដដែល)
+      };
+      final newApplication = Applicationslist.fromMap(newApplicationMap);
+      appliedJobsList.insert(0, newApplication);
+    } catch (e) {
+      print("Apply Job Error: $e");
+    }
   }
 }

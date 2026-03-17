@@ -41,7 +41,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   List<Widget> _screens() => [
-    _tab(initialRoute: AppRoutes.HomeScren),
+    _tab(initialRoute: AppRoutes.HomeScreen),
     _tab(initialRoute: AppRoutes.BookmarkScreen),
     _tab(initialRoute: AppRoutes.ApplicationScreen),
     _tab(initialRoute: AppRoutes.MessageScreen),
@@ -57,7 +57,7 @@ class _MainScreenState extends State<MainScreen> {
 
   Route _onGenerateRoute(RouteSettings settings) {
     switch (settings.name) {
-      case AppRoutes.HomeScren:
+      case AppRoutes.HomeScreen:
         return MaterialPageRoute(builder: (_) => HomeScreen());
 
       case AppRoutes.BookmarkScreen:
