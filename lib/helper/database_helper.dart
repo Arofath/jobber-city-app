@@ -1,5 +1,10 @@
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
 import 'package:sqflite/sqflite.dart';
+import 'package:sqflite_common_ffi/sqflite_ffi.dart';
+import 'package:sqflite_common_ffi_web/sqflite_ffi_web.dart';
 
 class DbHelper {
   static final DbHelper instance = DbHelper._init();
@@ -14,6 +19,16 @@ class DbHelper {
   }
 
   Future<Database> _initDB(String filePath) async {
+    // 🌟 បន្ថែមការត្រួតពិនិត្យ Platform នៅទីនេះ
+    if (kIsWeb) {
+      // សម្រាប់ Web
+      databaseFactory = databaseFactoryFfiWeb;
+    } else if (Platform.isWindows || Platform.isLinux || Platform.isMacOS) {
+      // សម្រាប់ Desktop
+      sqfliteFfiInit();
+      databaseFactory = databaseFactoryFfi;
+    }
+
     final dbPath = await getDatabasesPath();
     final path = join(dbPath, filePath);
 

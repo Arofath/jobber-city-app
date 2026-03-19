@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:jobber_city_app/utils/theme/languages_theme_helper.dart';
 
 import '../../utils/theme/asset_icon.dart';
 
@@ -42,19 +43,24 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: LanguagesThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: LanguagesThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          icon: Icon(
+            Icons.arrow_back,
+            color: LanguagesThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Languages',
           style: TextStyle(
-            color: Colors.black87,
+            color: LanguagesThemeHelper.getTitleColor(isDark),
             fontSize: 20,
             fontWeight: FontWeight.w600,
           ),
@@ -124,35 +130,40 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
     required ValueChanged<String?> onChanged,
     required String hint,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 16,
-            color: Colors.black54,
+            color: LanguagesThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 6),
         Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFF8F9FA),
+            color: LanguagesThemeHelper.getCardBg(isDark),
             borderRadius: BorderRadius.circular(12),
           ),
           child: DropdownButtonFormField<String>(
             initialValue: value,
             hint: Text(
               hint,
-              style: TextStyle(color: Colors.grey.shade500, fontSize: 15),
+              style: TextStyle(
+                color: LanguagesThemeHelper.getHintColor(isDark),
+                fontSize: 15,
+              ),
             ),
             isExpanded: true,
-            icon: const Padding(
-              padding: EdgeInsets.only(right: 10),
+            icon: Padding(
+              padding: const EdgeInsets.only(right: 10),
               child: Icon(
                 Icons.keyboard_arrow_down_rounded,
-                color: Colors.grey,
+                color: LanguagesThemeHelper.getDropdownIconColor(isDark),
               ),
             ),
             decoration: const InputDecoration(
@@ -167,7 +178,10 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
                 value: item,
                 child: Text(
                   item,
-                  style: const TextStyle(fontSize: 16, color: Colors.black87),
+                  style: TextStyle(
+                    fontSize: 16,
+                    color: LanguagesThemeHelper.getBodyText(isDark),
+                  ),
                 ),
               );
             }).toList(),
@@ -179,14 +193,18 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
   }
 
   Widget _buildButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: LanguagesThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
-          shadowColor: Colors.blue.withValues(alpha: 0.3),
+          shadowColor: LanguagesThemeHelper.getAccentColor().withValues(
+            alpha: 0.3,
+          ),
           elevation: 8,
         ),
         onPressed: () {},

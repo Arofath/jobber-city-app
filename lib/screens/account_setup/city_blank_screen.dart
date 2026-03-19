@@ -15,12 +15,6 @@ class _CityBlankScreenState extends State<CityBlankScreen>
     with SingleTickerProviderStateMixin {
   final controller = Get.put(CityController());
 
-  // ── Design tokens ─────────────────────────────────────────
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _muted = Color(0xFF8A8A8A);
-  static const Color _inputBg = Color(0xFFF5F5F5);
-
   late AnimationController _animCtrl;
   late Animation<double> _headerFade;
   late Animation<Offset> _headerSlide;
@@ -68,19 +62,24 @@ class _CityBlankScreenState extends State<CityBlankScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF0F1014) : Colors.white,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Header ──────────────────────────────────
+            // Header
             FadeTransition(
               opacity: _headerFade,
-              child: SlideTransition(position: _headerSlide, child: _Header()),
+              child: SlideTransition(
+                position: _headerSlide,
+                child: _Header(isDark: isDark),
+              ),
             ),
 
-            // ── Search + List ────────────────────────────
+            // Search + List
             Expanded(
               child: FadeTransition(
                 opacity: _bodyFade,
@@ -90,8 +89,7 @@ class _CityBlankScreenState extends State<CityBlankScreen>
                     padding: const EdgeInsets.symmetric(horizontal: 20),
                     child: Column(
                       children: [
-                        // Search bar
-                        _SearchBar(controller: controller),
+                        _SearchBar(controller: controller, isDark: isDark),
                         const SizedBox(height: 16),
 
                         // Selected chip
@@ -101,6 +99,7 @@ class _CityBlankScreenState extends State<CityBlankScreen>
                           }
                           return _SelectedChip(
                             city: controller.selectedCity.value,
+                            isDark: isDark,
                             onClear: () => controller.selectedCity.value = '',
                           );
                         }),
@@ -110,7 +109,7 @@ class _CityBlankScreenState extends State<CityBlankScreen>
                           child: Obx(() {
                             final list = controller.filteredProvinces;
                             if (list.isEmpty) {
-                              return _EmptySearch();
+                              return _EmptySearch(isDark: isDark);
                             }
                             return ListView.separated(
                               physics: const BouncingScrollPhysics(),
@@ -126,6 +125,7 @@ class _CityBlankScreenState extends State<CityBlankScreen>
                                   return _CityTile(
                                     city: city,
                                     isSelected: isSelected,
+                                    isDark: isDark,
                                     onTap: () => controller.selectCity(city),
                                   );
                                 });
@@ -140,10 +140,10 @@ class _CityBlankScreenState extends State<CityBlankScreen>
               ),
             ),
 
-            // ── Continue Button ──────────────────────────
+            // Continue button
             FadeTransition(
               opacity: _headerFade,
-              child: _ContinueButton(controller: controller),
+              child: _ContinueButton(controller: controller, isDark: isDark),
             ),
           ],
         ),
@@ -152,16 +152,22 @@ class _CityBlankScreenState extends State<CityBlankScreen>
   }
 }
 
-// ── Header ─────────────────────────────────────────────────────
+// ── Header ────────────────────────────────────────────────────
 class _Header extends StatelessWidget {
+  final bool isDark;
+  const _Header({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
+    final titleCol = isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F);
+    final subCol = isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Icon
+          // Icon pill
           Container(
             width: 48,
             height: 48,
@@ -187,22 +193,22 @@ class _Header extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'Your City',
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0F0F0F),
+              color: titleCol,
               letterSpacing: -0.6,
               height: 1.1,
             ),
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             'Select your city to find jobs near you',
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF8A8A8A),
+              color: subCol,
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -212,34 +218,46 @@ class _Header extends StatelessWidget {
   }
 }
 
-// ── Search Bar ─────────────────────────────────────────────────
+// ── Search Bar ────────────────────────────────────────────────
 class _SearchBar extends StatelessWidget {
   final CityController controller;
-  const _SearchBar({required this.controller});
+  final bool isDark;
+  const _SearchBar({required this.controller, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
+    final fillColor = isDark
+        ? const Color(0xFF16181E)
+        : const Color(0xFFF5F5F5);
+    final borderColor = isDark ? const Color(0xFF252836) : Colors.transparent;
+    final hintColor = isDark
+        ? const Color(0xFF5A6285)
+        : const Color(0xFFBBBBBB);
+    final iconColor = isDark
+        ? const Color(0xFF5A6285)
+        : const Color(0xFF8A8A8A);
+    final textColor = isDark
+        ? const Color(0xFFEDF0FF)
+        : const Color(0xFF0F0F0F);
+
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F5),
+        color: fillColor,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.transparent),
+        border: Border.all(color: borderColor, width: 0.75),
       ),
       child: TextField(
         onChanged: (v) => controller.searchQuery.value = v,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
-          color: Color(0xFF0F0F0F),
+          color: textColor,
           fontWeight: FontWeight.w500,
         ),
+        cursorColor: const Color(0xFF2E5BFF),
         decoration: InputDecoration(
           hintText: 'Search city…',
-          hintStyle: const TextStyle(fontSize: 14, color: Color(0xFFBBBBBB)),
-          prefixIcon: const Icon(
-            Icons.search_rounded,
-            color: Color(0xFF8A8A8A),
-            size: 20,
-          ),
+          hintStyle: TextStyle(fontSize: 14, color: hintColor),
+          prefixIcon: Icon(Icons.search_rounded, color: iconColor, size: 20),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
             borderSide: BorderSide.none,
@@ -253,7 +271,7 @@ class _SearchBar extends StatelessWidget {
             borderSide: const BorderSide(color: Color(0xFF2E5BFF), width: 1.5),
           ),
           filled: true,
-          fillColor: const Color(0xFFF5F5F5),
+          fillColor: fillColor,
           contentPadding: const EdgeInsets.symmetric(
             horizontal: 16,
             vertical: 14,
@@ -264,23 +282,33 @@ class _SearchBar extends StatelessWidget {
   }
 }
 
-// ── Selected Chip ──────────────────────────────────────────────
+// ── Selected Chip ─────────────────────────────────────────────
 class _SelectedChip extends StatelessWidget {
   final String city;
+  final bool isDark;
   final VoidCallback onClear;
-  const _SelectedChip({required this.city, required this.onClear});
+  const _SelectedChip({
+    required this.city,
+    required this.isDark,
+    required this.onClear,
+  });
 
   @override
   Widget build(BuildContext context) {
+    final labelCol = isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A);
+    final chipBg = isDark
+        ? const Color(0xFF2E5BFF).withOpacity(0.15)
+        : const Color(0xFF2E5BFF).withOpacity(0.1);
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          const Text(
+          Text(
             'Selected:',
             style: TextStyle(
               fontSize: 12,
-              color: Color(0xFF8A8A8A),
+              color: labelCol,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -288,7 +316,7 @@ class _SelectedChip extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
             decoration: BoxDecoration(
-              color: const Color(0xFF2E5BFF).withOpacity(0.1),
+              color: chipBg,
               borderRadius: BorderRadius.circular(20),
             ),
             child: Row(
@@ -326,19 +354,34 @@ class _SelectedChip extends StatelessWidget {
   }
 }
 
-// ── City Tile ──────────────────────────────────────────────────
+// ── City Tile ─────────────────────────────────────────────────
 class _CityTile extends StatelessWidget {
   final String city;
   final bool isSelected;
+  final bool isDark;
   final VoidCallback onTap;
   const _CityTile({
     required this.city,
     required this.isSelected,
+    required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final selectedBg = const Color(
+      0xFF2E5BFF,
+    ).withOpacity(isDark ? 0.12 : 0.06);
+    final selectedBorder = const Color(0xFF2E5BFF).withOpacity(0.25);
+    final idleBg = isDark ? const Color(0xFF16181E) : Colors.transparent;
+    final idleBorder = isDark ? const Color(0xFF1E2130) : Colors.transparent;
+    final radioBorder = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFCCCCCC);
+    final cityColor = isSelected
+        ? (isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F))
+        : (isDark ? const Color(0xFFB0BAD4) : const Color(0xFF333333));
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -346,14 +389,10 @@ class _CityTile extends StatelessWidget {
         margin: const EdgeInsets.symmetric(vertical: 3),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: isSelected
-              ? const Color(0xFF2E5BFF).withOpacity(0.06)
-              : Colors.transparent,
+          color: isSelected ? selectedBg : idleBg,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF2E5BFF).withOpacity(0.25)
-                : Colors.transparent,
+            color: isSelected ? selectedBorder : idleBorder,
             width: 1.2,
           ),
         ),
@@ -370,9 +409,7 @@ class _CityTile extends StatelessWidget {
                     ? const Color(0xFF2E5BFF)
                     : Colors.transparent,
                 border: Border.all(
-                  color: isSelected
-                      ? const Color(0xFF2E5BFF)
-                      : const Color(0xFFCCCCCC),
+                  color: isSelected ? const Color(0xFF2E5BFF) : radioBorder,
                   width: 2,
                 ),
               ),
@@ -393,9 +430,7 @@ class _CityTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                  color: isSelected
-                      ? const Color(0xFF0F0F0F)
-                      : const Color(0xFF333333),
+                  color: cityColor,
                 ),
               ),
             ),
@@ -414,28 +449,35 @@ class _CityTile extends StatelessWidget {
   }
 }
 
-// ── Empty Search State ─────────────────────────────────────────
+// ── Empty Search ──────────────────────────────────────────────
 class _EmptySearch extends StatelessWidget {
+  final bool isDark;
+  const _EmptySearch({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
+    final iconColor = isDark ? const Color(0xFF252836) : Colors.grey[300]!;
+    final titleCol = isDark ? const Color(0xFF5A6285) : const Color(0xFF8A8A8A);
+    final subCol = isDark ? const Color(0xFF3A3F55) : const Color(0xFFAAAAAA);
+
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off_rounded, size: 48, color: Colors.grey[300]),
+          Icon(Icons.search_off_rounded, size: 48, color: iconColor),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             'No cities found',
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF8A8A8A),
+              color: titleCol,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Try a different search term',
-            style: TextStyle(fontSize: 13, color: Color(0xFFAAAAAA)),
+            style: TextStyle(fontSize: 13, color: subCol),
           ),
         ],
       ),
@@ -443,10 +485,11 @@ class _EmptySearch extends StatelessWidget {
   }
 }
 
-// ── Continue Button ────────────────────────────────────────────
+// ── Continue Button ───────────────────────────────────────────
 class _ContinueButton extends StatefulWidget {
   final CityController controller;
-  const _ContinueButton({required this.controller});
+  final bool isDark;
+  const _ContinueButton({required this.controller, required this.isDark});
 
   @override
   State<_ContinueButton> createState() => _ContinueButtonState();
@@ -477,6 +520,16 @@ class _ContinueButtonState extends State<_ContinueButton>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = widget.isDark;
+
+    // Disabled button colours for dark mode
+    final disabledGrad = isDark
+        ? [const Color(0xFF1C1F2A), const Color(0xFF252836)]
+        : [const Color(0xFFCCCCCC), const Color(0xFFDDDDDD)];
+    final disabledText = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFAAAAAA);
+
     return Obx(() {
       final hasSelection = widget.controller.selectedCity.value.isNotEmpty;
 
@@ -503,9 +556,7 @@ class _ContinueButtonState extends State<_ContinueButton>
                         begin: Alignment.centerLeft,
                         end: Alignment.centerRight,
                       )
-                    : const LinearGradient(
-                        colors: [Color(0xFFCCCCCC), Color(0xFFDDDDDD)],
-                      ),
+                    : LinearGradient(colors: disabledGrad),
                 borderRadius: BorderRadius.circular(16),
                 boxShadow: hasSelection
                     ? [
@@ -526,9 +577,7 @@ class _ContinueButtonState extends State<_ContinueButton>
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: hasSelection
-                            ? Colors.white
-                            : const Color(0xFFAAAAAA),
+                        color: hasSelection ? Colors.white : disabledText,
                         letterSpacing: 0.2,
                       ),
                     ),

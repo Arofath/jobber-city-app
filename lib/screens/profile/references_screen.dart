@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/references_theme_helper.dart';
 
 class ReferencesScreen extends StatefulWidget {
   const ReferencesScreen({super.key});
@@ -51,19 +52,24 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: ReferencesThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: ReferencesThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          icon: Icon(
+            Icons.arrow_back,
+            color: ReferencesThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'References',
           style: TextStyle(
-            color: Colors.black87,
+            color: ReferencesThemeHelper.getTitleColor(isDark),
             fontSize: 20,
             fontWeight: FontWeight.w600,
           ),
@@ -87,9 +93,9 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
                   children: [
                     Text(
                       'Name',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        color: Colors.black54,
+                        color: ReferencesThemeHelper.getSubtitleColor(isDark),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -98,9 +104,9 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
                     const SizedBox(height: 18),
                     Text(
                       'Company',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        color: Colors.black54,
+                        color: ReferencesThemeHelper.getSubtitleColor(isDark),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -109,9 +115,9 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
                     const SizedBox(height: 18),
                     Text(
                       'Occupation',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        color: Colors.black54,
+                        color: ReferencesThemeHelper.getSubtitleColor(isDark),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -120,9 +126,9 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
                     const SizedBox(height: 18),
                     Text(
                       'Email',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        color: Colors.black54,
+                        color: ReferencesThemeHelper.getSubtitleColor(isDark),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -131,9 +137,9 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
                     const SizedBox(height: 18),
                     Text(
                       'Phone Number',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
-                        color: Colors.black54,
+                        color: ReferencesThemeHelper.getSubtitleColor(isDark),
                         fontWeight: FontWeight.w600,
                       ),
                     ),
@@ -153,59 +159,144 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
   // ================= TEXT FIELDS =================
 
   Widget _buildTextField(String hint, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return TextField(
       controller: controller,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 18,
-        fontWeight: FontWeight.bold, // ✅ NOT bold
+        fontWeight: FontWeight.w500,
+        color: ReferencesThemeHelper.getBodyText(isDark),
       ),
-      decoration: _inputDecoration(hint),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: ReferencesThemeHelper.getCardBg(isDark),
+        hintText: hint,
+        hintStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w200,
+          color: ReferencesThemeHelper.getHintColor(isDark),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(
+            color: ReferencesThemeHelper.getAccentColor(),
+            width: 1.5,
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
+      ),
     );
   }
 
   Widget _buildEmailField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return TextField(
       controller: _emailController,
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-      decoration: _inputDecoration('Enter Email').copyWith(
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w500,
+        color: ReferencesThemeHelper.getBodyText(isDark),
+      ),
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: ReferencesThemeHelper.getCardBg(isDark),
+        hintText: 'Enter Email',
+        hintStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w200,
+          color: ReferencesThemeHelper.getHintColor(isDark),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(
+            color: ReferencesThemeHelper.getAccentColor(),
+            width: 1.5,
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
         suffixIcon: Padding(
           padding: const EdgeInsets.only(right: 19),
-          child: const Icon(Icons.email_outlined, color: Colors.grey),
+          child: Icon(
+            Icons.email_outlined,
+            color: ReferencesThemeHelper.getIconColor(isDark),
+          ),
         ),
       ),
     );
   }
 
   Widget _buildPhoneNumberField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return TextField(
       controller: _phoneController,
-      style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+      style: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w500,
+        color: ReferencesThemeHelper.getBodyText(isDark),
+      ),
       keyboardType: TextInputType.phone,
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-      decoration: _inputDecoration('Enter Phone Number').copyWith(
+      decoration: InputDecoration(
+        filled: true,
+        fillColor: ReferencesThemeHelper.getCardBg(isDark),
+        hintText: 'Enter Phone Number',
+        hintStyle: TextStyle(
+          fontSize: 18,
+          fontWeight: FontWeight.w200,
+          color: ReferencesThemeHelper.getHintColor(isDark),
+        ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide.none,
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(18),
+          borderSide: BorderSide(
+            color: ReferencesThemeHelper.getAccentColor(),
+            width: 1.5,
+          ),
+        ),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 20,
+          vertical: 16,
+        ),
         suffixIcon: Padding(
           padding: const EdgeInsets.only(right: 19),
-          child: const Icon(Icons.phone, color: Colors.grey),
+          child: Icon(
+            Icons.phone,
+            color: ReferencesThemeHelper.getIconColor(isDark),
+          ),
         ),
       ),
-    );
-  }
-
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w200,
-        color: Colors.grey,
-      ),
-      filled: true,
-      fillColor: Colors.grey[100],
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 
@@ -216,9 +307,11 @@ class _ReferencesScreenState extends State<ReferencesScreen> {
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: ReferencesThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
-          shadowColor: Colors.blue.withValues(alpha: 0.3),
+          shadowColor: ReferencesThemeHelper.getAccentColor().withValues(
+            alpha: 0.3,
+          ),
           elevation: 8,
         ),
         onPressed: () {},

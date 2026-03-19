@@ -17,11 +17,6 @@ class _SelectExpertiseScreenState extends State<SelectExpertiseScreen>
     with SingleTickerProviderStateMixin {
   final controller = Get.put(CategoryController());
 
-  // ── Design tokens ─────────────────────────────────────────
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _muted = Color(0xFF8A8A8A);
-
   late AnimationController _animCtrl;
   late Animation<double> _headerFade;
   late Animation<Offset> _headerSlide;
@@ -47,7 +42,6 @@ class _SelectExpertiseScreenState extends State<SelectExpertiseScreen>
             curve: const Interval(0.0, 0.55, curve: Curves.easeOut),
           ),
         );
-
     _listFade = CurvedAnimation(
       parent: _animCtrl,
       curve: const Interval(0.2, 1.0, curve: Curves.easeOut),
@@ -80,33 +74,42 @@ class _SelectExpertiseScreenState extends State<SelectExpertiseScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: isDark ? const Color(0xFF0F1014) : Colors.white,
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Header ────────────────────────────────────
+            // Header
             FadeTransition(
               opacity: _headerFade,
-              child: SlideTransition(position: _headerSlide, child: _Header()),
+              child: SlideTransition(
+                position: _headerSlide,
+                child: _Header(isDark: isDark),
+              ),
             ),
 
-            // ── List ──────────────────────────────────────
+            // List
             Expanded(
               child: FadeTransition(
                 opacity: _listFade,
                 child: SlideTransition(
                   position: _listSlide,
-                  child: _ExpertiseList(controller: controller),
+                  child: _ExpertiseList(controller: controller, isDark: isDark),
                 ),
               ),
             ),
 
-            // ── Footer ────────────────────────────────────
+            // Footer
             FadeTransition(
               opacity: _headerFade,
-              child: _Footer(controller: controller, onContinue: _onContinue),
+              child: _Footer(
+                controller: controller,
+                onContinue: _onContinue,
+                isDark: isDark,
+              ),
             ),
           ],
         ),
@@ -115,43 +118,48 @@ class _SelectExpertiseScreenState extends State<SelectExpertiseScreen>
   }
 }
 
-// ── Header ─────────────────────────────────────────────────────
+// ── Header ────────────────────────────────────────────────────
 class _Header extends StatelessWidget {
+  final bool isDark;
+  const _Header({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
+    final backBg = isDark ? const Color(0xFF16181E) : const Color(0xFFF5F5F5);
+    final backIcon = isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F);
+    final badgeBg = const Color(0xFF2E5BFF).withOpacity(isDark ? 0.15 : 0.08);
+    final titleCol = isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F);
+    final subCol = isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A);
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Back + icon row
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () => Get.back(),
-                child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF5F5F5),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.arrow_back_ios_new_rounded,
-                    size: 16,
-                    color: Color(0xFF0F0F0F),
-                  ),
-                ),
+          // Back button
+          GestureDetector(
+            onTap: () => Get.back(),
+            child: Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: backBg,
+                borderRadius: BorderRadius.circular(12),
               ),
-            ],
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 16,
+                color: backIcon,
+              ),
+            ),
           ),
           const SizedBox(height: 20),
 
-          // Badge
+          // Step badge
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFF2E5BFF).withOpacity(0.08),
+              color: badgeBg,
               borderRadius: BorderRadius.circular(20),
             ),
             child: const Row(
@@ -176,22 +184,22 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          const Text(
+          Text(
             'Your Expertise',
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0F0F0F),
+              color: titleCol,
               letterSpacing: -0.6,
               height: 1.1,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Select up to 5 fields that match your skills',
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF8A8A8A),
+              color: subCol,
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -201,10 +209,11 @@ class _Header extends StatelessWidget {
   }
 }
 
-// ── Expertise List ─────────────────────────────────────────────
+// ── Expertise List ────────────────────────────────────────────
 class _ExpertiseList extends StatelessWidget {
   final CategoryController controller;
-  const _ExpertiseList({required this.controller});
+  final bool isDark;
+  const _ExpertiseList({required this.controller, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -221,11 +230,11 @@ class _ExpertiseList extends StatelessWidget {
             final isSelected = controller.selectedExpertise.contains(cat);
             final maxReached =
                 controller.selectedExpertise.length >= 5 && !isSelected;
-
             return _ExpertiseTile(
               label: cat,
               isSelected: isSelected,
               disabled: maxReached,
+              isDark: isDark,
               onTap: () => controller.toggleExpertise(cat),
             );
           });
@@ -235,56 +244,90 @@ class _ExpertiseList extends StatelessWidget {
   }
 }
 
-// ── Expertise Tile ─────────────────────────────────────────────
+// ── Expertise Tile ────────────────────────────────────────────
 class _ExpertiseTile extends StatelessWidget {
   final String label;
   final bool isSelected;
   final bool disabled;
+  final bool isDark;
   final VoidCallback onTap;
 
   const _ExpertiseTile({
     required this.label,
     required this.isSelected,
     required this.disabled,
+    required this.isDark,
     required this.onTap,
   });
 
-  // Category icon mapping
   IconData _iconFor(String label) {
     final l = label.toLowerCase();
-    if (l.contains('design') || l.contains('ui') || l.contains('ux')) {
+    if (l.contains('design') || l.contains('ui') || l.contains('ux'))
       return Icons.brush_rounded;
-    }
-    if (l.contains('develop') || l.contains('engineer') || l.contains('code')) {
+    if (l.contains('develop') || l.contains('engineer') || l.contains('code'))
       return Icons.code_rounded;
-    }
     if (l.contains('market')) return Icons.campaign_rounded;
-    if (l.contains('data') || l.contains('analys')) {
+    if (l.contains('data') || l.contains('analys'))
       return Icons.bar_chart_rounded;
-    }
-    if (l.contains('finance') || l.contains('account')) {
+    if (l.contains('finance') || l.contains('account'))
       return Icons.account_balance_rounded;
-    }
     if (l.contains('sales')) return Icons.storefront_rounded;
-    if (l.contains('hr') || l.contains('human')) {
+    if (l.contains('hr') || l.contains('human'))
       return Icons.people_alt_rounded;
-    }
-    if (l.contains('product') || l.contains('manager')) {
+    if (l.contains('product') || l.contains('manager'))
       return Icons.inventory_2_rounded;
-    }
     if (l.contains('devops') || l.contains('cloud')) return Icons.cloud_rounded;
-    if (l.contains('support') || l.contains('customer')) {
+    if (l.contains('support') || l.contains('customer'))
       return Icons.headset_mic_rounded;
-    }
-    if (l.contains('quality') || l.contains('qa')) {
+    if (l.contains('quality') || l.contains('qa'))
       return Icons.verified_rounded;
-    }
     if (l.contains('operation')) return Icons.settings_rounded;
     return Icons.work_rounded;
   }
 
   @override
   Widget build(BuildContext context) {
+    // Adaptive colours
+    final selectedBg = const Color(
+      0xFF2E5BFF,
+    ).withOpacity(isDark ? 0.12 : 0.06);
+    final disabledBg = isDark
+        ? const Color(0xFF16181E)
+        : const Color(0xFFFAFAFA);
+    final idleBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final selectedBorder = const Color(0xFF2E5BFF).withOpacity(0.35);
+    final idleBorder = isDark
+        ? const Color(0xFF252836)
+        : const Color(0xFFEEEEEE);
+    final iconPillSel = const Color(0xFF2E5BFF);
+    final iconPillDis = isDark
+        ? const Color(0xFF1C1F2A)
+        : const Color(0xFFF0F0F0);
+    final iconPillIdle = isDark
+        ? const Color(0xFF1C1F2A)
+        : const Color(0xFFF5F5F5);
+    final iconColDis = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFCCCCCC);
+    final iconColIdle = isDark
+        ? const Color(0xFF5A6285)
+        : const Color(0xFF8A8A8A);
+    final labelColSel = isDark
+        ? const Color(0xFFEDF0FF)
+        : const Color(0xFF0F0F0F);
+    final labelColDis = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFCCCCCC);
+    final labelColIdle = isDark
+        ? const Color(0xFFB0BAD4)
+        : const Color(0xFF333333);
+    final radioBorder = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFCCCCCC);
+    final disRadioBorder = isDark
+        ? const Color(0xFF252836)
+        : const Color(0xFFEEEEEE);
+
     return GestureDetector(
       onTap: disabled ? null : onTap,
       child: AnimatedContainer(
@@ -293,21 +336,21 @@ class _ExpertiseTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2E5BFF).withOpacity(0.06)
+              ? selectedBg
               : disabled
-              ? const Color(0xFFFAFAFA)
-              : Colors.white,
+              ? disabledBg
+              : idleBg,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isSelected
-                ? const Color(0xFF2E5BFF).withOpacity(0.35)
-                : const Color(0xFFEEEEEE),
+            color: isSelected ? selectedBorder : idleBorder,
             width: isSelected ? 1.5 : 1.0,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFF2E5BFF).withOpacity(0.08),
+                    color: const Color(
+                      0xFF2E5BFF,
+                    ).withOpacity(isDark ? 0.15 : 0.08),
                     blurRadius: 12,
                     offset: const Offset(0, 3),
                   ),
@@ -316,17 +359,17 @@ class _ExpertiseTile extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Category icon
+            // Icon pill
             AnimatedContainer(
               duration: const Duration(milliseconds: 200),
               width: 42,
               height: 42,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF2E5BFF)
+                    ? iconPillSel
                     : disabled
-                    ? const Color(0xFFF0F0F0)
-                    : const Color(0xFFF5F5F5),
+                    ? iconPillDis
+                    : iconPillIdle,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -335,8 +378,8 @@ class _ExpertiseTile extends StatelessWidget {
                 color: isSelected
                     ? Colors.white
                     : disabled
-                    ? const Color(0xFFCCCCCC)
-                    : const Color(0xFF8A8A8A),
+                    ? iconColDis
+                    : iconColIdle,
               ),
             ),
             const SizedBox(width: 14),
@@ -348,16 +391,16 @@ class _ExpertiseTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
-                  color: disabled
-                      ? const Color(0xFFCCCCCC)
-                      : isSelected
-                      ? const Color(0xFF0F0F0F)
-                      : const Color(0xFF333333),
+                  color: isSelected
+                      ? labelColSel
+                      : disabled
+                      ? labelColDis
+                      : labelColIdle,
                 ),
               ),
             ),
 
-            // Check mark
+            // Check / uncheck circle
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 200),
               child: isSelected
@@ -365,8 +408,8 @@ class _ExpertiseTile extends StatelessWidget {
                       key: const ValueKey('checked'),
                       width: 24,
                       height: 24,
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF2E5BFF),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF2E5BFF),
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -382,9 +425,7 @@ class _ExpertiseTile extends StatelessWidget {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: disabled
-                              ? const Color(0xFFEEEEEE)
-                              : const Color(0xFFCCCCCC),
+                          color: disabled ? disRadioBorder : radioBorder,
                           width: 1.5,
                         ),
                       ),
@@ -397,11 +438,16 @@ class _ExpertiseTile extends StatelessWidget {
   }
 }
 
-// ── Footer ─────────────────────────────────────────────────────
+// ── Footer ────────────────────────────────────────────────────
 class _Footer extends StatefulWidget {
   final CategoryController controller;
   final VoidCallback onContinue;
-  const _Footer({required this.controller, required this.onContinue});
+  final bool isDark;
+  const _Footer({
+    required this.controller,
+    required this.onContinue,
+    required this.isDark,
+  });
 
   @override
   State<_Footer> createState() => _FooterState();
@@ -431,6 +477,15 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = widget.isDark;
+
+    final disabledGrad = isDark
+        ? [const Color(0xFF1C1F2A), const Color(0xFF252836)]
+        : [const Color(0xFFCCCCCC), const Color(0xFFDDDDDD)];
+    final disabledText = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFAAAAAA);
+
     return Obx(() {
       final count = widget.controller.selectedExpertise.length;
       final hasSelection = count > 0;
@@ -439,9 +494,8 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
         child: Column(
           children: [
-            // Selection counter chips
             if (hasSelection) ...[
-              _SelectionCounter(count: count),
+              _SelectionCounter(count: count, isDark: isDark),
               const SizedBox(height: 14),
             ],
 
@@ -467,9 +521,7 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
                           )
-                        : const LinearGradient(
-                            colors: [Color(0xFFCCCCCC), Color(0xFFDDDDDD)],
-                          ),
+                        : LinearGradient(colors: disabledGrad),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: hasSelection
                         ? [
@@ -490,9 +542,7 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: hasSelection
-                                ? Colors.white
-                                : const Color(0xFFAAAAAA),
+                            color: hasSelection ? Colors.white : disabledText,
                             letterSpacing: 0.2,
                           ),
                         ),
@@ -517,13 +567,18 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
   }
 }
 
-// ── Selection Counter ──────────────────────────────────────────
+// ── Selection Counter ─────────────────────────────────────────
 class _SelectionCounter extends StatelessWidget {
   final int count;
-  const _SelectionCounter({required this.count});
+  final bool isDark;
+  const _SelectionCounter({required this.count, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
+    final emptyColor = isDark
+        ? const Color(0xFF252836)
+        : const Color(0xFFEEEEEE);
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -535,7 +590,7 @@ class _SelectionCounter extends StatelessWidget {
             width: filled ? 28 : 10,
             height: 8,
             decoration: BoxDecoration(
-              color: filled ? const Color(0xFF2E5BFF) : const Color(0xFFEEEEEE),
+              color: filled ? const Color(0xFF2E5BFF) : emptyColor,
               borderRadius: BorderRadius.circular(4),
             ),
           );

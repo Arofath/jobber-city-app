@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/skill_theme_helper.dart';
 
 class SkillScreen extends StatefulWidget {
   const SkillScreen({super.key});
@@ -242,19 +243,24 @@ class _SkillScreenState extends State<SkillScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: SkillThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: SkillThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          icon: Icon(
+            Icons.arrow_back,
+            color: SkillThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Skills',
           style: TextStyle(
-            color: Colors.black87,
+            color: SkillThemeHelper.getTitleColor(isDark),
             fontSize: 20,
             fontWeight: FontWeight.w600,
           ),
@@ -294,27 +300,37 @@ class _SkillScreenState extends State<SkillScreen> {
                           spacing: 10,
                           runSpacing: 10,
                           children: _skills.map((skill) {
+                            final isDark =
+                                Theme.of(context).brightness == Brightness.dark;
                             return InputChip(
                               label: Text(
                                 skill,
-                                style: const TextStyle(
-                                  color: Colors.blue,
+                                style: TextStyle(
+                                  color: SkillThemeHelper.getChipTextColor(
+                                    isDark,
+                                  ),
                                   fontSize: 15,
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
-                              backgroundColor: Colors.white,
+                              backgroundColor: SkillThemeHelper.getCardBg(
+                                isDark,
+                              ),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(20),
-                                side: const BorderSide(
-                                  color: Colors.blue,
+                                side: BorderSide(
+                                  color: SkillThemeHelper.getChipBorderColor(
+                                    isDark,
+                                  ),
                                   width: 1.8,
                                 ),
                               ),
-                              deleteIcon: const Icon(
+                              deleteIcon: Icon(
                                 Icons.close,
                                 size: 18,
-                                color: Colors.blue,
+                                color: SkillThemeHelper.getChipDeleteIconColor(
+                                  isDark,
+                                ),
                               ),
                               onDeleted: () => _removeSkill(skill),
                               materialTapTargetSize:
@@ -338,14 +354,16 @@ class _SkillScreenState extends State<SkillScreen> {
   }
 
   Widget _buildButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: SkillThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
-          shadowColor: Colors.blue.withValues(alpha: 0.3),
+          shadowColor: SkillThemeHelper.getAccentColor().withValues(alpha: 0.3),
           elevation: 8,
         ),
         onPressed: () {},
@@ -359,10 +377,12 @@ class _SkillScreenState extends State<SkillScreen> {
 
   // ── Search Results List ───────────────────────────────────────────────
   Widget _buildSearchResults() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(top: 4, bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: SkillThemeHelper.getSearchResultBg(isDark),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
@@ -386,15 +406,17 @@ class _SkillScreenState extends State<SkillScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 20,
-                    vertical: 14,
+                    vertical: 16,
                   ),
-                  child: Row(
-                    children: [
-                      Icon(Icons.search, color: Colors.grey[400], size: 22),
-                      const SizedBox(width: 16),
-                      Expanded(child: _buildHighlightedText(skill)),
-                    ],
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: SkillThemeHelper.getBorderColor(isDark),
+                        width: 0.5,
+                      ),
+                    ),
                   ),
+                  child: _buildHighlightedText(skill),
                 ),
               );
             }),
@@ -406,11 +428,15 @@ class _SkillScreenState extends State<SkillScreen> {
 
   // Highlight matching text in bold
   Widget _buildHighlightedText(String skill) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final query = _controller.text.toLowerCase();
     if (query.isEmpty) {
       return Text(
         skill,
-        style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+        style: TextStyle(
+          fontSize: 16,
+          color: SkillThemeHelper.getBodyText(isDark),
+        ),
       );
     }
 
@@ -420,7 +446,10 @@ class _SkillScreenState extends State<SkillScreen> {
     if (index == -1) {
       return Text(
         skill,
-        style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+        style: TextStyle(
+          fontSize: 16,
+          color: SkillThemeHelper.getBodyText(isDark),
+        ),
       );
     }
 
@@ -433,19 +462,25 @@ class _SkillScreenState extends State<SkillScreen> {
         children: [
           TextSpan(
             text: before,
-            style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            style: TextStyle(
+              fontSize: 16,
+              color: SkillThemeHelper.getBodyText(isDark),
+            ),
           ),
           TextSpan(
             text: match,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
-              color: Colors.black87,
+              color: SkillThemeHelper.getAccentColor(),
               fontWeight: FontWeight.bold,
             ),
           ),
           TextSpan(
             text: after,
-            style: TextStyle(fontSize: 16, color: Colors.grey[600]),
+            style: TextStyle(
+              fontSize: 16,
+              color: SkillThemeHelper.getBodyText(isDark),
+            ),
           ),
         ],
       ),
@@ -454,14 +489,16 @@ class _SkillScreenState extends State<SkillScreen> {
 
   // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: SkillThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -469,35 +506,44 @@ class _SkillScreenState extends State<SkillScreen> {
         TextField(
           controller: controller,
           focusNode: _focusNode,
-          decoration: _inputDecoration(label),
+          cursorColor: SkillThemeHelper.getAccentColor(),
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: SkillThemeHelper.getBodyText(isDark),
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: SkillThemeHelper.getCardBg(isDark),
+            hintText: 'Enter $label',
+            hintStyle: TextStyle(
+              color: SkillThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: SkillThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
           ),
           onChanged: _onSearchChanged,
         ),
       ],
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      hintText: "Type here...",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: Colors.grey,
-        fontWeight: FontWeight.w400,
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 }

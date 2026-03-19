@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
+import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/professional_exams_theme_helper.dart';
 
 class ProfessionalExamsScreen extends StatefulWidget {
   const ProfessionalExamsScreen({super.key});
@@ -9,50 +12,61 @@ class ProfessionalExamsScreen extends StatefulWidget {
 }
 
 class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
-  String? selectedEducationalAttainment;
   final TextEditingController _courseController = TextEditingController();
   final TextEditingController _schoolController = TextEditingController();
   final TextEditingController _fromDateController = TextEditingController();
-  final TextEditingController _toDateController = TextEditingController();
-  final TextEditingController _gpaController = TextEditingController();
-  final TextEditingController _scaleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  String? selectedScale;
-  String? selectedAssociatedWith;
-
-  // ignore: unused_field
-  final bool _isGraduated = false;
 
   @override
   void dispose() {
     _courseController.dispose();
     _schoolController.dispose();
     _fromDateController.dispose();
-    _toDateController.dispose();
-    _gpaController.dispose();
-    _scaleController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
 
+  void _clearAllData() {
+    setState(() {
+      _courseController.clear();
+      _schoolController.clear();
+      _fromDateController.clear();
+      _descriptionController.clear();
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: ProfessionalExamsThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        backgroundColor: ProfessionalExamsThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: ProfessionalExamsThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Professional Exams',
+        title: Text(
+          'exams_title_screen'.tr, // ✅ Localized
           style: TextStyle(
-            color: Colors.black,
+            color: ProfessionalExamsThemeHelper.getTitleColor(isDark),
             fontSize: 22,
             fontWeight: FontWeight.w600,
+            height: 1.3, // Prevents Khmer clipping
           ),
         ),
+        actions: [
+          GestureDetector(
+            onTap: _clearAllData,
+            child: Image.asset(AssetIcon.delete, height: 27),
+          ),
+          const SizedBox(width: 15),
+        ],
       ),
       body: Column(
         children: [
@@ -62,9 +76,13 @@ class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTextField('Title', _courseController),
+                  _buildLabel('exams_label_title'.tr, isDark),
+                  const SizedBox(height: 10),
+                  _buildTextField('exams_label_title'.tr, _courseController),
                   const SizedBox(height: 24),
-                  _buildTextField('Score', _schoolController),
+                  _buildLabel('exams_label_score'.tr, isDark),
+                  const SizedBox(height: 10),
+                  _buildTextField('exams_label_score'.tr, _schoolController),
                   const SizedBox(height: 24),
                   _buildFromDateAndTo(),
                   const SizedBox(height: 32),
@@ -79,16 +97,29 @@ class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
     );
   }
 
+  Widget _buildLabel(String text, bool isDark) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 15,
+        color: ProfessionalExamsThemeHelper.getSubtitleColor(isDark),
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+      ),
+    );
+  }
+
   Widget _buildButton() {
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: ProfessionalExamsThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
           elevation: 8,
-          shadowColor: Colors.blue.withOpacity(0.3),
+          shadowColor: ProfessionalExamsThemeHelper.getAccentColor()
+              .withOpacity(0.3),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
@@ -96,39 +127,60 @@ class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
         onPressed: () {
           // Save logic here
         },
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        child: Text(
+          "save_btn".tr, // ✅ Localized
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            height: 1.4,
+          ),
         ),
       ),
     );
   }
 
   Widget _buildDescription() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Description (Optional)',
-          style: TextStyle(
-            fontSize: 15,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        _buildLabel('exams_label_desc'.tr, isDark),
         const SizedBox(height: 8),
         TextField(
           controller: _descriptionController,
           maxLines: 8,
-          decoration: _inputDecoration(
-            'Description',
-          ).copyWith(hintText: 'Description...'),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: ProfessionalExamsThemeHelper.getCardBg(isDark),
+            hintText: 'hint_desc'.tr, // ✅ Localized
+            hintStyle: TextStyle(
+              color: ProfessionalExamsThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+              height: 1.4,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: ProfessionalExamsThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+          ),
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
-            fontWeight: _descriptionController.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontWeight: FontWeight.w500,
+            color: ProfessionalExamsThemeHelper.getBodyText(isDark),
+            height: 1.5,
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -136,10 +188,9 @@ class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
     );
   }
 
-  // ── From Date & To Date ─────────────────────────────────────────────────────
   Widget _buildFromDateAndTo() {
     return _buildDateInputField(
-      label: 'Date Taken',
+      label: 'exams_label_date'.tr,
       controller: _fromDateController,
       enabled: true,
     );
@@ -150,17 +201,12 @@ class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
     required TextEditingController controller,
     required bool enabled,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 15,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        _buildLabel(label, isDark),
         const SizedBox(height: 8),
         GestureDetector(
           onTap: enabled ? () => _selectDate(context, controller) : null,
@@ -169,21 +215,38 @@ class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
               controller: controller,
               enabled: enabled,
               readOnly: true,
-              decoration: _inputDecoration('MM YYYY').copyWith(
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: ProfessionalExamsThemeHelper.getCardBg(isDark),
+                hintText: 'hint_date'.tr, // ✅ Localized
+                hintStyle: TextStyle(
+                  color: ProfessionalExamsThemeHelper.getHintColor(isDark),
+                  fontWeight: FontWeight.w400,
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
                 suffixIcon: Icon(
                   Icons.keyboard_arrow_down_rounded,
                   color: controller.text.isEmpty
-                      ? Colors.grey[500]
-                      : Colors.black,
+                      ? ProfessionalExamsThemeHelper.getHintColor(isDark)
+                      : ProfessionalExamsThemeHelper.getBodyText(isDark),
                 ),
-                hintText: enabled ? 'MM YYYY' : 'Present',
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
               ),
               style: TextStyle(
                 fontSize: 16,
-                color: enabled ? Colors.black87 : Colors.grey[600],
-                fontWeight: controller.text.isNotEmpty
-                    ? FontWeight.w600
-                    : FontWeight.normal,
+                fontWeight: FontWeight.w500,
+                color: enabled
+                    ? ProfessionalExamsThemeHelper.getBodyText(isDark)
+                    : ProfessionalExamsThemeHelper.getHintColor(isDark),
+                height: 1.4,
               ),
             ),
           ),
@@ -203,7 +266,7 @@ class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
       lastDate: DateTime(2030),
     );
 
-    if (picked != null && mounted) {
+    if (picked != null) {
       setState(() {
         controller.text = "${_monthName(picked.month)} ${picked.year}";
       });
@@ -228,51 +291,52 @@ class _ProfessionalExamsScreenState extends State<ProfessionalExamsScreen> {
     return months[month - 1];
   }
 
-  // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 15,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
         TextField(
           controller: controller,
-          decoration: _inputDecoration(label),
+          cursorColor: ProfessionalExamsThemeHelper.getAccentColor(),
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: ProfessionalExamsThemeHelper.getBodyText(isDark),
+            height: 1.4,
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: ProfessionalExamsThemeHelper.getCardBg(isDark),
+            hintText: 'hint_enter_field'.trParams({
+              'field': label,
+            }), // ✅ Dynamic Hint
+            hintStyle: TextStyle(
+              color: ProfessionalExamsThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+              height: 1.4,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: ProfessionalExamsThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
           ),
           onChanged: (_) => setState(() {}),
         ),
       ],
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      hintText: "Enter ${label.toLowerCase()}",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: Colors.grey,
-        fontWeight: FontWeight.w400,
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 }

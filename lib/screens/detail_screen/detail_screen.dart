@@ -31,37 +31,11 @@ class _DetailScreenState extends State<DetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        scrolledUnderElevation: 0,
-        title: Text(job.jobTitle),
-        centerTitle: true,
-        actions: [
-          Obx(() {
-            bool isSaved = bookmarkController.isSaved(job.id.toString());
-            return IconButton(
-              icon: isSaved
-                  ? Image.asset(
-                      AssetIcon.bookmarkFilled,
-                      height: 25,
-                      color: AppColors.primaryColor,
-                    )
-                  : Image.asset(
-                      AssetIcon.bookmark,
-                      height: 25,
-                      color: AppColors.primaryColor,
-                    ),
-              onPressed: () =>
-                  bookmarkController.toggleBookmark(job.id.toString()),
-            );
-          }),
-          IconButton(
-            icon: Image.asset(AssetIcon.telegram, height: 25),
-            onPressed: () {},
-          ),
-        ],
-      ),
+      backgroundColor: isDark ? const Color(0xFF0F1014) : Colors.white,
+      appBar: _buildAppBar(isDark),
       body: Stack(
         children: [
           SingleChildScrollView(
@@ -69,54 +43,97 @@ class _DetailScreenState extends State<DetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildDetailCard(),
+                _buildDetailCard(isDark),
                 const SizedBox(height: 20),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    _buildTabItem("Job Description", 0),
-                    _buildTabItem("Minimum Qualifications", 1),
-                    _buildTabItem("Perks", 2),
+                    _buildTabItem('Job Description', 0, isDark),
+                    _buildTabItem('Minimum Qualifications', 1, isDark),
+                    _buildTabItem('Perks', 2, isDark),
                   ],
                 ),
                 const SizedBox(height: 20),
-                _buildTabContent(),
+                _buildTabContent(isDark),
                 const SizedBox(height: 100),
               ],
             ),
           ),
-          Align(alignment: Alignment.bottomCenter, child: _buildApplyButton()),
+          Align(
+            alignment: Alignment.bottomCenter,
+            child: _buildApplyButton(isDark),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildApplyButton() {
+  // ── AppBar ────────────────────────────────────────────────
+  PreferredSizeWidget _buildAppBar(bool isDark) {
+    final appBarBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final divider = isDark ? const Color(0xFF1E2130) : const Color(0xFFEBEDF5);
+
+    return AppBar(
+      backgroundColor: appBarBg,
+      scrolledUnderElevation: 0,
+      surfaceTintColor: Colors.transparent,
+      title: Text(job.jobTitle, style: TextStyle(color: titleColor)),
+      centerTitle: true,
+      iconTheme: IconThemeData(color: titleColor),
+      actions: [
+        Obx(() {
+          final isSaved = bookmarkController.isSaved(job.id.toString());
+          return IconButton(
+            icon: Image.asset(
+              isSaved ? AssetIcon.bookmarkFilled : AssetIcon.bookmark,
+              height: 25,
+              color: AppColors.primaryColor,
+            ),
+            onPressed: () =>
+                bookmarkController.toggleBookmark(job.id.toString()),
+          );
+        }),
+        IconButton(
+          icon: Image.asset(AssetIcon.telegram, height: 25),
+          onPressed: () {},
+        ),
+      ],
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(0.5),
+        child: Container(height: 0.5, color: divider),
+      ),
+    );
+  }
+
+  // ── Apply button ──────────────────────────────────────────
+  Widget _buildApplyButton(bool isDark) {
+    final barBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final shadowCol = Colors.black.withOpacity(isDark ? 0.35 : 0.05);
+
     return Container(
-      // ប្រើ Container ដើម្បីកំណត់ Padding ជុំវិញប៊ូតុង និងពណ៌ផ្ទៃខាងក្រោយស
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        // បន្ថែមស្រមោលតិចៗនៅផ្នែកខាងលើ ដើម្បីឱ្យដាច់ពី Content ខាងលើ
+        color: barBg,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: shadowCol,
             blurRadius: 10,
             offset: const Offset(0, -5),
           ),
         ],
       ),
       child: SizedBox(
-        width: double.infinity, // ឱ្យប៊ូតុងរត់ពេញទទឹងអេក្រង់
-        height: 55, // កម្ពស់ប៊ូតុងឱ្យស្របតាមរូបភាព
+        width: double.infinity,
+        height: 55,
         child: ElevatedButton(
           onPressed: () {
             final cvCtrl = Get.put(CvController());
             final appCtrl = Get.put(ApplicationController());
             if (cvCtrl.savedCvPath.value.isEmpty) {
               Get.snackbar(
-                "No CV Selected",
-                "Please upload your CV first",
+                'No CV Selected',
+                'Please upload your CV first',
                 backgroundColor: Colors.orange,
                 colorText: Colors.white,
               );
@@ -124,23 +141,23 @@ class _DetailScreenState extends State<DetailScreen> {
             } else {
               appCtrl.applyJob(job);
               Get.snackbar(
-                "Application Sent",
-                "Your application has been sent successfully!",
+                'Application Sent',
+                'Your application has been sent successfully!',
                 backgroundColor: Colors.green,
                 colorText: Colors.white,
               );
             }
           },
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryColor, // ពណ៌ខៀវដិត (Primary Blue)
+            backgroundColor: AppColors.primaryColor,
             foregroundColor: Colors.white,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30), // រាងមូលជ្រុងខ្លាំង
+              borderRadius: BorderRadius.circular(30),
             ),
-            elevation: 2, // ស្រមោលរបស់ប៊ូតុងផ្ទាល់
+            elevation: 2,
           ),
           child: const Text(
-            "Apply",
+            'Apply',
             style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
           ),
         ),
@@ -148,282 +165,46 @@ class _DetailScreenState extends State<DetailScreen> {
     );
   }
 
-  Widget _buildAboutSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          "About:",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          job.aboutCompany,
-          textAlign: TextAlign.justify,
-          style: TextStyle(
-            fontSize: 14,
-            color: Colors.grey.shade700,
-            height: 1.5,
-          ),
-        ),
-      ],
-    );
-  }
+  // ── Detail card ───────────────────────────────────────────
+  Widget _buildDetailCard(bool isDark) {
+    final cardBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final cardBorder = isDark
+        ? const Color(0xFF252836)
+        : AppColors.textSecondary;
+    final logoBorder = isDark
+        ? const Color(0xFF252836)
+        : AppColors.textSecondary;
+    final titleColor = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final subColor = isDark ? const Color(0xFF8B93B0) : AppColors.textSecondary;
+    final dividerCol = isDark ? const Color(0xFF1E2130) : Colors.grey.shade300;
 
-  Widget _buildJobSummary() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          "Jobs Summary:",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: _buildSummaryItem("Job level", job.jobLevel)),
-            Expanded(child: _buildSummaryItem("Job Category", job.category)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: _buildSummaryItem("Educational", job.education)),
-            Expanded(child: _buildSummaryItem("Experience", job.experience)),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: _buildSummaryItem(
-                "Vacancy",
-                "${job.vacancy} opening",
-                isBlack: true,
-              ),
-            ),
-            Expanded(child: _buildSummaryItem("Website", job.website)),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildSummaryItem(String title, String value, {bool isBlack = false}) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(
-            color: Colors.black,
-            fontWeight: FontWeight.bold,
-            fontSize: 14,
-          ),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          value,
-          style: TextStyle(
-            color: isBlack ? Colors.black : AppColors.primaryColor,
-            fontSize: 14,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildWorkingDaysAndHours() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          "Working Days & Hours:",
-          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            const Icon(Icons.calendar_today, size: 16, color: Colors.black),
-            const SizedBox(width: 5),
-            Text(
-              job.workingDays!,
-              style: TextStyle(fontSize: 14, color: Colors.black),
-            ),
-            Spacer(),
-            Text(
-              job.workingHours!,
-              style: TextStyle(fontSize: 14, color: Colors.black),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (job.specificSchedule != null) ...[
-          ...job.specificSchedule!.entries.map(
-            (entry) => Row(
-              children: [
-                const Icon(Icons.calendar_today, size: 16, color: Colors.black),
-                const SizedBox(width: 5),
-                Text(
-                  entry.key,
-                  style: TextStyle(fontSize: 14, color: Colors.black),
-                ),
-                Spacer(),
-                Text(
-                  entry.value,
-                  style: TextStyle(fontSize: 14, color: Colors.black),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildTabItem(String title, int index) {
-    bool isActive = _selectedTabIndex == index;
-    return GestureDetector(
-      onTap: () => setState(() => _selectedTabIndex = index),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 10),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: isActive ? Colors.blue : Colors.transparent,
-              width: 2,
-            ),
-          ),
-        ),
-        child: Text(
-          title,
-          style: TextStyle(
-            color: isActive ? AppColors.primaryColor : AppColors.textSecondary,
-            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
-            fontSize: 16,
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTabContent() {
-    switch (_selectedTabIndex) {
-      case 0:
-        return _buildBulletList("Job Description:", job.jobDescription);
-      case 1:
-        return _buildBulletList(
-          "Minimum Qualifications:",
-          job.minimumQualifications,
-        );
-      case 2:
-        return _buildBulletList("Perks and Benefits:", job.perksAndBenefits);
-      default:
-        return const SizedBox();
-    }
-  }
-
-  // Widget បង្ហាញបញ្ជីអត្ថបទ (Bullet Points)
-  Widget _buildBulletList(String title, List<String> items) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          title,
-          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-        ),
-        const SizedBox(height: 10),
-        ...items.map(
-          (text) => Padding(
-            padding: const EdgeInsets.only(bottom: 8.0),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  "• ",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                ),
-                Expanded(
-                  child: Text(
-                    text,
-                    style: const TextStyle(fontSize: 14, height: 1.5),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // បង្ហាញ Skills ខាងក្រោម Description
-        if (_selectedTabIndex == 0) ...[
-          const SizedBox(height: 20),
-          const Text(
-            "Required Skills:",
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            children: job.requiredSkills
-                .map(
-                  (skill) => Chip(
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    label: Text(
-                      skill,
-                      style: const TextStyle(
-                        color: AppColors.primaryColor,
-                        fontSize: 14,
-                      ),
-                    ),
-                    backgroundColor: Colors.white,
-                    side: const BorderSide(
-                      color: AppColors.primaryColor,
-                      width: 1.5,
-                    ),
-                  ),
-                )
-                .toList(),
-          ),
-          const SizedBox(height: 20),
-          _buildJobSummary(),
-          const SizedBox(height: 20),
-          _buildWorkingDaysAndHours(),
-          const SizedBox(height: 20),
-          _buildAboutSection(),
-        ],
-      ],
-    );
-  }
-
-  Container _buildDetailCard() {
     return Container(
-      padding: EdgeInsets.all(16),
+      padding: const EdgeInsets.all(16),
       alignment: Alignment.center,
       decoration: BoxDecoration(
+        color: cardBg,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(
-          color: AppColors.textSecondary,
-          strokeAlign: 0,
-          width: 0.5,
-        ),
+        border: Border.all(color: cardBorder, width: 0.75),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         children: [
+          // Logo
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             width: 100,
             height: 100,
             alignment: Alignment.center,
             decoration: BoxDecoration(
+              color: isDark ? const Color(0xFF1C1F2A) : Colors.white,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(
-                color: AppColors.textSecondary,
-                strokeAlign: 0,
-                width: 0.5,
-              ),
+              border: Border.all(color: logoBorder, width: 0.75),
             ),
             child: DynamicImage(path: job.logoUrl, height: 50, width: 50),
           ),
@@ -433,6 +214,7 @@ class _DetailScreenState extends State<DetailScreen> {
             style: TextStyle(
               fontSize: AppTextStyles.sizeHeading,
               fontWeight: FontWeight.w600,
+              color: titleColor,
             ),
           ),
           const SizedBox(height: 10),
@@ -444,13 +226,13 @@ class _DetailScreenState extends State<DetailScreen> {
             ),
           ),
           const SizedBox(height: 10),
-          Divider(thickness: 1.5),
+          Divider(color: dividerCol, thickness: 1),
           const SizedBox(height: 10),
           Text(
             job.location,
             style: TextStyle(
               fontSize: AppTextStyles.sizeTitle,
-              color: AppColors.textSecondary,
+              color: subColor,
             ),
           ),
           const SizedBox(height: 10),
@@ -472,12 +254,341 @@ class _DetailScreenState extends State<DetailScreen> {
             ],
           ),
           const SizedBox(height: 10),
-          Text(
-            job.postedAt,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 16),
-          ),
+          Text(job.postedAt, style: TextStyle(color: subColor, fontSize: 16)),
         ],
       ),
+    );
+  }
+
+  // ── Tab item ──────────────────────────────────────────────
+  Widget _buildTabItem(String title, int index, bool isDark) {
+    final isActive = _selectedTabIndex == index;
+    final activeCol = AppColors.primaryColor;
+    final inactiveCol = isDark
+        ? const Color(0xFF5A6285)
+        : AppColors.textSecondary;
+
+    return GestureDetector(
+      onTap: () => setState(() => _selectedTabIndex = index),
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          border: Border(
+            bottom: BorderSide(
+              color: isActive ? activeCol : Colors.transparent,
+              width: 2,
+            ),
+          ),
+        ),
+        child: Text(
+          title,
+          style: TextStyle(
+            color: isActive ? activeCol : inactiveCol,
+            fontWeight: isActive ? FontWeight.bold : FontWeight.normal,
+            fontSize: 16,
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ── Tab content ───────────────────────────────────────────
+  Widget _buildTabContent(bool isDark) {
+    switch (_selectedTabIndex) {
+      case 0:
+        return _buildBulletList('Job Description:', job.jobDescription, isDark);
+      case 1:
+        return _buildBulletList(
+          'Minimum Qualifications:',
+          job.minimumQualifications,
+          isDark,
+        );
+      case 2:
+        return _buildBulletList(
+          'Perks and Benefits:',
+          job.perksAndBenefits,
+          isDark,
+        );
+      default:
+        return const SizedBox();
+    }
+  }
+
+  Widget _buildBulletList(String title, List<String> items, bool isDark) {
+    final headingCol = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final bodyCol = isDark ? const Color(0xFFB0BAD4) : Colors.black87;
+    final bulletCol = isDark ? const Color(0xFF6B94FF) : Colors.black87;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: headingCol,
+          ),
+        ),
+        const SizedBox(height: 10),
+        ...items.map(
+          (text) => Padding(
+            padding: const EdgeInsets.only(bottom: 8.0),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '• ',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: bulletCol,
+                  ),
+                ),
+                Expanded(
+                  child: Text(
+                    text,
+                    style: TextStyle(fontSize: 14, height: 1.5, color: bodyCol),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+
+        // Extra content under Job Description tab
+        if (_selectedTabIndex == 0) ...[
+          const SizedBox(height: 20),
+          _buildRequiredSkills(isDark),
+          const SizedBox(height: 20),
+          _buildJobSummary(isDark),
+          const SizedBox(height: 20),
+          _buildWorkingDaysAndHours(isDark),
+          const SizedBox(height: 20),
+          _buildAboutSection(isDark),
+        ],
+      ],
+    );
+  }
+
+  // ── Required skills ───────────────────────────────────────
+  Widget _buildRequiredSkills(bool isDark) {
+    final headingCol = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final chipBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final chipBorder = isDark
+        ? AppColors.primaryColor.withOpacity(0.5)
+        : AppColors.primaryColor;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Required Skills:',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: headingCol,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 6,
+          children: job.requiredSkills
+              .map(
+                (skill) => Chip(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  label: Text(
+                    skill,
+                    style: const TextStyle(
+                      color: AppColors.primaryColor,
+                      fontSize: 14,
+                    ),
+                  ),
+                  backgroundColor: chipBg,
+                  side: BorderSide(color: chipBorder, width: 1.5),
+                ),
+              )
+              .toList(),
+        ),
+      ],
+    );
+  }
+
+  // ── Job summary ───────────────────────────────────────────
+  Widget _buildJobSummary(bool isDark) {
+    final headingCol = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Jobs Summary:',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: headingCol,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _buildSummaryItem('Job level', job.jobLevel, isDark),
+            ),
+            Expanded(
+              child: _buildSummaryItem('Job Category', job.category, isDark),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _buildSummaryItem('Educational', job.education, isDark),
+            ),
+            Expanded(
+              child: _buildSummaryItem('Experience', job.experience, isDark),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: _buildSummaryItem(
+                'Vacancy',
+                '${job.vacancy} opening',
+                isDark,
+                isBlack: true,
+              ),
+            ),
+            Expanded(child: _buildSummaryItem('Website', job.website, isDark)),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSummaryItem(
+    String title,
+    String value,
+    bool isDark, {
+    bool isBlack = false,
+  }) {
+    final titleCol = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final valueCol = isBlack
+        ? (isDark ? const Color(0xFFB0BAD4) : Colors.black)
+        : AppColors.primaryColor;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: TextStyle(
+            color: titleCol,
+            fontWeight: FontWeight.bold,
+            fontSize: 14,
+          ),
+        ),
+        const SizedBox(height: 5),
+        Text(
+          value,
+          style: TextStyle(
+            color: valueCol,
+            fontSize: 14,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+
+  // ── Working days & hours ──────────────────────────────────
+  Widget _buildWorkingDaysAndHours(bool isDark) {
+    final headingCol = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final textCol = isDark ? const Color(0xFFB0BAD4) : Colors.black;
+    final iconCol = isDark ? const Color(0xFF8B93B0) : Colors.black;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Working Days & Hours:',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: headingCol,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Icon(Icons.calendar_today, size: 16, color: iconCol),
+            const SizedBox(width: 5),
+            Text(
+              job.workingDays!,
+              style: TextStyle(fontSize: 14, color: textCol),
+            ),
+            const Spacer(),
+            Text(
+              job.workingHours!,
+              style: TextStyle(fontSize: 14, color: textCol),
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        if (job.specificSchedule != null)
+          ...job.specificSchedule!.entries.map(
+            (entry) => Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(
+                children: [
+                  Icon(Icons.calendar_today, size: 16, color: iconCol),
+                  const SizedBox(width: 5),
+                  Text(
+                    entry.key,
+                    style: TextStyle(fontSize: 14, color: textCol),
+                  ),
+                  const Spacer(),
+                  Text(
+                    entry.value,
+                    style: TextStyle(fontSize: 14, color: textCol),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // ── About section ─────────────────────────────────────────
+  Widget _buildAboutSection(bool isDark) {
+    final headingCol = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final bodyCol = isDark ? const Color(0xFF8B93B0) : Colors.grey.shade700;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'About:',
+          style: TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: headingCol,
+          ),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          job.aboutCompany,
+          textAlign: TextAlign.justify,
+          style: TextStyle(fontSize: 14, color: bodyCol, height: 1.5),
+        ),
+      ],
     );
   }
 }

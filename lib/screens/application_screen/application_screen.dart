@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
-import 'package:jobber_city_app/controllers/application_controller.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
+import 'package:jobber_city_app/data/ds/applications.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
-import 'package:jobber_city_app/screens/application_screen/widget/application/application_card.dart';
-import 'package:jobber_city_app/utils/theme/asset_icon.dart';
-
+import 'package:jobber_city_app/utils/theme/color_screen/application_theme_helper.dart';
 import 'widget/application/animated_card.dart';
-import 'widget/application/menu_button.dart';
 
 class ApplicationScreen extends StatefulWidget {
   const ApplicationScreen({super.key});
@@ -21,9 +18,6 @@ class _ApplicationScreenState extends State<ApplicationScreen>
   final TextEditingController _searchController = TextEditingController();
   late AnimationController _animController;
   String _query = '';
-
-  // Theme colors
-  static const Color _ink = Color(0xFF1A1A1A);
 
   @override
   void initState() {
@@ -44,26 +38,11 @@ class _ApplicationScreenState extends State<ApplicationScreen>
     super.dispose();
   }
 
-  final ApplicationController appCtrl = Get.put(ApplicationController());
-
-  // List<Applicationslist> get _filtered {
-  //   final all = applicationData
-  //       .map((e) => Applicationslist.fromMap(e))
-  //       .toList();
-  //   if (_query.isEmpty) return all;
-  //   return all
-  //       .where(
-  //         (a) =>
-  //             a.title.toLowerCase().contains(_query) ||
-  //             a.company.toLowerCase().contains(_query),
-  //       )
-  //       .toList();
-  // }
-
   List<Applicationslist> get _filtered {
-    // យកទិន្នន័យពី Controller មកច្រោះ
-    final all = appCtrl.appliedJobsList;
-    if (_query.isEmpty) return all.toList();
+    final all = applicationData
+        .map((e) => Applicationslist.fromMap(e))
+        .toList();
+    if (_query.isEmpty) return all;
     return all
         .where(
           (a) =>
@@ -75,8 +54,11 @@ class _ApplicationScreenState extends State<ApplicationScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final items = _filtered;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: ApplicationThemeHelper.getScaffoldBg(isDark),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,74 +68,187 @@ class _ApplicationScreenState extends State<ApplicationScreen>
               padding: const EdgeInsets.fromLTRB(24, 24, 24, 0),
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Image.asset(AssetIcon.logo, height: 32),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Applications',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: _ink,
-                              letterSpacing: -0.5,
-                              height: 1.1,
-                            ),
-                          ),
-                        ],
+                      Text(
+                        'applications_title'.tr, // ✅ Localized
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.w700,
+                          color: ApplicationThemeHelper.getTitleColor(isDark),
+                          letterSpacing: -0.5,
+                          height: 1.3, // Legibility for Khmer
+                        ),
                       ),
                     ],
                   ),
-                  MenuButton(),
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: ApplicationThemeHelper.getCardBg(isDark),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.more_horiz_rounded,
+                      color: ApplicationThemeHelper.getTitleColor(isDark),
+                      size: 20,
+                    ),
+                  ),
                 ],
               ),
             ),
-
             const SizedBox(height: 20),
-
-            // ── Search ──────────────────────────────────────
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
               child: _SearchBar(controller: _searchController),
             ),
-
-            const SizedBox(height: 20),
-
-            // ── List ────────────────────────────────────────
+            const SizedBox(height: 16),
             Expanded(
-              child: Obx(() {
-                final items = _filtered;
-                return items.isEmpty
-                    ? _EmptyState()
-                    : ListView.builder(
-                        padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
-                        itemCount: items.length,
-                        itemBuilder: (context, index) {
-                          final app = items[index];
-                          final delay = index * 80;
-                          return AnimatedCard(
-                            delay: delay,
-                            child: ApplicationCard(
-                              application: app,
-                              onTap: () {
-                                Navigator.of(
-                                  context,
-                                  rootNavigator: true,
-                                ).pushNamed(
-                                  AppRoutes.ApplicationStage,
-                                  arguments: app,
-                                );
-                              },
-                            ),
-                          );
-                        },
-                      );
-              }),
+              child: items.isEmpty
+                  ? _EmptyState()
+                  : ListView.builder(
+                      padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
+                      itemCount: items.length,
+                      itemBuilder: (context, index) {
+                        final app = items[index];
+                        return AnimatedCard(
+                          delay: index * 80,
+                          child: _AppListCard(
+                            application: app,
+                            onTap: () {
+                              Navigator.of(
+                                context,
+                                rootNavigator: true,
+                              ).pushNamed(
+                                AppRoutes.ApplicationStage,
+                                arguments: app,
+                              );
+                            },
+                          ),
+                        );
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _AppListCard extends StatelessWidget {
+  final Applicationslist application;
+  final VoidCallback onTap;
+
+  const _AppListCard({required this.application, required this.onTap});
+
+  Color _statusColor(String status) {
+    final s = status.toLowerCase();
+    if (s.contains('accept')) return const Color(0xFF22C55E);
+    if (s.contains('reject')) return const Color(0xFFEF4444);
+    if (s.contains('pending')) return const Color(0xFFF59E0B);
+    return const Color(0xFF246BFD);
+  }
+
+  // ✅ Maps raw status to Translation Keys
+  String _statusLabelKey(String status) {
+    final s = status.toLowerCase();
+    if (s.contains('accept')) return 'app_accepted';
+    if (s.contains('reject')) return 'app_rejected';
+    if (s.contains('pending')) return 'app_pending';
+    return 'app_sent';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E2130) : Colors.white;
+    final titleColor = isDark ? Colors.white : const Color(0xFF111827);
+    final subColor = isDark ? const Color(0xFF8A94A6) : const Color(0xFF6B7280);
+    final logoBg = isDark ? const Color(0xFF262A3A) : const Color(0xFFF3F4F6);
+
+    final statusColor = _statusColor(application.status);
+    final statusKey = _statusLabelKey(application.status);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: cardBg,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: isDark ? const Color(0xFF2C2F3E) : const Color(0xFFE5E7EB),
+            width: 0.5,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 52,
+              height: 52,
+              decoration: BoxDecoration(
+                color: logoBg,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Center(
+                child: Image.asset(
+                  application.logo,
+                  width: application.width ?? 32,
+                  height: application.height ?? 32,
+                ),
+              ),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    application.title,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: titleColor,
+                      height: 1.3,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  Text(
+                    application.company,
+                    style: TextStyle(fontSize: 13, color: subColor),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: statusColor.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Text(
+                      statusKey.tr, // ✅ Localized
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        color: statusColor,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 14,
+              color: isDark ? const Color(0xFF8A94A6) : const Color(0xFFD1D5DB),
             ),
           ],
         ),
@@ -168,66 +263,54 @@ class _SearchBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final hintColor = ApplicationThemeHelper.getHintColor(isDark);
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        color: ApplicationThemeHelper.getSearchFieldBg(isDark),
+        borderRadius: BorderRadius.circular(14),
       ),
       child: TextField(
         controller: controller,
-        style: const TextStyle(fontSize: 15, color: Color(0xFF1A1A1A)),
+        style: TextStyle(
+          fontSize: 15,
+          color: ApplicationThemeHelper.getBodyText(isDark),
+        ),
         decoration: InputDecoration(
-          hintText: 'Search jobs or companies…',
-          hintStyle: TextStyle(color: const Color(0xFF8C8C8C), fontSize: 15),
-          prefixIcon: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Image.asset(
-              'assets/images/search-icon.png',
-              width: 18,
-              height: 18,
-              color: const Color(0xFF8C8C8C),
-            ),
-          ),
-          prefixIconConstraints: const BoxConstraints(
-            minWidth: 48,
-            minHeight: 48,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            vertical: 16,
-            horizontal: 4,
-          ),
+          hintText: 'search_hint'.tr, // ✅ Localized
+          hintStyle: TextStyle(color: hintColor, fontSize: 15, height: 1.4),
+          prefixIcon: Icon(Icons.search, size: 20, color: hintColor),
+          suffixIcon: Icon(Icons.tune_rounded, size: 20, color: hintColor),
           border: InputBorder.none,
-          enabledBorder: InputBorder.none,
-          focusedBorder: InputBorder.none,
+          contentPadding: const EdgeInsets.symmetric(vertical: 15),
         ),
       ),
     );
   }
 }
 
-// ── Empty State ───────────────────────────────────────────────
 class _EmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off_rounded, size: 48, color: Color(0xFFCCCCCC)),
+          Icon(
+            Icons.search_off_rounded,
+            size: 48,
+            color: ApplicationThemeHelper.getHintColor(isDark),
+          ),
           const SizedBox(height: 12),
           Text(
-            'No results found',
+            'no_results'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 16,
-              color: Color(0xFF8C8C8C),
+              color: ApplicationThemeHelper.getSubtitleColor(isDark),
               fontWeight: FontWeight.w500,
+              height: 1.4,
             ),
           ),
         ],

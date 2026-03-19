@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/awards_achievements_theme_helper.dart';
 
 class AwardsAchievementsScreen extends StatefulWidget {
   const AwardsAchievementsScreen({super.key});
@@ -38,18 +39,24 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: AwardsAchievementsThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: AwardsAchievementsThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AwardsAchievementsThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Awards & Achievements',
           style: TextStyle(
-            color: Colors.black,
+            color: AwardsAchievementsThemeHelper.getTitleColor(isDark),
             fontSize: 22,
             fontWeight: FontWeight.w600,
           ),
@@ -88,15 +95,18 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
   }
 
   Widget _buildButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: AwardsAchievementsThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
           elevation: 8,
-          shadowColor: Colors.blue.withOpacity(0.3),
+          shadowColor: AwardsAchievementsThemeHelper.getAccentColor()
+              .withOpacity(0.3),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
@@ -113,14 +123,16 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
   }
 
   Widget _buildDescription() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Description (Optional)',
           style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: AwardsAchievementsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -128,15 +140,39 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
         TextField(
           controller: _descriptionController,
           maxLines: 8,
-          decoration: _inputDecoration(
-            'Description',
-          ).copyWith(hintText: 'Description...'),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: AwardsAchievementsThemeHelper.getCardBg(isDark),
+            hintText: 'Description...',
+            hintStyle: TextStyle(
+              color: AwardsAchievementsThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: AwardsAchievementsThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+          ),
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
-            fontWeight: _descriptionController.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontWeight: FontWeight.w500,
+            color: AwardsAchievementsThemeHelper.getBodyText(isDark),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -158,14 +194,16 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
     required TextEditingController controller,
     required bool enabled,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: AwardsAchievementsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -177,21 +215,47 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
               controller: controller,
               enabled: enabled,
               readOnly: true,
-              decoration: _inputDecoration('MM YYYY').copyWith(
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: AwardsAchievementsThemeHelper.getCardBg(isDark),
+                hintText: enabled ? 'MM YYYY' : 'Present',
+                hintStyle: TextStyle(
+                  color: AwardsAchievementsThemeHelper.getHintColor(isDark),
+                  fontWeight: FontWeight.w400,
+                  fontSize: 15,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide(
+                    color: AwardsAchievementsThemeHelper.getAccentColor(),
+                    width: 1.5,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
                 suffixIcon: Icon(
                   Icons.keyboard_arrow_down_rounded,
                   color: controller.text.isEmpty
-                      ? Colors.grey[500]
-                      : Colors.black,
+                      ? AwardsAchievementsThemeHelper.getHintColor(isDark)
+                      : AwardsAchievementsThemeHelper.getBodyText(isDark),
                 ),
-                hintText: enabled ? 'MM YYYY' : 'Present',
               ),
               style: TextStyle(
                 fontSize: 16,
-                color: enabled ? Colors.black87 : Colors.grey[600],
-                fontWeight: controller.text.isNotEmpty
-                    ? FontWeight.w600
-                    : FontWeight.normal,
+                fontWeight: FontWeight.w500,
+                color: enabled
+                    ? AwardsAchievementsThemeHelper.getBodyText(isDark)
+                    : AwardsAchievementsThemeHelper.getHintColor(isDark),
               ),
             ),
           ),
@@ -238,49 +302,60 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
 
   // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: AwardsAchievementsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
-          decoration: _inputDecoration(label),
+          cursorColor: AwardsAchievementsThemeHelper.getAccentColor(),
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: AwardsAchievementsThemeHelper.getBodyText(isDark),
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: AwardsAchievementsThemeHelper.getCardBg(isDark),
+            hintText: 'Enter $label',
+            hintStyle: TextStyle(
+              color: AwardsAchievementsThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: AwardsAchievementsThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
           ),
           onChanged: (_) => setState(() {}),
         ),
       ],
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      hintText: "Enter ${label.toLowerCase()}",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: Colors.grey,
-        fontWeight: FontWeight.w400,
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 

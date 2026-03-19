@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/salary_theme_helper.dart';
+import 'package:jobber_city_app/utils/theme/languages_theme_helper.dart';
+import 'package:get/get.dart'; // REQUIRED
 
 class ExectedSalaryScreen extends StatefulWidget {
   const ExectedSalaryScreen({super.key});
@@ -11,25 +14,34 @@ class ExectedSalaryScreen extends StatefulWidget {
 class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
   final TextEditingController _minController = TextEditingController();
   final TextEditingController _maxController = TextEditingController();
+
+  // Store the Translation Key instead of raw English string
   String? selectedCurrency;
   String? selectedFrequency;
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: SalaryThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: SalaryThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: SalaryThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Expected Salary',
+        title: Text(
+          'expected_salary_title'.tr,
           style: TextStyle(
-            color: Colors.black,
-            fontSize: 24,
+            color: SalaryThemeHelper.getTitleColor(isDark),
+            fontSize: 22,
             fontWeight: FontWeight.w600,
+            height: 1.3, // Added height for Khmer script
           ),
         ),
       ),
@@ -38,32 +50,18 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildTextField('Minimum', _minController),
+            _buildTextField('min_label'.tr, _minController),
             const SizedBox(height: 20),
-            _buildTextField('Maximum', _maxController),
+            _buildTextField('max_label'.tr, _maxController),
             const SizedBox(height: 20),
-            Text(
-              'Currency',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.black54,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            _buildSectionLabel('currency_label'.tr, isDark),
             const SizedBox(height: 10),
             _buildCurrencyField(),
             const SizedBox(height: 20),
-            Text(
-              'Frequency',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.black54,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
+            _buildSectionLabel('frequency_label'.tr, isDark),
             const SizedBox(height: 10),
             _buildFrequencyField(),
-            Spacer(),
+            const Spacer(),
             _buildButton(),
             const SizedBox(height: 10),
           ],
@@ -72,16 +70,30 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
     );
   }
 
-  Widget _buildTextField(String hint, TextEditingController controller) {
+  Widget _buildSectionLabel(String label, bool isDark) {
+    return Text(
+      label,
+      style: TextStyle(
+        fontSize: 16,
+        color: SalaryThemeHelper.getSubtitleColor(isDark),
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+      ),
+    );
+  }
+
+  Widget _buildTextField(String label, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          hint,
-          style: const TextStyle(
+          label,
+          style: TextStyle(
             fontSize: 16,
-            color: Colors.black54,
+            color: SalaryThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 10),
@@ -91,30 +103,30 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
           inputFormatters: [FilteringTextInputFormatter.digitsOnly],
           style: TextStyle(
             fontSize: 16,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.w400,
-            color: controller.text.isNotEmpty ? Colors.black : Colors.grey,
+            fontWeight: FontWeight.w500,
+            color: SalaryThemeHelper.getBodyText(isDark),
+            height: 1.4,
           ),
-          decoration: _inputDecoration(hint),
-          onChanged: (value) {
-            setState(() {});
-          },
+          decoration: _inputDecoration(
+            'salary_hint'.trParams({'type': label.toLowerCase()}),
+          ),
+          onChanged: (_) => setState(() {}),
         ),
       ],
     );
   }
 
   InputDecoration _inputDecoration(String hint) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InputDecoration(
-      hintText: "Enter ${hint.toLowerCase()} salary",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-        color: Colors.grey,
+      hintText: hint,
+      hintStyle: TextStyle(
+        fontSize: 15,
+        color: SalaryThemeHelper.getHintColor(isDark),
+        height: 1.4,
       ),
       filled: true,
-      fillColor: Colors.grey[100],
+      fillColor: SalaryThemeHelper.getCardBg(isDark),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
         borderSide: BorderSide.none,
@@ -129,15 +141,20 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
     return GestureDetector(
       onTap: () => _showCurrencyPicker(context),
       child: _selectBox(
-        text: selectedCurrency ?? 'Currency',
+        // FIXED: Now uses .tr on the stored key
+        text: selectedCurrency != null
+            ? selectedCurrency!.tr
+            : 'currency_label'.tr,
         selected: selectedCurrency != null,
       ),
     );
   }
 
   void _showCurrencyPicker(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
+      backgroundColor: SalaryThemeHelper.getCardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -151,33 +168,43 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: SalaryThemeHelper.getHandleColor(isDark),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Select Currency',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                'select_currency'.tr,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: SalaryThemeHelper.getTitleColor(isDark),
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 20),
-              ListTile(
-                title: const Text('USD'),
-                onTap: () {
-                  setState(() => selectedCurrency = 'USD');
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                title: const Text('Riel'),
-                onTap: () {
-                  setState(() => selectedCurrency = 'Riel');
-                  Navigator.pop(context);
-                },
-              ),
+              _buildCurrencyItem('curr_usd'), // FIXED: Passed key
+              _buildCurrencyItem('curr_riel'), // FIXED: Passed key
             ],
           ),
         );
+      },
+    );
+  }
+
+  Widget _buildCurrencyItem(String key) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return ListTile(
+      title: Text(
+        key.tr,
+        style: TextStyle(
+          color: SalaryThemeHelper.getTitleColor(isDark),
+          height: 1.4,
+        ),
+      ), // LOCALIZED
+      onTap: () {
+        setState(() => selectedCurrency = key); // Stores key
+        Navigator.pop(context);
       },
     );
   }
@@ -188,15 +215,19 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
     return GestureDetector(
       onTap: () => _showFrequencyPicker(context),
       child: _selectBox(
-        text: selectedFrequency ?? 'Frequency',
+        text: selectedFrequency != null
+            ? selectedFrequency!.tr
+            : 'frequency_label'.tr,
         selected: selectedFrequency != null,
       ),
     );
   }
 
   void _showFrequencyPicker(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
+      backgroundColor: SalaryThemeHelper.getCardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -210,37 +241,24 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
                 width: 40,
                 height: 3,
                 decoration: BoxDecoration(
-                  color: Colors.grey[300],
+                  color: SalaryThemeHelper.getHandleColor(isDark),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Select Frequency',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                'select_frequency'.tr,
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: SalaryThemeHelper.getTitleColor(isDark),
+                  height: 1.4,
+                ),
               ),
               const SizedBox(height: 20),
-              ListTile(
-                title: const Text('Hourly'),
-                onTap: () {
-                  setState(() => selectedFrequency = 'Hourly');
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                title: const Text('Monthly'),
-                onTap: () {
-                  setState(() => selectedFrequency = 'Monthly');
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                title: const Text('Yearly'),
-                onTap: () {
-                  setState(() => selectedFrequency = 'Yearly');
-                  Navigator.pop(context);
-                },
-              ),
+              _buildFreqItem('hourly'),
+              _buildFreqItem('monthly'),
+              _buildFreqItem('yearly'),
             ],
           ),
         );
@@ -248,29 +266,51 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
     );
   }
 
-  // ================= COMMON SELECT BOX =================
+  Widget _buildFreqItem(String key) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return ListTile(
+      title: Text(
+        key.tr,
+        style: TextStyle(
+          color: SalaryThemeHelper.getTitleColor(isDark),
+          height: 1.4,
+        ),
+      ),
+      onTap: () {
+        setState(() => selectedFrequency = key);
+        Navigator.pop(context);
+      },
+    );
+  }
 
   Widget _selectBox({required String text, required bool selected}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 23, vertical: 15),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: SalaryThemeHelper.getCardBg(isDark),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? Colors.black : Colors.grey,
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: selected
+                    ? SalaryThemeHelper.getBodyText(isDark)
+                    : SalaryThemeHelper.getHintColor(isDark),
+                height: 1.4,
+              ),
             ),
           ),
           Icon(
             Icons.keyboard_arrow_down,
-            color: selected ? Colors.black : Colors.grey,
+            color: SalaryThemeHelper.getHintColor(isDark),
+            size: 20,
           ),
         ],
       ),
@@ -280,18 +320,23 @@ class _ExectedSalaryScreenState extends State<ExectedSalaryScreen> {
   Widget _buildButton() {
     return SizedBox(
       width: double.infinity,
-      height: 55,
+      height: 54,
       child: ElevatedButton(
+        onPressed: () => Navigator.pop(context),
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
-          foregroundColor: Colors.white,
-          shadowColor: Colors.blue.withValues(alpha: 0.3),
-          elevation: 8,
+          backgroundColor: SalaryThemeHelper.getAccentColor(),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(30),
+          ),
         ),
-        onPressed: () {},
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        child: Text(
+          "save_btn".tr,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: Colors.white,
+            height: 1.4,
+          ),
         ),
       ),
     );

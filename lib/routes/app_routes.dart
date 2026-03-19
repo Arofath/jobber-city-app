@@ -30,16 +30,22 @@ class AppRoutes {
 
   // ====================== Setting Routes ======================
   static const String setting = '/setting_screen';
+  static const String rateUs = '/rate_us';
+  static const String termsOfService = '/terms_of_service';
+  static const String privacyPolicy = '/privacy_policy';
+  static const String themeMode = '/theme_mode';
+  static const String applicationIssues = '/application_issues';
   static const String jobSeekingStatus = '/job_seeking_status';
   static const String personalInfo = '/personal_info';
   static const String linkededAccount = '/linked_account';
-  static const String notification = '/notification';
+  static const String notificationSettingScreen = '/notification';
   static const String security = '/security';
   static const String helpCenter = '/help_center';
   static const String inviteFriends = '/invite_friends';
   static const String deactivateAccount = '/deactivate_account';
   static const String customerSevice = '/customer_service';
   static const String aboutUs = '/about_us';
+  static const String language = '/language';
 
   // ====================== Profile Routes ======================
   static const String profile = '/profile';

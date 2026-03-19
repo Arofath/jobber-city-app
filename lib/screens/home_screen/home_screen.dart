@@ -27,11 +27,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final BookmarkController bookmarkController = Get.put(BookmarkController());
   final filterController = Get.put(HomeFilterController());
 
-  var selectedCategory = "All".obs;
+  var selectedCategory = 'All'.obs;
 
-  // Category Logic ដែលអ្នកចង់រក្សាទុកក្នុង Screen ដដែល
   List<JobModel> get filteredJobs {
-    if (selectedCategory.value == "All") return filterController.allJobs;
+    if (selectedCategory.value == 'All') return filterController.allJobs;
     return filterController.allJobs
         .where((job) => job.category == selectedCategory.value)
         .toList();
@@ -40,53 +39,64 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> get categories {
     final distinctCategories = filterController.allJobs
         .map((j) {
-          // ១. កាត់ការដកឃ្លាចេញសងខាង
           String cat = j.category.trim();
-          // ២. ធ្វើឱ្យអក្សរដំបូងជាអក្សរធំ (Title Case) ដើម្បីកុំឱ្យ "tech" និង "Tech" ក្លាយជា ២ ផ្សេងគ្នា
           if (cat.isNotEmpty) {
             cat = '${cat[0].toUpperCase()}${cat.substring(1)}';
           }
           return cat;
         })
-        .where((c) => c.isNotEmpty) // ការពារកុំឱ្យមាន Category ទទេ
-        .toSet() // ៣. toSet() នឹងលុបឈ្មោះដែលជាន់គ្នាចោលដោយស្វ័យប្រវត្តិ
+        .where((c) => c.isNotEmpty)
+        .toSet()
         .toList();
-
-    // តម្រៀបតាមអក្ខរក្រម (A-Z) ដើម្បីងាយស្រួលរក
     distinctCategories.sort();
-
-    return ["All", ...distinctCategories];
+    return ['All', ...distinctCategories];
   }
 
   ImageProvider? _getAvatarImage(String? path) {
-    if (path == null || path.trim().isEmpty) {
-      return null; // គ្មានរូបភាព
-    }
+    if (path == null || path.trim().isEmpty) return null;
     if (path.startsWith('http') || path.startsWith('https')) {
-      return NetworkImage(path); // ជារូបភាពពី Google ឬ Internet
-    } else {
-      return FileImage(File(path)); // ជារូបភាពដែលរើសចេញពី Gallery ទូរស័ព្ទ
+      return NetworkImage(path);
     }
+    return FileImage(File(path));
   }
+
+  final List<String> slideShows = [
+    AssetImages.poster3,
+    AssetImages.poster4,
+    AssetImages.poster5,
+  ];
 
   @override
   Widget build(BuildContext context) {
-    var height = MediaQuery.of(context).size.height;
-    var width = MediaQuery.of(context).size.width;
+    final height = MediaQuery.of(context).size.height;
+    final width = MediaQuery.of(context).size.width;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // ── Adaptive tokens ───────────────────────────────────
+    final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final sectionTitle = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final emptyText = isDark ? const Color(0xFF8B93B0) : Colors.black54;
+
     return Scaffold(
+      backgroundColor: scaffoldBg,
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(65),
+        preferredSize: const Size.fromHeight(65),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
             child: Obx(() {
               final profile = _authController.profileData.value;
               if (profile == null) {
-                return const Center(child: CircularProgressIndicator());
+                return Center(
+                  child: CircularProgressIndicator(
+                    color: AppColors.primaryColor,
+                  ),
+                );
               }
               return _buildAppBar(
-                "${profile.lastName} ${profile.firstName} ",
+                '${profile.lastName} ${profile.firstName} ',
                 profile.photoUrl,
+                isDark,
               );
             }),
           ),
@@ -94,17 +104,18 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          //padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                SizedBox(height: 20),
-                _buildSearchField(),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
+                _buildSearchField(isDark),
+                const SizedBox(height: 20),
                 _buildCardPoster(context),
                 const SizedBox(height: 20),
+
+                // ── Recommendation header ─────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -113,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: GoogleFonts.roboto(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: sectionTitle,
                       ),
                     ),
                     Text(
@@ -125,8 +137,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                _buildRecommendation(height, width),
+                _buildRecommendation(height, width, emptyText),
                 const SizedBox(height: 10),
+
+                // ── Recent Jobs header ────────────────────
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -135,6 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: GoogleFonts.roboto(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: sectionTitle,
                       ),
                     ),
                     InkWell(
@@ -155,9 +170,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
                 const SizedBox(height: 10),
-                _buildCategory(),
+                _buildCategory(isDark),
                 const SizedBox(height: 10),
-                _buildRecentJobs(width),
+                _buildRecentJobs(width, emptyText),
                 const SizedBox(height: 10),
               ],
             ),
@@ -167,25 +182,29 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  SizedBox _buildRecommendation(double height, double width) {
+  // ── Recommendation horizontal list ────────────────────────
+  SizedBox _buildRecommendation(double height, double width, Color emptyText) {
     return SizedBox(
       height: height * 0.27,
       child: Obx(() {
         final displayJobs = filterController.recommendedJobs;
-
         if (displayJobs.isEmpty) {
-          return const Center(child: Text("No matching jobs found."));
+          return Center(
+            child: Text(
+              'No matching jobs found.',
+              style: TextStyle(color: emptyText),
+            ),
+          );
         }
-
         return ListView.builder(
           scrollDirection: Axis.horizontal,
           itemCount: displayJobs.length,
           itemBuilder: (context, index) {
-            var job = displayJobs[index];
+            final job = displayJobs[index];
             return GestureDetector(
               onTap: () => Get.toNamed(AppRoutes.DetailScreen, arguments: job),
               child: Obx(() {
-                bool isSaved = bookmarkController.isSaved(job.id.toString());
+                final isSaved = bookmarkController.isSaved(job.id.toString());
                 return JobCardWidget(
                   width: width * 0.82,
                   rightPadding: 16,
@@ -209,33 +228,30 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildRecentJobs(double width) {
+  // ── Recent Jobs list ──────────────────────────────────────
+  Widget _buildRecentJobs(double width, Color emptyText) {
     return Obx(() {
       if (filterController.isLoading.value) {
-        return const Center(child: CircularProgressIndicator());
+        return Center(
+          child: CircularProgressIndicator(color: AppColors.primaryColor),
+        );
       }
-
       final jobsToShow = filteredJobs;
       if (jobsToShow.isEmpty) {
-        return const Center(child: Text("No jobs found."));
+        return Center(
+          child: Text('No jobs found.', style: TextStyle(color: emptyText)),
+        );
       }
-
       return ListView.builder(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
         itemCount: jobsToShow.length,
         itemBuilder: (context, index) {
-          var job = jobsToShow[index];
-
+          final job = jobsToShow[index];
           return GestureDetector(
-            onTap: () {
-              Get.toNamed(AppRoutes.DetailScreen, arguments: job);
-            },
-            // 🌟 ត្រូវរុំ Obx ទីនេះ ដើម្បីឱ្យការចុច Bookmark នៅលើ Card នីមួយៗ លោតប្តូរពណ៌ភ្លាមៗ
+            onTap: () => Get.toNamed(AppRoutes.DetailScreen, arguments: job),
             child: Obx(() {
-              // ឆែកមើល Status របស់ Job នេះរាល់ពេលមានការចុច
-              bool isSaved = bookmarkController.isSaved(job.id.toString());
-
+              final isSaved = bookmarkController.isSaved(job.id.toString());
               return JobCardWidget(
                 width: width,
                 logoUrl: job.logoUrl,
@@ -257,34 +273,42 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  SizedBox _buildCategory() {
+  // ── Category chips ────────────────────────────────────────
+  SizedBox _buildCategory(bool isDark) {
+    final inactiveBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final inactiveBorder = isDark
+        ? AppColors.primaryColor.withOpacity(0.4)
+        : AppColors.primaryColor;
+    final inactiveText = isDark
+        ? AppColors.primaryColor.withOpacity(0.85)
+        : AppColors.primaryColor;
+
     return SizedBox(
       height: 40,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
         itemBuilder: (context, index) {
-          String category = categories[index];
-
+          final category = categories[index];
           return GestureDetector(
             onTap: () => selectedCategory.value = category,
-            // យើងដាក់ Obx តែត្រង់នេះ ដើម្បី Rebuild តែ Item ដែលមានការផ្លាស់ប្តូរ
             child: Obx(() {
               final isSelected = selectedCategory.value == category;
-
               return Container(
                 margin: const EdgeInsets.only(right: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primaryColor : Colors.white,
+                  color: isSelected ? AppColors.primaryColor : inactiveBg,
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.primaryColor),
+                  border: Border.all(
+                    color: isSelected ? AppColors.primaryColor : inactiveBorder,
+                  ),
                 ),
                 child: Center(
                   child: Text(
                     category,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.primaryColor,
+                      color: isSelected ? Colors.white : inactiveText,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -297,26 +321,32 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  List<String> slideShows = [
-    AssetImages.poster3,
-    AssetImages.poster4,
-    AssetImages.poster5,
-  ];
-
+  // ── Carousel poster ───────────────────────────────────────
   Widget _buildCardPoster(BuildContext context) {
     return CarouselCardSlider(
-      images: slideShows, // your existing list
+      images: slideShows,
       height: 180,
       autoPlay: true,
-      autoPlayInterval: Duration(seconds: 4),
+      autoPlayInterval: const Duration(seconds: 4),
     );
   }
 
-  Widget _buildSearchField() {
+  // ── Search field ──────────────────────────────────────────
+  Widget _buildSearchField(bool isDark) {
+    final searchBg = isDark
+        ? const Color(0xFF16181E)
+        : AppColors.textfieldfillcolor;
+    final searchBorder = isDark ? const Color(0xFF252836) : Colors.transparent;
+    final hintColor = isDark
+        ? const Color(0xFF5A6285)
+        : AppColors.textSecondary;
+    final iconTint = isDark ? const Color(0xFF5A6285) : null;
+
     return Row(
       children: [
         Expanded(
           child: InkWell(
+            borderRadius: BorderRadius.circular(12),
             onTap: () {
               Navigator.of(
                 context,
@@ -326,20 +356,18 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               decoration: BoxDecoration(
-                color: AppColors.textfieldfillcolor,
+                color: searchBg,
                 borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: searchBorder, width: 0.75),
               ),
               child: Row(
                 children: [
-                  Image.asset(AssetIcon.search, height: 25),
+                  Image.asset(AssetIcon.search, height: 25, color: iconTint),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Search for jobs or companies',
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 16,
-                      ),
+                      style: TextStyle(color: hintColor, fontSize: 16),
                     ),
                   ),
                 ],
@@ -349,10 +377,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         const SizedBox(width: 10),
         InkWell(
+          borderRadius: BorderRadius.circular(12),
           onTap: () async {
             final results = await Get.toNamed(AppRoutes.FilterOptionScreen);
             if (results != null && results is Map<String, dynamic>) {
-              // ហៅ Logic ពី Controller
               filterController.applyCompleteFilter(results);
             }
           },
@@ -373,17 +401,28 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildAppBar(String name, String? avatarPath) {
-    final bool hasAvatar = avatarPath != null && avatarPath.trim().isNotEmpty;
+  // ── App Bar ───────────────────────────────────────────────
+  Widget _buildAppBar(String name, String? avatarPath, bool isDark) {
+    final hasAvatar = avatarPath != null && avatarPath.trim().isNotEmpty;
+    final greetColor = isDark
+        ? const Color(0xFF8B93B0)
+        : const Color(0xFF8A8A8A);
+    final nameColor = isDark
+        ? const Color(0xFFEDF0FF)
+        : const Color(0xFF0F0F0F);
+    final notifBg = isDark ? const Color(0xFF16181E) : const Color(0xFFF7F8FC);
+    final notifBorder = isDark
+        ? const Color(0xFF252836)
+        : const Color(0xFFEBEDF5);
+    final avatarBg = isDark ? const Color(0xFF1E2235) : const Color(0xFFEAEEFF);
+    final dotBorder = isDark ? const Color(0xFF0F1014) : Colors.white;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // ── Avatar ──────────────────────────────────────────────
+        // Avatar
         GestureDetector(
-          onTap: () {
-            // navigate to profile if needed
-          },
+          onTap: () {},
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -400,14 +439,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF2E5BFF).withOpacity(0.25),
+                      color: const Color(
+                        0xFF2E5BFF,
+                      ).withOpacity(isDark ? 0.35 : 0.25),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
                   ],
                 ),
               ),
-              // Avatar / initials
+              // Inner avatar
               Positioned(
                 top: 2,
                 left: 2,
@@ -416,7 +457,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 48,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFFEAEEFF),
+                    color: avatarBg,
                     image: hasAvatar
                         ? DecorationImage(
                             image: _getAvatarImage(avatarPath)!,
@@ -447,7 +488,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         const SizedBox(width: 14),
 
-        // ── Greeting + Name ─────────────────────────────────────
+        // Greeting + Name
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,9 +496,9 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(
                 GreetingUtil.getGreeting(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
-                  color: Color(0xFF8A8A8A),
+                  color: greetColor,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.1,
                 ),
@@ -467,10 +508,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F0F0F),
+                  color: nameColor,
                   letterSpacing: -0.4,
                   height: 1.2,
                 ),
@@ -481,7 +522,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
         const SizedBox(width: 12),
 
-        // ── Notification Bell ────────────────────────────────────
+        // Notification bell
         GestureDetector(
           onTap: () {
             Navigator.of(
@@ -492,24 +533,23 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Button container
               Container(
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F8FC),
+                  color: notifBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFEBEDF5), width: 1),
+                  border: Border.all(color: notifBorder, width: 1),
                 ),
                 child: Center(
                   child: Image.asset(
                     AssetIcon.notifications,
                     width: 22,
                     height: 22,
+                    color: isDark ? const Color(0xFF8B93B0) : null,
                   ),
                 ),
               ),
-
               // Unread dot
               Positioned(
                 top: 9,
@@ -520,7 +560,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFEF4444),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
+                    border: Border.all(color: dotBorder, width: 1.5),
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFFEF4444).withOpacity(0.40),

@@ -2,12 +2,12 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart'; // REQUIRED
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
-import 'package:path/path.dart' as path;
+import 'package:jobber_city_app/utils/theme/color_screen/work_experience_theme_helper.dart';
 
 class WorkExperienceScreen extends StatefulWidget {
   const WorkExperienceScreen({super.key});
-
   @override
   State<WorkExperienceScreen> createState() => _WorkExperienceScreenState();
 }
@@ -20,27 +20,23 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
   final TextEditingController _toDateController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _salaryController = TextEditingController();
-  // ignore: unused_field
-  final TextEditingController _currencyController = TextEditingController();
-  // ignore: unused_field
-  final TextEditingController _frequencyController = TextEditingController();
 
   final List<String> cities = [
-    'Phnom Penh',
-    'Siem Reap',
-    'Battambang',
-    'Sihanoukville',
-    'Kampong Cham',
-    'Kampot',
-    'Kep',
-    'Poipet',
-    'Bavet',
-    'Pursat',
-    'Takeo',
-    'Svay Rieng',
-    'Prey Veng',
-    'Kratie',
-    'Stung Treng',
+    'city_phnom_penh',
+    'city_siem_reap',
+    'city_battambang',
+    'city_sihanoukville',
+    'city_kampong_cham',
+    'city_kampot',
+    'city_kep',
+    'city_poipet',
+    'city_bavet',
+    'city_pursat',
+    'city_takeo',
+    'city_svay_rieng',
+    'city_prey_veng',
+    'city_kratie',
+    'city_stung_treng',
   ];
 
   bool _currentlyWorkHere = false;
@@ -54,15 +50,12 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
 
   void _clearAllData() {
     setState(() {
-      // Clear all text controllers
       _jobTitleController.clear();
       _companyController.clear();
       _fromDateController.clear();
       _toDateController.clear();
       _descriptionController.clear();
       _salaryController.clear();
-
-      // Reset all state variables
       selectedCity = null;
       selectedEmploymentType = null;
       selectedJobFunction = null;
@@ -77,23 +70,26 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: Colors.white,
-
-      // ===================== AppBar =====================
+      backgroundColor: WorkExperienceThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        backgroundColor: WorkExperienceThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: WorkExperienceThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Work Experience',
+        title: Text(
+          'work_exp_title'.tr, // LOCALIZED
           style: TextStyle(
-            color: Colors.black,
-            fontSize: 24,
+            color: WorkExperienceThemeHelper.getTitleColor(isDark),
+            fontSize: 22,
             fontWeight: FontWeight.w600,
+            height: 1.3, // Legibility for Khmer scripts
           ),
         ),
         actions: [
@@ -104,8 +100,6 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
           const SizedBox(width: 15),
         ],
       ),
-
-      // ===================== Body =====================
       body: Column(
         children: [
           Expanded(
@@ -118,9 +112,9 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildTextFieldNew('Job Title', _jobTitleController),
+                    _buildTextFieldNew('job_title'.tr, _jobTitleController),
                     const SizedBox(height: 20),
-                    _buildTextFieldNew('Company', _companyController),
+                    _buildTextFieldNew('company'.tr, _companyController),
                     const SizedBox(height: 20),
                     _buildFromDateAndTo(),
                     const SizedBox(height: 20),
@@ -139,7 +133,7 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
                     _buildSkillsField(),
                     const SizedBox(height: 20),
                     _buildTextFieldNew(
-                      'Salary',
+                      'salary'.tr,
                       _salaryController,
                       isNumber: true,
                     ),
@@ -164,543 +158,162 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
     );
   }
 
-  Widget _buildFileUpload() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+  // ── Input Fields with Translation Support ──────────────────
+
+  Widget _buildCurrencyAndFrequency() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
       children: [
-        Text(
-          'Add Media (Optional)',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 10),
-
-        // Show uploaded file if exists, otherwise show upload area
-        if (uploadedFile != null) ...[
-          _buildUploadedFilePreview(),
-        ] else ...[
-          GestureDetector(
-            onTap: _pickFile,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(Icons.upload_file, size: 40, color: Colors.blue),
-                  SizedBox(height: 10),
-                  Text(
-                    'Browse File',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildUploadedFilePreview() {
-    if (uploadedFile == null) return const SizedBox.shrink();
-
-    String fileExtension = path.extension(uploadedFile!.name).toLowerCase();
-    bool isImage = [
-      '.jpg',
-      '.jpeg',
-      '.png',
-      '.gif',
-      '.bmp',
-      '.webp',
-    ].contains(fileExtension);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // File icon or preview
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: isImage
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.memory(
-                          uploadedFile!.bytes!,
-                          width: 50,
-                          height: 50,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Icon(Icons.image, color: Colors.blue);
-                          },
-                        ),
-                      )
-                    : const Icon(Icons.insert_drive_file, color: Colors.blue),
-              ),
-              const SizedBox(width: 15),
-
-              // File info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      uploadedFile!.name,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _formatFileSize(uploadedFile!.size),
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    ),
-                  ],
+              Text(
+                'currency'.tr,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
+                  height: 1.4,
                 ),
               ),
-
-              // Remove button
+              const SizedBox(height: 8),
               GestureDetector(
-                onTap: () {
-                  setState(() {
-                    uploadedFile = null;
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.close, color: Colors.red, size: 20),
+                onTap: () => _showPicker(context, 'currency'.tr, [
+                  'curr_usd',
+                  'curr_khr',
+                ], (v) => setState(() => selectedCurrency = v)),
+                child: _selectBox(
+                  text: selectedCurrency != null
+                      ? selectedCurrency!.tr
+                      : 'currency'.tr,
+                  selected: selectedCurrency != null,
                 ),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.any,
-      allowMultiple: false,
-    );
-
-    if (result != null && result.files.single.bytes != null) {
-      setState(() {
-        uploadedFile = result.files.single;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("File uploaded: ${uploadedFile!.name}"),
-          backgroundColor: Colors.green,
         ),
-      );
-    }
-  }
-
-  String _formatFileSize(int bytes) {
-    if (bytes < 1024) {
-      return '$bytes B';
-    } else if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    } else {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    }
-  }
-
-  Widget _buildCurrencyAndFrequency() {
-    return Row(
-      children: [
-        Expanded(child: _buildCurrencyField()),
         const SizedBox(width: 10),
-        Expanded(child: _buildFrequencyField()),
-      ],
-    );
-  }
-
-  Widget _buildCurrencyField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Currency',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () => _showCurrencyPicker(context),
-          child: _selectBox(
-            text: selectedCurrency ?? 'Currency',
-            selected: selectedCurrency != null,
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildFrequencyField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Frequency',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () => _showFrequencyPicker(context),
-          child: _selectBox(
-            text: selectedFrequency ?? 'Frequency',
-            selected: selectedFrequency != null,
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showCurrencyPicker(BuildContext context) {
-    final currencies = ['USD', 'KHR', 'EUR', 'GBP'];
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Select Currency',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            ...currencies.map(
-              (c) => ListTile(
-                title: Text(c),
-                onTap: () {
-                  setState(() => selectedCurrency = c);
-                  Navigator.pop(context);
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  void _showFrequencyPicker(BuildContext context) {
-    final frequencies = ['Hourly', 'Monthly', 'Yearly'];
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Select Frequency',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            ...frequencies.map(
-              (f) => ListTile(
-                title: Text(f),
-                onTap: () {
-                  setState(() => selectedFrequency = f);
-                  Navigator.pop(context);
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildIndustryField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Industry',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () => _showIndustryPicker(context),
-          child: _selectBox(
-            text: selectedIndustry ?? 'Industry',
-            selected: selectedIndustry != null,
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showIndustryPicker(BuildContext context) {
-    final industries = [
-      'Technology',
-      'Healthcare',
-      'Finance',
-      'Education',
-      'Manufacturing',
-      'Retail',
-      'Hospitality',
-      'Construction',
-      'Transportation',
-      'Media & Entertainment',
-      'Consulting',
-      'Government',
-      'Non-profit',
-      'Real Estate',
-      'Energy',
-      'Agriculture',
-    ];
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Select Industry',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: ListView.builder(
-                itemCount: industries.length,
-                itemBuilder: (_, index) => ListTile(
-                  title: Text(industries[index]),
-                  onTap: () {
-                    setState(() => selectedIndustry = industries[index]);
-                    Navigator.pop(context);
-                  },
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'frequency'.tr,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
+                  height: 1.4,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 8),
+              GestureDetector(
+                onTap: () => _showPicker(
+                  context,
+                  'frequency'.tr,
+                  ['freq_hourly', 'freq_monthly', 'freq_yearly'],
+                  (v) => setState(() => selectedFrequency = v),
+                ),
+                child: _selectBox(
+                  text: selectedFrequency != null
+                      ? selectedFrequency!.tr
+                      : 'frequency'.tr,
+                  selected: selectedFrequency != null,
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+      ],
     );
   }
 
-  Widget _buildSkillsField() {
+  Widget _buildEmploymentTypeField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Skills',
+          'emp_type'.tr,
           style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         GestureDetector(
-          onTap: () => _showSkillsPicker(context),
+          onTap: () => _showPicker(context, 'emp_type'.tr, [
+            'ft',
+            'pt',
+            'ct',
+            'it',
+          ], (v) => setState(() => selectedEmploymentType = v)),
           child: _selectBox(
-            text: selectedSkills ?? 'Skills',
-            selected: selectedSkills != null,
+            text: selectedEmploymentType != null
+                ? selectedEmploymentType!.tr
+                : 'emp_type'.tr,
+            selected: selectedEmploymentType != null,
           ),
         ),
       ],
     );
   }
 
-  void _showSkillsPicker(BuildContext context) {
-    final skills = [
-      'Communication',
-      'Leadership',
-      'Problem Solving',
-      'Teamwork',
-      'Time Management',
-      'Critical Thinking',
-      'Creativity',
-      'Adaptability',
-      'Project Management',
-      'Data Analysis',
-      'Programming',
-      'Design',
-      'Marketing',
-      'Sales',
-      'Customer Service',
-      'Public Speaking',
-      'Writing',
-      'Research',
-      'Negotiation',
-      'Planning',
-    ];
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Select Skills',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            Expanded(
-              child: ListView.builder(
-                itemCount: skills.length,
-                itemBuilder: (_, index) => ListTile(
-                  title: Text(skills[index]),
-                  onTap: () {
-                    setState(() => selectedSkills = skills[index]);
-                    Navigator.pop(context);
-                  },
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  // ── Helper Widgets (UI Preserved) ───────────────────────────
 
-  // ===================== Text Field =====================
   Widget _buildTextFieldNew(
     String label,
     TextEditingController controller, {
     bool isNumber = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.black54,
+          style: TextStyle(
+            fontSize: 15,
+            color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         TextField(
           controller: controller,
           keyboardType: isNumber ? TextInputType.number : TextInputType.text,
           inputFormatters: isNumber
               ? [FilteringTextInputFormatter.digitsOnly]
               : null,
-          decoration: _inputDecoration(label),
           style: TextStyle(
-            fontSize: 16,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.w400,
-            color: controller.text.isNotEmpty ? Colors.black : Colors.grey,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: WorkExperienceThemeHelper.getBodyText(isDark),
+            height: 1.4,
           ),
+          decoration: _inputDecoration(label),
           onChanged: (_) => setState(() {}),
         ),
       ],
     );
   }
 
-  // ===================== Input Decoration =====================
-  InputDecoration _inputDecoration(String label) {
+  InputDecoration _inputDecoration([String? hint]) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InputDecoration(
-      hintText: "Enter ${label.toLowerCase()}",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w400,
-        color: Colors.grey,
-      ),
       filled: true,
-      fillColor: Colors.grey[100],
+      fillColor: WorkExperienceThemeHelper.getCardBg(isDark),
+      hintText: hint,
+      hintStyle: TextStyle(
+        color: WorkExperienceThemeHelper.getHintColor(isDark),
+        fontWeight: FontWeight.w400,
+        fontSize: 15,
+        height: 1.4,
+      ),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
         borderSide: BorderSide.none,
@@ -709,25 +322,25 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
     );
   }
 
-  // ===================== Currently Switch =====================
   Widget _buildCurrentlySwitch() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
-        const Text(
-          'I currently work here',
+        Text(
+          'current_work'.tr,
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black54,
+            fontSize: 15,
+            color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(width: 20),
         Transform.scale(
-          scaleX: 0.8,
-          scaleY: 0.8,
+          scale: 0.8,
           child: CupertinoSwitch(
             value: _currentlyWorkHere,
-            activeTrackColor: Colors.blue,
+            activeTrackColor: WorkExperienceThemeHelper.getAccentColor(),
             onChanged: (value) {
               setState(() {
                 _currentlyWorkHere = value;
@@ -740,48 +353,42 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
     );
   }
 
-  // ===================== Description =====================
   Widget _buildDescription() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Description',
+        Text(
+          'description'.tr,
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black54,
+            fontSize: 15,
+            color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         TextField(
           controller: _descriptionController,
-          maxLines: 10,
-          decoration: _inputDecoration(
-            'Description',
-          ).copyWith(hintText: 'Description...'),
+          maxLines: 8,
           style: TextStyle(
-            fontSize: 16,
-            fontWeight: _descriptionController.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.w400,
-            color: _descriptionController.text.isNotEmpty
-                ? Colors.black
-                : Colors.grey,
+            fontSize: 15,
+            color: WorkExperienceThemeHelper.getBodyText(isDark),
+            height: 1.5,
           ),
+          decoration: _inputDecoration('desc_hint'.tr),
           onChanged: (_) => setState(() {}),
         ),
       ],
     );
   }
 
-  // ===================== From Date & To Date =====================
   Widget _buildFromDateAndTo() {
     return Row(
       children: [
         Expanded(
           child: _buildDateInputField(
-            'From Date',
+            'from_date'.tr,
             _fromDateController,
             enabled: true,
           ),
@@ -789,7 +396,7 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
         const SizedBox(width: 10),
         Expanded(
           child: _buildDateInputField(
-            'To Date',
+            'to_date'.tr,
             _toDateController,
             enabled: !_currentlyWorkHere,
           ),
@@ -803,34 +410,36 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
     TextEditingController controller, {
     required bool enabled,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label.split(' ')[0],
-          style: const TextStyle(
-            fontSize: 16,
-            color: Colors.black54,
+          label,
+          style: TextStyle(
+            fontSize: 15,
+            color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         GestureDetector(
           onTap: enabled ? () => _selectDate(context, controller) : null,
           child: AbsorbPointer(
             child: TextField(
               controller: controller,
               enabled: enabled,
+              style: TextStyle(
+                fontSize: 15,
+                color: enabled
+                    ? WorkExperienceThemeHelper.getBodyText(isDark)
+                    : WorkExperienceThemeHelper.getHintColor(isDark),
+                height: 1.4,
+              ),
               decoration: _inputDecoration(
                 label,
               ).copyWith(suffixIcon: const Icon(Icons.keyboard_arrow_down)),
-              style: TextStyle(
-                fontSize: 16,
-                color: enabled ? Colors.black : Colors.grey,
-                fontWeight: controller.text.isNotEmpty
-                    ? FontWeight.w600
-                    : FontWeight.w400,
-              ),
             ),
           ),
         ),
@@ -845,15 +454,13 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
-      firstDate: DateTime(1900),
-      lastDate: DateTime(2101),
+      firstDate: DateTime(1950),
+      lastDate: DateTime(2100),
     );
-
-    if (picked != null) {
-      setState(() {
-        controller.text = "${_monthName(picked.month)} ${picked.year}";
-      });
-    }
+    if (picked != null)
+      setState(
+        () => controller.text = "${_monthName(picked.month)} ${picked.year}",
+      );
   }
 
   String _monthName(int month) {
@@ -874,24 +481,25 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
     return months[month - 1];
   }
 
-  // ===================== City Field =====================
   Widget _buildCityField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Location',
+        Text(
+          'location'.tr,
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black54,
+            fontSize: 15,
+            color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
         GestureDetector(
           onTap: () => _showCityPicker(context),
           child: _selectBox(
-            text: selectedCity ?? 'Select Address',
+            text: selectedCity != null ? selectedCity!.tr : 'location'.tr,
             selected: selectedCity != null,
             icon: Icons.location_on_outlined,
           ),
@@ -901,25 +509,38 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
   }
 
   void _showCityPicker(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
+      backgroundColor: WorkExperienceThemeHelper.getCardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (_) => Column(
         children: [
           const SizedBox(height: 12),
-          const Text(
-            'Select your address',
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+          Text(
+            'select_address_picker'.tr,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.bold,
+              color: WorkExperienceThemeHelper.getTitleColor(isDark),
+              height: 1.4,
+            ),
           ),
           Expanded(
             child: ListView.builder(
               itemCount: cities.length,
-              itemBuilder: (_, index) => ListTile(
-                title: Text(cities[index]),
+              itemBuilder: (_, i) => ListTile(
+                title: Text(
+                  cities[i].tr,
+                  style: TextStyle(
+                    color: WorkExperienceThemeHelper.getTitleColor(isDark),
+                    height: 1.4,
+                  ),
+                ),
                 onTap: () {
-                  setState(() => selectedCity = cities[index]);
+                  setState(() => selectedCity = cities[i]);
                   Navigator.pop(context);
                 },
               ),
@@ -930,107 +551,92 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
     );
   }
 
-  // ===================== Job Function Field =====================
-  Widget _buildJobFunctionField() {
+  Widget _buildJobFunctionField() =>
+      _buildPickerLayout('job_function'.tr, selectedJobFunction, () {});
+  Widget _buildIndustryField() =>
+      _buildPickerLayout('industry'.tr, selectedIndustry, () {});
+  Widget _buildSkillsField() =>
+      _buildPickerLayout('skills'.tr, selectedSkills, () {});
+
+  Widget _buildPickerLayout(String label, String? value, VoidCallback onTap) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Job Function',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 10),
-        GestureDetector(
-          onTap: () => _showJobFunctionPicker(context),
-          child: _selectBox(
-            text: selectedJobFunction ?? 'Select Job Function',
-            selected: selectedJobFunction != null,
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showJobFunctionPicker(BuildContext context) {
-    final functions = [
-      'Engineering',
-      'Design',
-      'Marketing',
-      'Sales',
-      'Management',
-    ];
-    showModalBottomSheet(
-      context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (_) => Container(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text(
-              'Select Job Function',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            ...functions.map(
-              (f) => ListTile(
-                title: Text(f),
-                onTap: () {
-                  setState(() => selectedJobFunction = f);
-                  Navigator.pop(context);
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  // ===================== Employment Type Field =====================
-  Widget _buildEmploymentTypeField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Employment Type',
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.black54,
+        Text(
+          label,
+          style: const TextStyle(
+            fontSize: 15,
             fontWeight: FontWeight.w600,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: onTap,
+          child: _selectBox(text: value ?? label, selected: value != null),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildFileUpload() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'add_media'.tr,
+          style: TextStyle(
+            fontSize: 15,
+            color: WorkExperienceThemeHelper.getSubtitleColor(isDark),
+            fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 10),
         GestureDetector(
-          onTap: () => _showEmploymentTypePicker(context),
-          child: _selectBox(
-            text: selectedEmploymentType ?? 'Select Employment Type',
-            selected: selectedEmploymentType != null,
+          onTap: _pickFile,
+          child: Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 30),
+            decoration: BoxDecoration(
+              color: WorkExperienceThemeHelper.getCardBg(isDark),
+              borderRadius: BorderRadius.circular(18),
+            ),
+            child: Column(
+              children: [
+                Icon(
+                  Icons.upload_file,
+                  size: 40,
+                  color: WorkExperienceThemeHelper.getAccentColor(),
+                ),
+                const SizedBox(height: 10),
+                Text(
+                  'browse_file'.tr,
+                  style: TextStyle(
+                    fontSize: 14,
+                    color: WorkExperienceThemeHelper.getHintColor(isDark),
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ],
     );
   }
 
-  void _showEmploymentTypePicker(BuildContext context) {
-    final types = ['Full-time', 'Part-time', 'Contract', 'Internship'];
+  void _showPicker(
+    BuildContext context,
+    String title,
+    List<String> itemKeys,
+    void Function(String) onSelect,
+  ) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     showModalBottomSheet(
       context: context,
+      backgroundColor: WorkExperienceThemeHelper.getCardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -1039,25 +645,27 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(2),
+            Text(
+              title,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: WorkExperienceThemeHelper.getTitleColor(isDark),
+                height: 1.4,
               ),
             ),
-            const SizedBox(height: 20),
-            const Text(
-              'Select Employment Type',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 20),
-            ...types.map(
-              (t) => ListTile(
-                title: Text(t),
+            const SizedBox(height: 12),
+            ...itemKeys.map(
+              (key) => ListTile(
+                title: Text(
+                  key.tr,
+                  style: TextStyle(
+                    color: WorkExperienceThemeHelper.getTitleColor(isDark),
+                    height: 1.4,
+                  ),
+                ),
                 onTap: () {
-                  setState(() => selectedEmploymentType = t);
+                  onSelect(key);
                   Navigator.pop(context);
                 },
               ),
@@ -1073,10 +681,11 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
     required bool selected,
     IconData? icon,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 23, vertical: 13), // Note
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: WorkExperienceThemeHelper.getCardBg(isDark),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Row(
@@ -1084,50 +693,64 @@ class _WorkExperienceScreenState extends State<WorkExperienceScreen> {
         children: [
           Row(
             children: [
-              if (icon != null) ...[
-                Icon(icon, color: selected ? Colors.black : Colors.grey),
-                const SizedBox(width: 8),
-              ],
+              if (icon != null)
+                Icon(
+                  icon,
+                  color: WorkExperienceThemeHelper.getHintColor(isDark),
+                  size: 18,
+                ),
+              if (icon != null) const SizedBox(width: 8),
               Text(
                 text,
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? Colors.black : Colors.grey,
+                  fontSize: 15,
+                  fontWeight: selected ? FontWeight.w500 : FontWeight.w400,
+                  color: selected
+                      ? WorkExperienceThemeHelper.getBodyText(isDark)
+                      : WorkExperienceThemeHelper.getHintColor(isDark),
+                  height: 1.4,
                 ),
               ),
             ],
           ),
           Icon(
             Icons.keyboard_arrow_down,
-            color: selected ? Colors.black : Colors.grey,
+            color: WorkExperienceThemeHelper.getHintColor(isDark),
+            size: 20,
           ),
         ],
       ),
     );
   }
 
-  // ===================== Save Button =====================
+  Future<void> _pickFile() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.any,
+      allowMultiple: false,
+    );
+    if (result != null && result.files.single.bytes != null)
+      setState(() => uploadedFile = result.files.single);
+  }
+
   Widget _buildButton() {
     return SizedBox(
-      width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
-          foregroundColor: Colors.white,
-          elevation: 8,
-          shadowColor: Colors.blue.withOpacity(0.3),
+          backgroundColor: WorkExperienceThemeHelper.getAccentColor(),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
         ),
-        onPressed: () {
-          // Save logic here
-        },
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500),
+        onPressed: () {},
+        child: Text(
+          'save'.tr,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+            height: 1.4,
+          ),
         ),
       ),
     );

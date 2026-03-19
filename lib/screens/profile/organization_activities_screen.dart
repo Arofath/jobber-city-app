@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/organization_activities_theme_helper.dart';
 
 class OrganizationActivitiesScreen extends StatefulWidget {
   const OrganizationActivitiesScreen({super.key});
@@ -39,18 +40,26 @@ class _OrganizationActivitiesScreenState
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: OrganizationActivitiesThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: OrganizationActivitiesThemeHelper.getScaffoldBg(
+          isDark,
+        ),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: OrganizationActivitiesThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Organization Activities',
           style: TextStyle(
-            color: Colors.black,
+            color: OrganizationActivitiesThemeHelper.getTitleColor(isDark),
             fontSize: 22,
             fontWeight: FontWeight.w600,
           ),
@@ -91,14 +100,16 @@ class _OrganizationActivitiesScreenState
   }
 
   Widget _buildDescription() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Description (Optional)',
           style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: OrganizationActivitiesThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -106,15 +117,39 @@ class _OrganizationActivitiesScreenState
         TextField(
           controller: _descriptionController,
           maxLines: 8,
-          decoration: _inputDecoration(
-            'Description',
-          ).copyWith(hintText: 'Description...'),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: OrganizationActivitiesThemeHelper.getCardBg(isDark),
+            hintText: 'Description...',
+            hintStyle: TextStyle(
+              color: OrganizationActivitiesThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: OrganizationActivitiesThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+          ),
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
-            fontWeight: _descriptionController.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontWeight: FontWeight.w500,
+            color: OrganizationActivitiesThemeHelper.getBodyText(isDark),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -123,15 +158,18 @@ class _OrganizationActivitiesScreenState
   }
 
   Widget _buildButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: OrganizationActivitiesThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
           elevation: 8,
-          shadowColor: Colors.blue.withOpacity(0.3),
+          shadowColor: OrganizationActivitiesThemeHelper.getAccentColor()
+              .withOpacity(0.3),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
@@ -150,39 +188,36 @@ class _OrganizationActivitiesScreenState
   // ── Graduated Switch ────────────────────────────────────────────────────────
   // Use this instead of the switch version
   Widget _buildDoesNotExpireCheckbox() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Checkbox(
-          value: _doesNotExpire, // or _isGraduated — use your boolean name
-          activeColor: Colors.blue,
-
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              4,
-            ), // slight roundness like modern checkboxes
+          value: _doesNotExpire,
+          activeColor: OrganizationActivitiesThemeHelper.getCheckboxColor(
+            isDark,
           ),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
           onChanged: (bool? value) {
             setState(() {
               _doesNotExpire = value ?? false;
               if (!_doesNotExpire) {
-                // When unchecked → credential expires → clear or reset expiry
-                _expiryDateController.clear(); // or _toDateController.clear()
+                _expiryDateController.clear();
               } else {
-                // Optional: auto-set "Present" or clear expiry field
                 _expiryDateController.text = '';
               }
             });
           },
         ),
         const SizedBox(width: 2),
-        const Expanded(
+        Expanded(
           child: Text(
             'Still a member',
             style: TextStyle(
               fontSize: 16,
-              color: Colors.black87,
-              fontWeight: FontWeight.w500, // or w600 if you want bolder
+              color: OrganizationActivitiesThemeHelper.getBodyText(isDark),
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -218,14 +253,16 @@ class _OrganizationActivitiesScreenState
     required TextEditingController controller,
     required bool enabled,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: OrganizationActivitiesThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -237,17 +274,42 @@ class _OrganizationActivitiesScreenState
               controller: controller,
               enabled: enabled,
               readOnly: true,
-              decoration: _inputDecoration('MM YYYY').copyWith(
-                suffixIcon: Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  color: enabled ? Colors.grey[600] : Colors.black45,
-                ),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: OrganizationActivitiesThemeHelper.getCardBg(isDark),
                 hintText: enabled ? 'MM YYYY' : 'To',
+                hintStyle: TextStyle(
+                  color: OrganizationActivitiesThemeHelper.getHintColor(isDark),
+                  fontWeight: FontWeight.w400,
+                  fontSize: 15,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide(
+                    color: OrganizationActivitiesThemeHelper.getAccentColor(),
+                    width: 1.5,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
               ),
               style: TextStyle(
                 fontSize: 16,
-                color: enabled ? Colors.black87 : Colors.grey[600],
-                fontWeight: enabled ? FontWeight.w600 : FontWeight.normal,
+                fontWeight: FontWeight.w500,
+                color: enabled
+                    ? OrganizationActivitiesThemeHelper.getBodyText(isDark)
+                    : OrganizationActivitiesThemeHelper.getHintColor(isDark),
               ),
             ),
           ),
@@ -294,53 +356,60 @@ class _OrganizationActivitiesScreenState
 
   // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: OrganizationActivitiesThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
-          decoration: _inputDecoration(label),
+          cursorColor: OrganizationActivitiesThemeHelper.getAccentColor(),
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: OrganizationActivitiesThemeHelper.getBodyText(isDark),
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: OrganizationActivitiesThemeHelper.getCardBg(isDark),
+            hintText: 'Enter $label',
+            hintStyle: TextStyle(
+              color: OrganizationActivitiesThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: OrganizationActivitiesThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
           ),
           onChanged: (_) => setState(() {}),
         ),
       ],
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    // Remove "(optional)" from hint text
-    String cleanLabel = label
-        .replaceAll('(optional)', '')
-        .replaceAll(' (Optional)', '');
-    return InputDecoration(
-      hintText: "Enter $cleanLabel",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: Colors.grey,
-        fontWeight: FontWeight.w400,
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 

@@ -1,4 +1,4 @@
-import 'dart:io'; // 🌟 កុំភ្លេច Import មួយនេះដើម្បីអាចប្រើ File បាន
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_type_widget.dart';
@@ -36,13 +36,11 @@ class JobCardWidget extends StatelessWidget {
   final double? rightPadding;
   final VoidCallback? onTap;
 
-  // 🌟 អនុគមន៍ជំនួយសម្រាប់ត្រួតពិនិត្យប្រភេទរូបភាព
+  // ── Logo builder (unchanged) ──────────────────────────────
   Widget _buildLogo(String path) {
-    // ករណីគ្មាន Logo
     if (path.trim().isEmpty) {
       return const Icon(Icons.business_rounded, color: Colors.grey, size: 24);
     }
-    // ករណីរូបភាពទាញពី Internet
     if (path.startsWith('http') || path.startsWith('https')) {
       return Image.network(
         path,
@@ -53,7 +51,6 @@ class JobCardWidget extends StatelessWidget {
             const Icon(Icons.business_rounded, color: Colors.grey),
       );
     }
-    // ករណីរូបភាពជា Static Data (Asset)
     if (path.startsWith('assets/')) {
       return Image.asset(
         path,
@@ -64,7 +61,6 @@ class JobCardWidget extends StatelessWidget {
             const Icon(Icons.business_rounded, color: Colors.grey),
       );
     }
-    // ករណីរូបភាពទាញពី Storage ទូរស័ព្ទ (Dynamic Data ពី SQLite)
     return Image.file(
       File(path),
       height: 37,
@@ -77,47 +73,69 @@ class JobCardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // ── Adaptive tokens ───────────────────────────────────
+    final cardBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final cardBorder = isDark ? const Color(0xFF252836) : AppColors.thirdColor;
+    final logoBorder = isDark
+        ? const Color(0xFF252836)
+        : AppColors.textSecondary;
+    final titleColor = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final subColor = isDark ? const Color(0xFF8B93B0) : AppColors.textSecondary;
+    final dividerCol = isDark ? const Color(0xFF1E2130) : Colors.grey.shade300;
+    final shadowCol = Colors.black.withOpacity(isDark ? 0.28 : 0.0);
+
     return Container(
       width: width,
       margin: EdgeInsets.only(right: rightPadding ?? 0.0, bottom: 16, top: 5),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppColors.thirdColor, width: 0.5),
-        // បន្ថែម Shadow តិចៗដើម្បីឱ្យដូចក្នុងរូបភាព
+        border: Border.all(color: cardBorder, width: 0.75),
+        boxShadow: [
+          BoxShadow(
+            color: shadowCol,
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start, // តម្រង់ទៅខាងឆ្វេងទាំងអស់
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // ── Header row: logo + title + bookmark ──────────
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // Logo container
               Container(
                 padding: const EdgeInsets.all(8),
                 decoration: BoxDecoration(
+                  color: isDark ? const Color(0xFF1C1F2A) : Colors.white,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    width: 0.5,
-                    color: AppColors.textSecondary,
-                  ),
+                  border: Border.all(width: 0.75, color: logoBorder),
                 ),
-                // 🌟 ហៅអនុគមន៍ _buildLogo មកប្រើនៅទីនេះ (ជំនួសឱ្យ Image.asset)
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(8),
                   child: _buildLogo(logoUrl),
                 ),
               ),
+
               const SizedBox(width: 12),
+
+              // Job title + company name
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       jobTitle,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 17,
                         fontWeight: FontWeight.bold,
+                        color: titleColor,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
@@ -125,14 +143,13 @@ class JobCardWidget extends StatelessWidget {
                     const SizedBox(height: 4),
                     Text(
                       companyName,
-                      style: TextStyle(
-                        color: AppColors.textSecondary,
-                        fontSize: 14,
-                      ),
+                      style: TextStyle(color: subColor, fontSize: 14),
                     ),
                   ],
                 ),
               ),
+
+              // Bookmark / action icon
               GestureDetector(
                 onTap: onTap,
                 child: Image.asset(
@@ -143,13 +160,16 @@ class JobCardWidget extends StatelessWidget {
               ),
             ],
           ),
-          const Divider(height: 30, thickness: 0.5), // បន្ថែម Space ឱ្យ Divider
-          // ផ្នែកទីតាំង និងប្រាក់ខែ (ដក Center ចេញ)
-          Text(
-            location,
-            style: TextStyle(color: AppColors.textSecondary, fontSize: 14),
-          ),
+
+          // ── Divider ───────────────────────────────────────
+          Divider(height: 30, thickness: 0.5, color: dividerCol),
+
+          // ── Location ──────────────────────────────────────
+          Text(location, style: TextStyle(color: subColor, fontSize: 14)),
+
           const SizedBox(height: 8),
+
+          // ── Salary ────────────────────────────────────────
           Text(
             '\$${salaryMin.toInt()} - \$${salaryMax.toInt()} /month',
             style: TextStyle(
@@ -161,9 +181,9 @@ class JobCardWidget extends StatelessWidget {
 
           const SizedBox(height: 16),
 
-          // ផ្នែក Tags (តម្រង់ទៅខាងឆ្វេងវិញ)
+          // ── Job type tags ─────────────────────────────────
           Row(
-            mainAxisAlignment: MainAxisAlignment.start, // កែពី Center មក Start
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               JobTypeWidget(jobType: jobType),
               const SizedBox(width: 8),

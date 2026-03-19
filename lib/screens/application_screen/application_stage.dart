@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // REQUIRED for .tr
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
-import 'package:jobber_city_app/utils/dynamic_image.dart';
 
 class ApplicationStage extends StatefulWidget {
   const ApplicationStage({super.key});
@@ -14,11 +14,6 @@ class _ApplicationStageState extends State<ApplicationStage>
   late AnimationController _ctrl;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
-
-  // Design tokens — matches ApplicationScreen palette
-  static const Color _bg = Color(0xFFF5F4F0);
-  static const Color _cardBg = Color(0xFFFFFFFF);
-  static const Color _ink = Color(0xFF1A1A1A);
 
   @override
   void initState() {
@@ -42,11 +37,19 @@ class _ApplicationStageState extends State<ApplicationStage>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final args = ModalRoute.of(context)?.settings.arguments as Applicationslist;
 
+    final scaffoldBg = isDark
+        ? const Color(0xFF14161F)
+        : const Color(0xFFF5F4F0);
+    final titleColor = isDark
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF1A1A1A);
+
     return Scaffold(
-      backgroundColor: _bg,
-      appBar: _buildAppBar(context),
+      backgroundColor: scaffoldBg,
+      appBar: _buildAppBar(context, isDark, titleColor, scaffoldBg),
       body: FadeTransition(
         opacity: _fadeAnim,
         child: SlideTransition(
@@ -56,26 +59,16 @@ class _ApplicationStageState extends State<ApplicationStage>
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // ── Job Card ────────────────────────────────
                 _JobCard(args: args),
-
                 const SizedBox(height: 28),
-
-                // ── Status Section ──────────────────────────
-                _SectionLabel(label: 'Application Status'),
+                _SectionLabel(label: 'app_status_header'.tr), // Localized
                 const SizedBox(height: 12),
                 _StatusBanner(args: args),
-
                 const SizedBox(height: 28),
-
-                // ── Stage Timeline ──────────────────────────
-                _SectionLabel(label: 'Stage Progress'),
+                _SectionLabel(label: 'stage_progress_header'.tr), // Localized
                 const SizedBox(height: 16),
                 _StageTimeline(currentStatus: args.status),
-
                 const SizedBox(height: 36),
-
-                // ── CTA ─────────────────────────────────────
                 _CtaButton(status: args.status),
               ],
             ),
@@ -85,26 +78,32 @@ class _ApplicationStageState extends State<ApplicationStage>
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context,
+    bool isDark,
+    Color titleColor,
+    Color bg,
+  ) {
     return AppBar(
-      backgroundColor: _bg,
+      backgroundColor: bg,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       leading: GestureDetector(
         onTap: () => Navigator.of(context).pop(),
-        child: const Icon(
+        child: Icon(
           Icons.arrow_back_ios_new_rounded,
           size: 16,
-          color: _ink,
+          color: titleColor,
         ),
       ),
-      title: const Text(
-        'Application Details',
+      title: Text(
+        'app_details_title'.tr, // Localized
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: _ink,
+          color: titleColor,
           letterSpacing: -0.2,
+          height: 1.3, // Added height for Khmer legibility
         ),
       ),
       centerTitle: true,
@@ -117,101 +116,105 @@ class _JobCard extends StatelessWidget {
   final Applicationslist args;
   const _JobCard({required this.args});
 
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _muted = Color(0xFF8C8C8C);
-  static const Color _ink = Color(0xFF1A1A1A);
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardBg = isDark ? const Color(0xFF1E2130) : Colors.white;
+    final titleColor = isDark
+        ? const Color(0xFFFFFFFF)
+        : const Color(0xFF1A1A1A);
+    final accentColor = isDark
+        ? const Color(0xFF4D8EFF)
+        : const Color(0xFF2E5BFF);
+    final mutedColor = isDark
+        ? const Color(0xFF8A94A6)
+        : const Color(0xFF8C8C8C);
+    final dividerColor = isDark
+        ? const Color(0xFF2C2F3E)
+        : const Color(0xFFEEECE8);
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: cardBg,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.06),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
-          ),
-        ],
+        border: Border.all(
+          color: isDark ? const Color(0xFF2C2F3E) : Colors.transparent,
+          width: 0.5,
+        ),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.06),
+                  blurRadius: 20,
+                  offset: const Offset(0, 6),
+                ),
+              ],
       ),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           children: [
-            // Logo
             Container(
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFF5F4F0),
+                color: isDark
+                    ? const Color(0xFF262A3A)
+                    : const Color(0xFFF5F4F0),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Center(
-                child: DynamicImage(
-                  path: args.logo,
+                child: Image.asset(
+                  args.logo,
                   width: args.width,
                   height: args.height,
                 ),
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // Title
             Text(
               args.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: _ink,
-                letterSpacing: -0.4,
+                color: titleColor,
+                height: 1.3,
               ),
             ),
             const SizedBox(height: 4),
-
-            // Company
             Text(
               args.company,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: _accent,
+                color: accentColor,
               ),
             ),
-
             const SizedBox(height: 16),
-
-            // Thin divider
-            Container(height: 1, color: const Color(0xFFEEECE8)),
-
+            Container(height: 1, color: dividerColor),
             const SizedBox(height: 16),
-
-            // Location & Salary row
             _MetaChip(
               icon: Icons.location_on_outlined,
-              label: args.location,
-              color: _muted,
-            ),
+              label: args.location.tr,
+              color: mutedColor,
+            ), // Localized
             const SizedBox(height: 8),
             _MetaChip(
               label: args.salary,
-              color: _accent,
+              color: accentColor,
               bold: true,
               fontSize: 16,
             ),
-
             const SizedBox(height: 14),
-
-            // Job type & Work style tags
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                _Tag(label: args.jobType),
+                _Tag(label: args.jobType.tr), // Localized Key
                 const SizedBox(width: 8),
-                _Tag(label: args.workStyle),
+                _Tag(label: args.workStyle.tr), // Localized Key
               ],
             ),
           ],
@@ -221,14 +224,13 @@ class _JobCard extends StatelessWidget {
   }
 }
 
-// ── Meta Chip ─────────────────────────────────────────────────
+// ── Shared Widgets (MetaChip, Tag, SectionLabel) ──────────────
 class _MetaChip extends StatelessWidget {
   final IconData? icon;
   final String label;
   final Color color;
   final bool bold;
   final double fontSize;
-
   const _MetaChip({
     this.icon,
     required this.label,
@@ -236,20 +238,22 @@ class _MetaChip extends StatelessWidget {
     this.bold = false,
     this.fontSize = 14,
   });
-
   @override
   Widget build(BuildContext context) {
     return Row(
-      mainAxisSize: MainAxisSize.min,
+      mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(icon, size: 15, color: color),
-        const SizedBox(width: 4),
+        if (icon != null) ...[
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 4),
+        ],
         Text(
           label,
           style: TextStyle(
             fontSize: fontSize,
             color: color,
             fontWeight: bold ? FontWeight.w600 : FontWeight.w400,
+            height: 1.4,
           ),
         ),
       ],
@@ -257,45 +261,45 @@ class _MetaChip extends StatelessWidget {
   }
 }
 
-// ── Tag ───────────────────────────────────────────────────────
 class _Tag extends StatelessWidget {
   final String label;
   const _Tag({required this.label});
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF0EEE9),
+        color: isDark ? const Color(0xFF262A3A) : const Color(0xFFF0EEE9),
         borderRadius: BorderRadius.circular(10),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: Color(0xFF555555),
+          color: isDark ? const Color(0xFF8A94A6) : const Color(0xFF555555),
+          height: 1.4,
         ),
       ),
     );
   }
 }
 
-// ── Section Label ─────────────────────────────────────────────
 class _SectionLabel extends StatelessWidget {
   final String label;
   const _SectionLabel({required this.label});
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Text(
       label,
-      style: const TextStyle(
-        fontSize: 13,
+      style: TextStyle(
+        fontSize: 12,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF8C8C8C),
-        letterSpacing: 0.6,
+        color: isDark ? const Color(0xFF5A6478) : const Color(0xFF8C8C8C),
+        letterSpacing: 0.8,
+        height: 1.4,
       ),
     );
   }
@@ -306,19 +310,35 @@ class _StatusBanner extends StatelessWidget {
   final Applicationslist args;
   const _StatusBanner({required this.args});
 
+  // Mapper to turn logic strings into Translation Keys
+  String _statusKey(String status) {
+    final s = status.toLowerCase();
+    if (s.contains('accept')) return 'app_accepted';
+    if (s.contains('reject')) return 'app_rejected';
+    if (s.contains('pending')) return 'app_pending';
+    return 'app_sent';
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1E2130) : Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(
+          color: isDark ? const Color(0xFF2C2F3E) : Colors.transparent,
+          width: 0.5,
+        ),
+        boxShadow: isDark
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.04),
+                  blurRadius: 14,
+                  offset: const Offset(0, 4),
+                ),
+              ],
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
       child: Row(
@@ -333,29 +353,31 @@ class _StatusBanner extends StatelessWidget {
           ),
           const SizedBox(width: 12),
           Text(
-            args.status,
+            _statusKey(args.status).tr,
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w600,
               color: args.statusColor,
+              height: 1.4,
             ),
-          ),
+          ), // Localized
           const Spacer(),
           Container(
             decoration: BoxDecoration(
-              color: args.bgColor.withOpacity(0.15),
+              color: args.statusColor.withOpacity(0.15),
               borderRadius: BorderRadius.circular(8),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             child: Text(
-              'Active',
+              'active_status'.tr,
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: args.statusColor,
+                height: 1.4,
               ),
             ),
-          ),
+          ), // Localized
         ],
       ),
     );
@@ -365,14 +387,13 @@ class _StatusBanner extends StatelessWidget {
 // ── Stage Timeline ────────────────────────────────────────────
 class _StageTimeline extends StatelessWidget {
   final String currentStatus;
-
   const _StageTimeline({required this.currentStatus});
 
   static const _stages = [
-    _Stage('Applied', Icons.send_rounded),
-    _Stage('Screening', Icons.phone_outlined),
-    _Stage('Interview', Icons.people_outline_rounded),
-    _Stage('Offer', Icons.workspace_premium_outlined),
+    _Stage('stage_applied', Icons.send_rounded), // Keys
+    _Stage('stage_screening', Icons.phone_outlined),
+    _Stage('stage_interview', Icons.people_outline_rounded),
+    _Stage('stage_offer', Icons.workspace_premium_outlined),
   ];
 
   int get _activeIndex {
@@ -385,44 +406,42 @@ class _StageTimeline extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     final active = _activeIndex;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF1E2130) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 14,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(
+          color: isDark ? const Color(0xFF2C2F3E) : Colors.transparent,
+          width: 0.5,
+        ),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 22),
       child: Row(
         children: List.generate(_stages.length * 2 - 1, (i) {
           if (i.isOdd) {
-            // Connector line
             final filled = (i ~/ 2) < active;
             return Expanded(
               child: Container(
                 height: 2,
                 decoration: BoxDecoration(
                   color: filled
-                      ? const Color(0xFF2E5BFF)
-                      : const Color(0xFFE8E6E0),
+                      ? const Color(0xFF246BFD)
+                      : (isDark
+                            ? const Color(0xFF2C2F3E)
+                            : const Color(0xFFE8E6E0)),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
             );
           }
           final index = i ~/ 2;
-          final done = index < active;
-          final current = index == active;
           return _StageNode(
             stage: _stages[index],
-            done: done,
-            current: current,
+            done: index < active,
+            current: index == active,
           );
         }),
       ),
@@ -440,7 +459,6 @@ class _StageNode extends StatelessWidget {
   final _Stage stage;
   final bool done;
   final bool current;
-
   const _StageNode({
     required this.stage,
     required this.done,
@@ -449,13 +467,20 @@ class _StageNode extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color bg = done || current
-        ? const Color(0xFF2E5BFF)
-        : const Color(0xFFF0EEE9);
-    final Color fg = done || current ? Colors.white : const Color(0xFFBBBBBB);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color bg = (done || current)
+        ? const Color(0xFF246BFD)
+        : (isDark ? const Color(0xFF262A3A) : const Color(0xFFF0EEE9));
+    final Color fg = (done || current)
+        ? Colors.white
+        : (isDark ? const Color(0xFF3A3F52) : const Color(0xFFBBBBBB));
+    final Color labelColor = current
+        ? const Color(0xFF246BFD)
+        : (done
+              ? (isDark ? Colors.white : const Color(0xFF1A1A1A))
+              : (isDark ? const Color(0xFF5A6478) : const Color(0xFFAAAAAA)));
 
     return Column(
-      mainAxisSize: MainAxisSize.min,
       children: [
         AnimatedContainer(
           duration: const Duration(milliseconds: 300),
@@ -467,7 +492,7 @@ class _StageNode extends StatelessWidget {
             boxShadow: current
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF2E5BFF).withOpacity(0.35),
+                      color: const Color(0xFF246BFD).withOpacity(0.35),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -482,17 +507,14 @@ class _StageNode extends StatelessWidget {
         ),
         const SizedBox(height: 8),
         Text(
-          stage.label,
+          stage.label.tr,
           style: TextStyle(
             fontSize: 11,
             fontWeight: current ? FontWeight.w700 : FontWeight.w400,
-            color: current
-                ? const Color(0xFF2E5BFF)
-                : done
-                ? const Color(0xFF1A1A1A)
-                : const Color(0xFFAAAAAA),
+            color: labelColor,
+            height: 1.4,
           ),
-        ),
+        ), // Localized
       ],
     );
   }
@@ -507,74 +529,70 @@ class _CtaButton extends StatelessWidget {
 
   _AppStatus get _resolved {
     final s = status.toLowerCase();
-    if (s.contains('accept') || s.contains('hired') || s.contains('offer')) {
+    if (s.contains('accept') || s.contains('hired') || s.contains('offer'))
       return _AppStatus.accepted;
-    }
-    if (s.contains('reject') ||
-        s.contains('declined') ||
-        s.contains('denied')) {
+    if (s.contains('reject') || s.contains('declined'))
       return _AppStatus.rejected;
-    }
     return _AppStatus.waiting;
   }
 
   @override
   Widget build(BuildContext context) {
-    final resolved = _resolved;
-
-    switch (resolved) {
+    switch (_resolved) {
       case _AppStatus.accepted:
         return _CtaContainer(
           gradientColors: const [Color(0xFF16A34A), Color(0xFF22C55E)],
           shadowColor: const Color(0xFF16A34A),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
-              SizedBox(width: 10),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+              const SizedBox(width: 10),
               Text(
-                'Congratulations — Accepted! 🎉',
-                style: TextStyle(
+                'congrats_accepted'.tr,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
-                  letterSpacing: 0.1,
+                  height: 1.4,
                 ),
               ),
             ],
           ),
         );
-
       case _AppStatus.rejected:
         return _CtaContainer(
           gradientColors: const [Color(0xFFDC2626), Color(0xFFEF4444)],
           shadowColor: const Color(0xFFDC2626),
-          child: const Row(
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.cancel_rounded, color: Colors.white, size: 20),
-              SizedBox(width: 10),
+              const Icon(Icons.cancel_rounded, color: Colors.white, size: 20),
+              const SizedBox(width: 10),
               Text(
-                'Application Not Selected',
-                style: TextStyle(
+                'app_not_selected'.tr,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
-                  letterSpacing: 0.1,
+                  height: 1.4,
                 ),
               ),
             ],
           ),
         );
-
       case _AppStatus.waiting:
         return _CtaContainer(
-          gradientColors: const [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
-          shadowColor: const Color(0xFF2E5BFF),
-          child: const Row(
+          gradientColors: const [Color(0xFF246BFD), Color(0xFF5B7FFF)],
+          shadowColor: const Color(0xFF246BFD),
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(
+              const SizedBox(
                 width: 16,
                 height: 16,
                 child: CircularProgressIndicator(
@@ -582,14 +600,14 @@ class _CtaButton extends StatelessWidget {
                   color: Colors.white,
                 ),
               ),
-              SizedBox(width: 10),
+              const SizedBox(width: 10),
               Text(
-                'Awaiting Response',
-                style: TextStyle(
+                'awaiting_response'.tr,
+                style: const TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
                   color: Colors.white,
-                  letterSpacing: 0.1,
+                  height: 1.4,
                 ),
               ),
             ],
@@ -603,18 +621,15 @@ class _CtaContainer extends StatelessWidget {
   final List<Color> gradientColors;
   final Color shadowColor;
   final Widget child;
-
   const _CtaContainer({
     required this.gradientColors,
     required this.shadowColor,
     required this.child,
   });
-
   @override
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 400),
-      curve: Curves.easeOut,
       height: 56,
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -625,9 +640,9 @@ class _CtaContainer extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: shadowColor.withOpacity(0.35),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: shadowColor.withOpacity(0.25),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
           ),
         ],
       ),

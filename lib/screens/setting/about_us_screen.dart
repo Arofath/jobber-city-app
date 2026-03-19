@@ -1,96 +1,124 @@
 // lib/screens/about_us_screen.dart
+//
+// ╔══════════════════════════════════════════════════════════╗
+// ║  ABOUT US — Editorial Magazine Aesthetic                 ║
+// ║  • Bold oversized typography                             ║
+// ║  • Asymmetric card layout with accent numbering          ║
+// ║  • Full dark / light adaptive design tokens              ║
+// ║  • Staggered entrance animations                         ║
+// ║  • Expandable developer bios                             ║
+// ╚══════════════════════════════════════════════════════════╝
 
 import 'package:flutter/material.dart';
 
-// ── Data model ────────────────────────────────────────────────
-class _Developer {
+// ─── Developer Data ───────────────────────────────────────────
+class _Dev {
   final String name;
   final String role;
-  final String imagePath;
+  final String initials;
   final String bio;
-  final List<_Skill> skills;
+  final String index; // "01", "02" …
+  final Color accent;
+  final List<String> skills;
   final String? github;
   final String? linkedin;
 
-  const _Developer({
+  const _Dev({
     required this.name,
     required this.role,
-    required this.imagePath,
+    required this.initials,
     required this.bio,
+    required this.index,
+    required this.accent,
     required this.skills,
     this.github,
     this.linkedin,
   });
 }
 
-class _Skill {
-  final String label;
-  final Color color;
-  const _Skill(this.label, this.color);
-}
-
-// ── Sample data (replace imagePath with your actual assets) ───
-const _developers = [
-  _Developer(
+const List<_Dev> _team = [
+  _Dev(
+    index: '01',
     name: 'Seat Satya',
-    role: 'Team Leader Flutter Developer',
-    imagePath: 'assets/images/dev1.png',
+    role: 'Team Lead · Flutter',
+    initials: 'SS',
+    accent: Color(0xFF4F7CFF),
     bio:
-        'Passionate about crafting smooth, pixel-perfect mobile experiences. 4+ years building cross-platform apps.',
-    skills: [
-      _Skill('Flutter', Color(0xFF54C5F8)),
-      _Skill('Slides', Color(0xFF00B4AB)),
-      _Skill('Cut Video', Color(0xFFFFA000)),
-      _Skill('Design', Color(0xFFFFA000)),
-    ],
+        'Passionate about pixel-perfect mobile experiences. 4+ years architecting cross-platform apps that delight users.',
+    skills: ['Flutter', 'Dart', 'Design', 'Video'],
     github: 'github.com/sopheak',
     linkedin: 'linkedin.com/in/sopheak',
   ),
-  _Developer(
+  _Dev(
+    index: '02',
     name: 'Sles Rofath',
-    role: 'Member Team, Flutter Developer',
-    imagePath: 'assets/images/dev2.png',
+    role: 'UI/UX · Flutter',
+    initials: 'SR',
+    accent: Color(0xFFBF5AF2),
     bio:
-        'Turning complex problems into elegant, user-centric interfaces. Believer in design that feels invisible.',
-    skills: [
-      _Skill('Figma', Color(0xFFF24E1E)),
-      _Skill('Prototyping', Color(0xFF9B59B6)),
-      _Skill('Research', Color(0xFF2ECC71)),
-    ],
+        'Turning complex problems into invisible, elegant interfaces. Design should feel effortless — never forced.',
+    skills: ['Figma', 'Prototyping', 'Research', 'Flutter'],
     github: 'github.com/darapich',
     linkedin: 'linkedin.com/in/darapich',
   ),
-  _Developer(
+  _Dev(
+    index: '03',
     name: 'Lim Devith',
-    role: 'Member Team, Flutter Developer',
-    imagePath: 'assets/images/dev3.png',
+    role: 'Backend · Flutter',
+    initials: 'LD',
+    accent: Color(0xFF32D74B),
     bio:
-        'Building the invisible foundations that power great apps. API architect and performance enthusiast.',
-    skills: [
-      _Skill('Node.js', Color(0xFF68A063)),
-      _Skill('PostgreSQL', Color(0xFF336791)),
-      _Skill('REST API', Color(0xFFE74C3C)),
-    ],
+        'Building the invisible foundations that power great apps. API architect obsessed with clean code and performance.',
+    skills: ['Node.js', 'PostgreSQL', 'REST API', 'Firebase'],
     github: 'github.com/monysok',
     linkedin: 'linkedin.com/in/monysok',
   ),
-  _Developer(
+  _Dev(
+    index: '04',
     name: 'Lov KimSea',
-    role: 'Member Team, Flutter Developer',
-    imagePath: 'assets/images/dev3.png',
+    role: 'Security · Flutter',
+    initials: 'LK',
+    accent: Color(0xFFFF6B6B),
     bio:
-        'Building the invisible foundations that power great apps. API architect and performance enthusiast.',
-    skills: [
-      _Skill('Node.js', Color(0xFF68A063)),
-      _Skill('PostgreSQL', Color(0xFF336791)),
-      _Skill('REST API', Color(0xFFE74C3C)),
-    ],
-    github: 'github.com/monysok',
-    linkedin: 'linkedin.com/in/monysok',
+        'Security-first engineer who believes robust apps are built from the ground up, not bolted on at the end.',
+    skills: ['Security', 'Dart', 'Firebase', 'Testing'],
+    github: 'github.com/kimsea',
+    linkedin: 'linkedin.com/in/kimsea',
   ),
 ];
 
-// ═════════════════════════════════════════════════════════════
+// ─── Design Tokens ────────────────────────────────────────────
+class _C {
+  // Scaffold
+  static const lBg = Color(0xFFF7F8FC);
+  static const dBg = Color(0xFF060709);
+
+  // Surface
+  static const lSurface = Colors.white;
+  static const dSurface = Color(0xFF0F1014);
+
+  // Surface elevated
+  static const lSurfaceEl = Color(0xFFF0F1F7);
+  static const dSurfaceEl = Color(0xFF16181E);
+
+  // Text
+  static const lInk = Color(0xFF080A14);
+  static const dInk = Color(0xFFF0F2FF);
+  static const lSub = Color(0xFF6B7280);
+  static const dSub = Color(0xFF7A839E);
+  static const lGhost = Color(0xFFB0B8CC);
+  static const dGhost = Color(0xFF3A3F52);
+
+  // Border
+  static const lLine = Color(0xFFE4E8F0);
+  static const dLine = Color(0xFF1C1F2A);
+
+  // Number accent (editorial)
+  static const lNum = Color(0xFFDDE2F0);
+  static const dNum = Color(0xFF1A1D28);
+}
+
+// ─── Screen ───────────────────────────────────────────────────
 class AboutUsScreen extends StatefulWidget {
   const AboutUsScreen({super.key});
 
@@ -100,161 +128,137 @@ class AboutUsScreen extends StatefulWidget {
 
 class _AboutUsScreenState extends State<AboutUsScreen>
     with TickerProviderStateMixin {
-  late AnimationController _heroCtrl;
-  late Animation<double> _heroFade;
-  late Animation<Offset> _heroSlide;
-
-  final List<AnimationController> _cardCtrls = [];
-  final List<Animation<double>> _cardFades = [];
-  final List<Animation<Offset>> _cardSlides = [];
-
-  // ── Design tokens ─────────────────────────────────────────
-  static const Color _bg = Colors.white;
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _cardBg = Color(0xFFFAFAFA);
+  late final AnimationController _masterCtrl;
+  final List<AnimationController> _itemCtrls = [];
 
   @override
   void initState() {
     super.initState();
 
-    // Hero animation
-    _heroCtrl = AnimationController(
+    _masterCtrl = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 700),
+      duration: const Duration(milliseconds: 900),
     )..forward();
-    _heroFade = CurvedAnimation(parent: _heroCtrl, curve: Curves.easeOut);
-    _heroSlide = Tween<Offset>(
-      begin: const Offset(0, 0.04),
-      end: Offset.zero,
-    ).animate(CurvedAnimation(parent: _heroCtrl, curve: Curves.easeOut));
 
-    // Card animations with staggered delays
-    for (int i = 0; i < _developers.length; i++) {
-      final ctrl = AnimationController(
+    for (int i = 0; i < _team.length + 3; i++) {
+      final c = AnimationController(
         vsync: this,
-        duration: const Duration(milliseconds: 500),
+        duration: const Duration(milliseconds: 550),
       );
-      _cardCtrls.add(ctrl);
-      _cardFades.add(CurvedAnimation(parent: ctrl, curve: Curves.easeOut));
-      _cardSlides.add(
-        Tween<Offset>(
-          begin: const Offset(0, 0.06),
-          end: Offset.zero,
-        ).animate(CurvedAnimation(parent: ctrl, curve: Curves.easeOut)),
-      );
-
-      Future.delayed(Duration(milliseconds: 350 + i * 130), () {
-        if (mounted) ctrl.forward();
+      _itemCtrls.add(c);
+      Future.delayed(Duration(milliseconds: 300 + i * 90), () {
+        if (mounted) c.forward();
       });
     }
   }
 
   @override
   void dispose() {
-    _heroCtrl.dispose();
-    for (final c in _cardCtrls) {
+    _masterCtrl.dispose();
+    for (final c in _itemCtrls) {
       c.dispose();
     }
     super.dispose();
   }
 
+  Widget _reveal(int idx, Widget child) {
+    if (idx >= _itemCtrls.length) return child;
+    final ctrl = _itemCtrls[idx];
+    return FadeTransition(
+      opacity: CurvedAnimation(parent: ctrl, curve: Curves.easeOut),
+      child: SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.055),
+          end: Offset.zero,
+        ).animate(CurvedAnimation(parent: ctrl, curve: Curves.easeOutCubic)),
+        child: child,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = isDark ? _C.dBg : _C.lBg;
+    final ink = isDark ? _C.dInk : _C.lInk;
+
     return Scaffold(
-      backgroundColor: _bg,
-      appBar: _buildAppBar(context),
+      backgroundColor: bg,
+      extendBodyBehindAppBar: true,
+      appBar: _buildAppBar(context, isDark, ink),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Hero Section ─────────────────────────────
-            FadeTransition(
-              opacity: _heroFade,
-              child: SlideTransition(
-                position: _heroSlide,
-                child: _HeroSection(),
+            // ── 1. Hero ─────────────────────────────────────
+            _reveal(0, _HeroSection(isDark: isDark, ctrl: _masterCtrl)),
+
+            // ── 2. "Our Team" label ──────────────────────────
+            _reveal(1, _TeamLabel(isDark: isDark)),
+
+            const SizedBox(height: 8),
+
+            // ── 3. Developer cards ───────────────────────────
+            ...List.generate(
+              _team.length,
+              (i) => _reveal(
+                i + 2,
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
+                  child: _DevCard(dev: _team[i], isDark: isDark),
+                ),
               ),
             ),
 
-            const SizedBox(height: 32),
+            const SizedBox(height: 24),
 
-            // ── Team Label ───────────────────────────────
-            FadeTransition(
-              opacity: _heroFade,
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24),
-                child: _TeamLabel(),
-              ),
-            ),
+            // ── 4. Footer ────────────────────────────────────
+            _reveal(_team.length + 2, _FooterSection(isDark: isDark)),
 
-            const SizedBox(height: 16),
-
-            // ── Developer Cards ──────────────────────────
-            ...List.generate(_developers.length, (i) {
-              return Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 8,
-                ),
-                child: FadeTransition(
-                  opacity: _cardFades[i],
-                  child: SlideTransition(
-                    position: _cardSlides[i],
-                    child: _DeveloperCard(dev: _developers[i]),
-                  ),
-                ),
-              );
-            }),
-
-            const SizedBox(height: 32),
-
-            // ── App Info Footer ──────────────────────────
-            FadeTransition(opacity: _heroFade, child: _AppInfoFooter()),
-
-            const SizedBox(height: 48),
+            const SizedBox(height: 64),
           ],
         ),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context,
+    bool isDark,
+    Color ink,
+  ) {
     return AppBar(
-      backgroundColor: _bg,
+      backgroundColor: Colors.transparent,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
-      leading: GestureDetector(
-        onTap: () => Navigator.of(context).pop(),
-        child: Container(
-          margin: const EdgeInsets.only(left: 16),
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(
-            color: _cardBg,
-            borderRadius: BorderRadius.circular(12),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withOpacity(0.06),
-                blurRadius: 10,
-                offset: const Offset(0, 2),
+      leading: Padding(
+        padding: const EdgeInsets.only(left: 16),
+        child: GestureDetector(
+          onTap: () => Navigator.pop(context),
+          child: Container(
+            margin: const EdgeInsets.symmetric(vertical: 10),
+            decoration: BoxDecoration(
+              color: isDark
+                  ? Colors.white.withOpacity(0.06)
+                  : Colors.black.withOpacity(0.045),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(
+                color: isDark ? _C.dLine : _C.lLine,
+                width: 0.75,
               ),
-            ],
-          ),
-          child: const Icon(
-            Icons.arrow_back_ios_new_rounded,
-            size: 16,
-            color: _ink,
+            ),
+            child: Icon(Icons.arrow_back_ios_new_rounded, size: 14, color: ink),
           ),
         ),
       ),
-      title: const Text(
+      title: Text(
         'About Us',
         style: TextStyle(
-          fontSize: 17,
-          fontWeight: FontWeight.w600,
-          color: _ink,
-          letterSpacing: -0.2,
+          fontSize: 16,
+          fontWeight: FontWeight.w700,
+          color: ink,
+          letterSpacing: -0.3,
         ),
       ),
       centerTitle: true,
@@ -262,111 +266,127 @@ class _AboutUsScreenState extends State<AboutUsScreen>
   }
 }
 
-// ── Hero Section ──────────────────────────────────────────────
+// ─── Hero Section ─────────────────────────────────────────────
 class _HeroSection extends StatelessWidget {
+  final bool isDark;
+  final AnimationController ctrl;
+  const _HeroSection({required this.isDark, required this.ctrl});
+
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1A3A8F), Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(28),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2E5BFF).withOpacity(0.35),
-            blurRadius: 28,
-            offset: const Offset(0, 10),
-          ),
-        ],
-      ),
+    return SizedBox(
+      height: 380,
       child: Stack(
         children: [
-          // Decorative circles
-          Positioned(
-            top: -30,
-            right: -20,
+          // ── Full bleed dark panel ──
+          Positioned.fill(
             child: Container(
-              width: 130,
-              height: 130,
               decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.06),
+                color: isDark
+                    ? const Color(0xFF0B0D14)
+                    : const Color(0xFF080F38),
               ),
+              child: CustomPaint(painter: _GridPainter()),
+            ),
+          ),
+
+          // ── Colour blobs ──
+          Positioned(
+            top: -80,
+            right: -60,
+            child: _Blob(
+              color: const Color(0xFF4F7CFF),
+              size: 280,
+              opacity: 0.18,
             ),
           ),
           Positioned(
-            bottom: -20,
-            left: 40,
-            child: Container(
-              width: 90,
-              height: 90,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.05),
-              ),
+            bottom: -50,
+            left: -30,
+            child: _Blob(
+              color: const Color(0xFFBF5AF2),
+              size: 200,
+              opacity: 0.14,
             ),
           ),
-          // Content
+          Positioned(
+            top: 120,
+            left: 80,
+            child: _Blob(
+              color: const Color(0xFF32D74B),
+              size: 90,
+              opacity: 0.09,
+            ),
+          ),
+
+          // ── Content ──
           Padding(
-            padding: const EdgeInsets.fromLTRB(28, 32, 28, 32),
+            padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
             child: Column(
+              mainAxisAlignment: MainAxisAlignment.end,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 6,
-                  ),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(20),
-                  ),
-                  child: const Text(
-                    '👋  Meet the team',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: Colors.white,
-                      fontWeight: FontWeight.w600,
-                      letterSpacing: 0.3,
+                // Eyebrow
+                Row(
+                  children: [
+                    Container(
+                      width: 6,
+                      height: 6,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFF4F7CFF),
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'JOBBER CITY · TEAM',
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF4F7CFF),
+                        letterSpacing: 2.0,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 16),
+
+                const SizedBox(height: 14),
+
+                // Big headline
                 const Text(
-                  'Built with\nPassion & Code',
+                  'We build\nthings that\nmatter.',
                   style: TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w800,
+                    fontSize: 46,
+                    fontWeight: FontWeight.w900,
                     color: Colors.white,
-                    height: 1.15,
-                    letterSpacing: -0.8,
+                    height: 1.0,
+                    letterSpacing: -2.0,
                   ),
                 ),
-                const SizedBox(height: 12),
+
+                const SizedBox(height: 20),
+
+                // Sub
                 Text(
-                  'Jobber City is crafted by a small, dedicated team from Cambodia — on a mission to connect talent with opportunity.',
+                  'A small, dedicated team from Cambodia\nconnecting talent with opportunity.',
                   style: TextStyle(
                     fontSize: 14,
-                    color: Colors.white.withOpacity(0.80),
-                    height: 1.55,
+                    color: Colors.white.withOpacity(0.55),
+                    height: 1.6,
+                    letterSpacing: 0.1,
                   ),
                 ),
-                const SizedBox(height: 22),
+
+                const SizedBox(height: 28),
+
                 // Stats row
                 Row(
                   children: [
-                    _StatPill(
-                      value: '${_developers.length}',
-                      label: 'Developers',
-                    ),
-                    const SizedBox(width: 10),
-                    const _StatPill(value: '1', label: 'App'),
-                    const SizedBox(width: 10),
-                    const _StatPill(value: '∞', label: 'Coffee ☕'),
+                    _HeroStat(value: '${_team.length}', label: 'developers'),
+                    _HeroDivider(),
+                    const _HeroStat(value: '1', label: 'product'),
+                    _HeroDivider(),
+                    const _HeroStat(value: 'KH', label: 'cambodia'),
                   ],
                 ),
               ],
@@ -378,68 +398,51 @@ class _HeroSection extends StatelessWidget {
   }
 }
 
-class _StatPill extends StatelessWidget {
-  final String value;
-  final String label;
-  const _StatPill({required this.value, required this.label});
+class _Blob extends StatelessWidget {
+  final Color color;
+  final double size;
+  final double opacity;
+  const _Blob({required this.color, required this.size, required this.opacity});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      width: size,
+      height: size,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
-            ),
-          ),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              color: Colors.white.withOpacity(0.75),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-        ],
+        shape: BoxShape.circle,
+        color: color.withOpacity(opacity),
       ),
     );
   }
 }
 
-// ── Team Label ────────────────────────────────────────────────
-class _TeamLabel extends StatelessWidget {
-  const _TeamLabel();
+class _HeroStat extends StatelessWidget {
+  final String value;
+  final String label;
+  const _HeroStat({required this.value, required this.label});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 4,
-          height: 18,
-          decoration: BoxDecoration(
-            color: const Color(0xFF2E5BFF),
-            borderRadius: BorderRadius.circular(2),
+        Text(
+          value,
+          style: const TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w900,
+            color: Colors.white,
+            letterSpacing: -0.8,
           ),
         ),
-        const SizedBox(width: 10),
-        const Text(
-          'Our Developers',
+        Text(
+          label,
           style: TextStyle(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF0F0F0F),
-            letterSpacing: -0.3,
+            fontSize: 10,
+            fontWeight: FontWeight.w600,
+            color: Colors.white.withOpacity(0.45),
+            letterSpacing: 1.2,
           ),
         ),
       ],
@@ -447,278 +450,437 @@ class _TeamLabel extends StatelessWidget {
   }
 }
 
-// ── Developer Card ────────────────────────────────────────────
-class _DeveloperCard extends StatefulWidget {
-  final _Developer dev;
-  const _DeveloperCard({required this.dev});
-
+class _HeroDivider extends StatelessWidget {
   @override
-  State<_DeveloperCard> createState() => _DeveloperCardState();
+  Widget build(BuildContext context) {
+    return Container(
+      height: 28,
+      width: 0.5,
+      margin: const EdgeInsets.symmetric(horizontal: 20),
+      color: Colors.white.withOpacity(0.15),
+    );
+  }
 }
 
-class _DeveloperCardState extends State<_DeveloperCard> {
-  bool _expanded = false;
+class _GridPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final p = Paint()
+      ..color = Colors.white.withOpacity(0.035)
+      ..strokeWidth = 0.5;
+    const s = 40.0;
+    for (double x = 0; x < size.width; x += s) {
+      canvas.drawLine(Offset(x, 0), Offset(x, size.height), p);
+    }
+    for (double y = 0; y < size.height; y += s) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), p);
+    }
+    // Diagonal accent lines
+    final dp = Paint()
+      ..color = Colors.white.withOpacity(0.02)
+      ..strokeWidth = 0.4;
+    for (double x = -size.height; x < size.width + size.height; x += s * 3) {
+      canvas.drawLine(Offset(x, 0), Offset(x + size.height, size.height), dp);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_) => false;
+}
+
+// ─── Team Label ───────────────────────────────────────────────
+class _TeamLabel extends StatelessWidget {
+  final bool isDark;
+  const _TeamLabel({required this.isDark});
 
   @override
   Widget build(BuildContext context) {
-    final dev = widget.dev;
+    final ink = isDark ? _C.dInk : _C.lInk;
+    final ghost = isDark ? _C.dGhost : _C.lGhost;
 
-    return AnimatedContainer(
-      duration: const Duration(milliseconds: 320),
-      curve: Curves.easeInOut,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(24),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.07),
-            blurRadius: 20,
-            offset: const Offset(0, 6),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 36, 20, 16),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
+        children: [
+          Text(
+            'Our Team',
+            style: TextStyle(
+              fontSize: 24,
+              fontWeight: FontWeight.w800,
+              color: ink,
+              letterSpacing: -0.8,
+            ),
+          ),
+          const Spacer(),
+          Text(
+            '${_team.length} members',
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w600,
+              color: ghost,
+              letterSpacing: 0.3,
+            ),
           ),
         ],
-        border: Border.all(
-          color: _expanded
-              ? const Color(0xFF2E5BFF).withOpacity(0.25)
-              : Colors.transparent,
-          width: 1.5,
-        ),
       ),
-      child: Column(
-        children: [
-          // ── Main row ──────────────────────────────────
-          GestureDetector(
-            onTap: () => setState(() => _expanded = !_expanded),
-            behavior: HitTestBehavior.opaque,
-            child: Padding(
-              padding: const EdgeInsets.all(18),
+    );
+  }
+}
+
+// ─── Developer Card ───────────────────────────────────────────
+class _DevCard extends StatefulWidget {
+  final _Dev dev;
+  final bool isDark;
+  const _DevCard({required this.dev, required this.isDark});
+
+  @override
+  State<_DevCard> createState() => _DevCardState();
+}
+
+class _DevCardState extends State<_DevCard>
+    with SingleTickerProviderStateMixin {
+  bool _open = false;
+  late final AnimationController _ac;
+  late final Animation<double> _expandAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _ac = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 350),
+    );
+    _expandAnim = CurvedAnimation(parent: _ac, curve: Curves.easeOutCubic);
+  }
+
+  @override
+  void dispose() {
+    _ac.dispose();
+    super.dispose();
+  }
+
+  void _toggle() {
+    setState(() => _open = !_open);
+    _open ? _ac.forward() : _ac.reverse();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.dev;
+    final isDark = widget.isDark;
+
+    final surface = isDark ? _C.dSurface : _C.lSurface;
+    final line = isDark ? _C.dLine : _C.lLine;
+    final ink = isDark ? _C.dInk : _C.lInk;
+    final sub = isDark ? _C.dSub : _C.lSub;
+    final numBg = isDark ? _C.dNum : _C.lNum;
+
+    return GestureDetector(
+      onTap: _toggle,
+      behavior: HitTestBehavior.opaque,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 300),
+        margin: const EdgeInsets.only(bottom: 10),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: _open ? d.accent.withOpacity(0.4) : line,
+            width: _open ? 1.0 : 0.75,
+          ),
+          boxShadow: _open
+              ? [
+                  BoxShadow(
+                    color: d.accent.withOpacity(isDark ? 0.15 : 0.08),
+                    blurRadius: 28,
+                    offset: const Offset(0, 8),
+                  ),
+                ]
+              : [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
+                    blurRadius: 12,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+        ),
+        child: Column(
+          children: [
+            // ── Header ──────────────────────────────────────
+            Padding(
+              padding: const EdgeInsets.all(16),
               child: Row(
                 children: [
+                  // Index number (editorial)
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(
+                      color: numBg,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                    child: Center(
+                      child: Text(
+                        d.index,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w800,
+                          color: isDark ? _C.dSub : _C.lSub,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 14),
+
                   // Avatar
-                  _DevAvatar(imagePath: dev.imagePath, name: dev.name),
-                  const SizedBox(width: 16),
-                  // Name & role
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(14),
+                      color: d.accent.withOpacity(isDark ? 0.18 : 0.12),
+                      border: Border.all(
+                        color: d.accent.withOpacity(0.3),
+                        width: 1,
+                      ),
+                    ),
+                    child: Center(
+                      child: Text(
+                        d.initials,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w800,
+                          color: d.accent,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  const SizedBox(width: 14),
+
+                  // Name + role
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          dev.name,
-                          style: const TextStyle(
-                            fontSize: 16,
+                          d.name,
+                          style: TextStyle(
+                            fontSize: 15,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F0F0F),
-                            letterSpacing: -0.2,
+                            color: ink,
+                            letterSpacing: -0.3,
                           ),
                         ),
                         const SizedBox(height: 3),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
+                        Text(
+                          d.role,
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: sub,
+                            fontWeight: FontWeight.w500,
                           ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            dev.role,
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFF2E5BFF),
-                              letterSpacing: 0.1,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 10),
-                        // Skill chips
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 4,
-                          children: dev.skills
-                              .map((s) => _SkillChip(skill: s))
-                              .toList(),
                         ),
                       ],
                     ),
                   ),
-                  // Expand icon
+
+                  // Skills mini dots (collapsed state)
+                  if (!_open)
+                    Row(
+                      children: d.skills
+                          .take(3)
+                          .map(
+                            (s) => Container(
+                              width: 6,
+                              height: 6,
+                              margin: const EdgeInsets.only(left: 4),
+                              decoration: BoxDecoration(
+                                color: d.accent.withOpacity(isDark ? 0.6 : 0.5),
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+
+                  const SizedBox(width: 10),
+
+                  // Arrow
                   AnimatedRotation(
-                    turns: _expanded ? 0.5 : 0,
-                    duration: const Duration(milliseconds: 300),
+                    turns: _open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 320),
+                    curve: Curves.easeOutCubic,
                     child: Container(
-                      width: 30,
-                      height: 30,
+                      width: 28,
+                      height: 28,
                       decoration: BoxDecoration(
-                        color: _expanded
-                            ? const Color(0xFF2E5BFF)
-                            : const Color(0xFFF2F2F2),
+                        color: _open
+                            ? d.accent
+                            : (isDark
+                                  ? Colors.white.withOpacity(0.07)
+                                  : Colors.black.withOpacity(0.04)),
                         shape: BoxShape.circle,
+                        border: _open
+                            ? null
+                            : Border.all(color: line, width: 0.75),
                       ),
                       child: Icon(
-                        Icons.keyboard_arrow_down_rounded,
-                        size: 18,
-                        color: _expanded
+                        Icons.expand_more_rounded,
+                        size: 16,
+                        color: _open
                             ? Colors.white
-                            : const Color(0xFF8A8A8A),
+                            : (isDark ? _C.dSub : _C.lSub),
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-          ),
 
-          // ── Expanded details ──────────────────────────
-          AnimatedCrossFade(
-            firstChild: const SizedBox(width: double.infinity),
-            secondChild: _ExpandedDetail(dev: dev),
-            crossFadeState: _expanded
-                ? CrossFadeState.showSecond
-                : CrossFadeState.showFirst,
-            duration: const Duration(milliseconds: 300),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-// ── Developer Avatar ──────────────────────────────────────────
-class _DevAvatar extends StatelessWidget {
-  final String imagePath;
-  final String name;
-  const _DevAvatar({required this.imagePath, required this.name});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 70,
-      height: 70,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        gradient: const LinearGradient(
-          colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: const Color(0xFF2E5BFF).withOpacity(0.3),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: Image.asset(
-          imagePath,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Center(
-            child: Text(
-              name.isNotEmpty ? name[0].toUpperCase() : '?',
-              style: const TextStyle(
-                fontSize: 26,
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
+            // ── Expanded detail ──────────────────────────────
+            SizeTransition(
+              sizeFactor: _expandAnim,
+              child: FadeTransition(
+                opacity: _expandAnim,
+                child: _DevDetail(dev: d, isDark: isDark),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-// ── Skill Chip ────────────────────────────────────────────────
-class _SkillChip extends StatelessWidget {
-  final _Skill skill;
-  const _SkillChip({required this.skill});
+// ─── Developer Detail (expanded) ──────────────────────────────
+class _DevDetail extends StatelessWidget {
+  final _Dev dev;
+  final bool isDark;
+  const _DevDetail({required this.dev, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: skill.color.withOpacity(0.10),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 6,
-            height: 6,
-            decoration: BoxDecoration(
-              color: skill.color,
-              shape: BoxShape.circle,
-            ),
-          ),
-          const SizedBox(width: 4),
-          Text(
-            skill.label,
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w600,
-              color: skill.color,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
+    final line = isDark ? _C.dLine : _C.lLine;
+    final sub = isDark ? _C.dSub : _C.lSub;
+    final surfEl = isDark ? _C.dSurfaceEl : _C.lSurfaceEl;
 
-// ── Expanded Detail ───────────────────────────────────────────
-class _ExpandedDetail extends StatelessWidget {
-  final _Developer dev;
-  const _ExpandedDetail({required this.dev});
-
-  @override
-  Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        // Divider with accent glow
         Container(
-          height: 1,
-          margin: const EdgeInsets.symmetric(horizontal: 18),
-          color: const Color(0xFFEEEEEE),
+          height: 0.75,
+          margin: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Colors.transparent,
+                dev.accent.withOpacity(0.4),
+                Colors.transparent,
+              ],
+            ),
+          ),
         ),
+
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Bio
-              Text(
-                dev.bio,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  color: Color(0xFF555555),
-                  height: 1.6,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // Vertical accent bar
+                  Container(
+                    width: 3,
+                    height: 70,
+                    decoration: BoxDecoration(
+                      color: dev.accent,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(
+                      dev.bio,
+                      style: TextStyle(fontSize: 13.5, color: sub, height: 1.7),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 16),
-              // Social links
+
+              const SizedBox(height: 18),
+
+              // Skills grid
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: dev.skills
+                    .map(
+                      (s) => Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 11,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: dev.accent.withOpacity(isDark ? 0.12 : 0.08),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: dev.accent.withOpacity(isDark ? 0.3 : 0.2),
+                            width: 0.75,
+                          ),
+                        ),
+                        child: Text(
+                          s,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: dev.accent,
+                          ),
+                        ),
+                      ),
+                    )
+                    .toList(),
+              ),
+
+              const SizedBox(height: 18),
+
+              // Social row
               if (dev.github != null || dev.linkedin != null)
                 Row(
                   children: [
                     if (dev.github != null)
-                      _SocialButton(
-                        icon: Icons.code_rounded,
-                        label: 'GitHub',
-                        color: const Color(0xFF24292E),
-                        url: dev.github!,
+                      Expanded(
+                        child: _SocialTile(
+                          icon: Icons.code_rounded,
+                          label: 'GitHub',
+                          accent: isDark
+                              ? const Color(0xFFE0E6FF)
+                              : const Color(0xFF1A1F2E),
+                          bg: surfEl,
+                          border: line,
+                        ),
                       ),
                     if (dev.github != null && dev.linkedin != null)
                       const SizedBox(width: 10),
                     if (dev.linkedin != null)
-                      _SocialButton(
-                        icon: Icons.work_outline_rounded,
-                        label: 'LinkedIn',
-                        color: const Color(0xFF0A66C2),
-                        url: dev.linkedin!,
+                      Expanded(
+                        child: _SocialTile(
+                          icon: Icons.work_outline_rounded,
+                          label: 'LinkedIn',
+                          accent: const Color(0xFF0A66C2),
+                          bg: const Color(
+                            0xFF0A66C2,
+                          ).withOpacity(isDark ? 0.12 : 0.07),
+                          border: const Color(0xFF0A66C2).withOpacity(0.22),
+                        ),
                       ),
                   ],
                 ),
@@ -730,146 +892,40 @@ class _ExpandedDetail extends StatelessWidget {
   }
 }
 
-// ── Social Button ─────────────────────────────────────────────
-class _SocialButton extends StatelessWidget {
+class _SocialTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final Color color;
-  final String url;
-  const _SocialButton({
+  final Color accent;
+  final Color bg;
+  final Color border;
+  const _SocialTile({
     required this.icon,
     required this.label,
-    required this.color,
-    required this.url,
+    required this.accent,
+    required this.bg,
+    required this.border,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: () {
-        // Add url_launcher here: launchUrl(Uri.parse('https://$url'));
-      },
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withOpacity(0.15), width: 1),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 15, color: color),
-            const SizedBox(width: 6),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: color,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ── App Info Footer ───────────────────────────────────────────
-class _AppInfoFooter extends StatelessWidget {
-  @override
-  Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 20),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.symmetric(vertical: 11),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9),
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFEEEEEE), width: 1),
+        color: bg,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: border, width: 0.75),
       ),
-      child: Column(
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          // App icon placeholder
-          Container(
-            width: 64,
-            height: 64,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFF2E5BFF).withOpacity(0.3),
-                  blurRadius: 14,
-                  offset: const Offset(0, 5),
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.work_rounded,
-              color: Colors.white,
-              size: 30,
-            ),
-          ),
-          const SizedBox(height: 14),
-          const Text(
-            'Jobber City',
-            style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: Color(0xFF0F0F0F),
-              letterSpacing: -0.4,
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Text(
-            'Your Career Starts Here',
-            style: TextStyle(
-              fontSize: 13,
-              color: Color(0xFF8A8A8A),
-              fontWeight: FontWeight.w500,
-            ),
-          ),
-          const SizedBox(height: 20),
-          Container(height: 1, color: const Color(0xFFEEEEEE)),
-          const SizedBox(height: 20),
-          // Info rows
-          _InfoRow(
-            icon: Icons.info_outline_rounded,
-            label: 'Version',
-            value: '1.0.0',
-          ),
-          const SizedBox(height: 12),
-          _InfoRow(
-            icon: Icons.location_on_outlined,
-            label: 'Made in',
-            value: 'Cambodia 🇰🇭',
-          ),
-          const SizedBox(height: 12),
-          _InfoRow(
-            icon: Icons.email_outlined,
-            label: 'Contact',
-            value: 'hello@jobbercity.app',
-          ),
-          const SizedBox(height: 12),
-          _InfoRow(
-            icon: Icons.language_rounded,
-            label: 'Website',
-            value: 'www.jobbercity.app',
-          ),
-          const SizedBox(height: 20),
-          Container(height: 1, color: const Color(0xFFEEEEEE)),
-          const SizedBox(height: 16),
+          Icon(icon, size: 14, color: accent),
+          const SizedBox(width: 7),
           Text(
-            '© ${DateTime.now().year} Jobber City. All rights reserved.',
-            style: const TextStyle(
-              fontSize: 11,
-              color: Color(0xFFAAAAAA),
-              letterSpacing: 0.2,
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              fontWeight: FontWeight.w600,
+              color: accent,
             ),
           ),
         ],
@@ -878,40 +934,297 @@ class _AppInfoFooter extends StatelessWidget {
   }
 }
 
-class _InfoRow extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
-  const _InfoRow({
-    required this.icon,
-    required this.label,
-    required this.value,
-  });
+// ─── Footer ───────────────────────────────────────────────────
+class _FooterSection extends StatelessWidget {
+  final bool isDark;
+  const _FooterSection({required this.isDark});
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 16, color: const Color(0xFF8A8A8A)),
-        const SizedBox(width: 8),
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 13,
-            color: Color(0xFF8A8A8A),
-            fontWeight: FontWeight.w500,
+    final surface = isDark ? _C.dSurface : _C.lSurface;
+    final surfEl = isDark ? _C.dSurfaceEl : _C.lSurfaceEl;
+    final line = isDark ? _C.dLine : _C.lLine;
+    final ink = isDark ? _C.dInk : _C.lInk;
+    final sub = isDark ? _C.dSub : _C.lSub;
+    final ghost = isDark ? _C.dGhost : _C.lGhost;
+
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(
+        color: surface,
+        borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: line, width: 0.75),
+      ),
+      child: Column(
+        children: [
+          // ── Top strip: 4-colour ──
+          ClipRRect(
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+            child: SizedBox(
+              height: 4,
+              child: Row(
+                children: [
+                  Expanded(child: Container(color: const Color(0xFF4F7CFF))),
+                  Expanded(child: Container(color: const Color(0xFFBF5AF2))),
+                  Expanded(child: Container(color: const Color(0xFF32D74B))),
+                  Expanded(child: Container(color: const Color(0xFFFF6B6B))),
+                ],
+              ),
+            ),
           ),
-        ),
-        const Spacer(),
-        Text(
-          value,
-          style: const TextStyle(
-            fontSize: 13,
-            color: Color(0xFF0F0F0F),
-            fontWeight: FontWeight.w600,
+
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 30, 24, 30),
+            child: Column(
+              children: [
+                // App icon + name
+                Row(
+                  children: [
+                    Container(
+                      width: 56,
+                      height: 56,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF4F7CFF), Color(0xFFBF5AF2)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                      ),
+                      child: const Icon(
+                        Icons.work_rounded,
+                        color: Colors.white,
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Jobber City',
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w800,
+                            color: ink,
+                            letterSpacing: -0.6,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Your Career Starts Here',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: sub,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const Spacer(),
+                    // Version badge
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 5,
+                      ),
+                      decoration: BoxDecoration(
+                        color: surfEl,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: line, width: 0.75),
+                      ),
+                      child: Text(
+                        'v1.0.0',
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: FontWeight.w700,
+                          color: ghost,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 24),
+
+                // Info rows
+                _InfoBlock(isDark: isDark),
+
+                const SizedBox(height: 20),
+
+                // Made in Cambodia
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 13,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(
+                      0xFF4F7CFF,
+                    ).withOpacity(isDark ? 0.1 : 0.06),
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(
+                      color: const Color(0xFF4F7CFF).withOpacity(0.18),
+                      width: 0.75,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      const Text('🇰🇭', style: TextStyle(fontSize: 18)),
+                      const SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Made in Cambodia',
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              color: isDark
+                                  ? const Color(0xFF8AABFF)
+                                  : const Color(0xFF4F7CFF),
+                            ),
+                          ),
+                          const SizedBox(height: 1),
+                          Text(
+                            'Phnom Penh · 2024',
+                            style: TextStyle(
+                              fontSize: 11,
+                              color: sub,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Spacer(),
+                      Icon(
+                        Icons.favorite_rounded,
+                        size: 16,
+                        color: const Color(0xFFFF6B6B).withOpacity(0.8),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 22),
+
+                // Divider
+                Container(height: 0.75, color: line),
+                const SizedBox(height: 16),
+
+                Text(
+                  '© ${DateTime.now().year} Jobber City. All rights reserved.',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: ghost,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
+    );
+  }
+}
+
+// ─── Info Block ───────────────────────────────────────────────
+class _InfoBlock extends StatelessWidget {
+  final bool isDark;
+  const _InfoBlock({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    final surfEl = isDark ? _C.dSurfaceEl : _C.lSurfaceEl;
+    final line = isDark ? _C.dLine : _C.lLine;
+
+    final items = [
+      (
+        icon: Icons.tag_rounded,
+        label: 'Version',
+        value: '1.0.0',
+        accent: const Color(0xFF4F7CFF),
+      ),
+      (
+        icon: Icons.location_on_outlined,
+        label: 'Made in',
+        value: 'Cambodia 🇰🇭',
+        accent: const Color(0xFF32D74B),
+      ),
+      (
+        icon: Icons.alternate_email_rounded,
+        label: 'Contact',
+        value: 'hello@jobbercity.app',
+        accent: const Color(0xFFBF5AF2),
+      ),
+      (
+        icon: Icons.language_rounded,
+        label: 'Website',
+        value: 'jobbercity.app',
+        accent: const Color(0xFF32D74B),
+      ),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: surfEl,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: line, width: 0.75),
+      ),
+      child: Column(
+        children: List.generate(items.length, (i) {
+          final item = items[i];
+          final isLast = i == items.length - 1;
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 30,
+                      height: 30,
+                      decoration: BoxDecoration(
+                        color: item.accent.withOpacity(isDark ? 0.15 : 0.1),
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Icon(item.icon, size: 14, color: item.accent),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      item.label,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isDark ? _C.dSub : _C.lSub,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const Spacer(),
+                    Text(
+                      item.value,
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: isDark ? _C.dInk : _C.lInk,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              if (!isLast)
+                Container(
+                  height: 0.75,
+                  margin: const EdgeInsets.symmetric(horizontal: 14),
+                  color: line,
+                ),
+            ],
+          );
+        }),
+      ),
     );
   }
 }

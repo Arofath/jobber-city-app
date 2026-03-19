@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/volunteering_exper_theme_helper.dart';
 
 class VolunteeringExperScreen extends StatefulWidget {
   const VolunteeringExperScreen({super.key});
@@ -10,21 +12,13 @@ class VolunteeringExperScreen extends StatefulWidget {
 }
 
 class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
-  String? selectedEducationalAttainment;
   final TextEditingController _courseController = TextEditingController();
   final TextEditingController _roleController = TextEditingController();
   final TextEditingController _schoolController = TextEditingController();
   final TextEditingController _fromDateController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
-  final TextEditingController _gpaController = TextEditingController();
-  final TextEditingController _scaleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   final TextEditingController _websiteLinkController = TextEditingController();
-  String? selectedScale;
-  String? selectedAssociatedWith;
-
-  // ignore: unused_field
-  final bool _isGraduated = false;
 
   @override
   void dispose() {
@@ -33,8 +27,6 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
     _schoolController.dispose();
     _fromDateController.dispose();
     _toDateController.dispose();
-    _gpaController.dispose();
-    _scaleController.dispose();
     _descriptionController.dispose();
     _websiteLinkController.dispose();
     super.dispose();
@@ -47,31 +39,34 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
       _schoolController.clear();
       _fromDateController.clear();
       _toDateController.clear();
-      _gpaController.clear();
-      _scaleController.clear();
       _descriptionController.clear();
       _websiteLinkController.clear();
-      selectedScale = null;
-      selectedAssociatedWith = null;
     });
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: VolunteeringExperThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        backgroundColor: VolunteeringExperThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: VolunteeringExperThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Volunteering Experience',
+        title: Text(
+          'volunteer_title_screen'.tr, // ✅ Localized
           style: TextStyle(
-            color: Colors.black,
-            fontSize: 22,
+            color: VolunteeringExperThemeHelper.getTitleColor(isDark),
+            fontSize: 20,
             fontWeight: FontWeight.w600,
+            height: 1.3, // Vertical spacing for Khmer
           ),
         ),
         actions: [
@@ -90,53 +85,31 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Title',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: Colors.black54,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  _buildLabel('volunteer_label_title'.tr, isDark),
                   const SizedBox(height: 10),
-                  _buildTextField('Title', _courseController),
+                  _buildTextField(
+                    'volunteer_label_title'.tr,
+                    _courseController,
+                  ),
                   const SizedBox(height: 24),
-                  Text(
-                    'Organization',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: Colors.black54,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  _buildLabel('volunteer_label_org'.tr, isDark),
                   const SizedBox(height: 10),
-                  _buildTextField('Organization', _schoolController),
+                  _buildTextField('volunteer_label_org'.tr, _schoolController),
                   const SizedBox(height: 24),
-                  Text(
-                    'Role (Optional)',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: Colors.black54,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  _buildLabel('volunteer_label_role'.tr, isDark),
                   const SizedBox(height: 10),
-                  _buildTextField('Role (Optional)', _roleController),
+                  _buildTextField('volunteer_label_role'.tr, _roleController),
                   const SizedBox(height: 24),
                   _buildFromDateAndTo(),
                   const SizedBox(height: 24),
                   _buildDescription(),
                   const SizedBox(height: 24),
-                  Text(
-                    'Link to Organization Website (Optional)',
-                    style: const TextStyle(
-                      fontSize: 15,
-                      color: Colors.black54,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  _buildLabel('volunteer_label_link'.tr, isDark),
                   const SizedBox(height: 10),
-                  _buildTextField('URL Link', _websiteLinkController),
+                  _buildTextField(
+                    'volunteer_label_link'.tr,
+                    _websiteLinkController,
+                  ),
                 ],
               ),
             ),
@@ -147,56 +120,88 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
     );
   }
 
+  Widget _buildLabel(String text, bool isDark) {
+    return Text(
+      text,
+      style: TextStyle(
+        fontSize: 15,
+        color: VolunteeringExperThemeHelper.getSubtitleColor(isDark),
+        fontWeight: FontWeight.w600,
+        height: 1.4,
+      ),
+    );
+  }
+
   Widget _buildButton() {
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: VolunteeringExperThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
           elevation: 8,
-          shadowColor: Colors.blue.withOpacity(0.3),
+          shadowColor: VolunteeringExperThemeHelper.getAccentColor()
+              .withOpacity(0.3),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
         ),
-        onPressed: () {
-          // Save logic here
-        },
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        onPressed: () {},
+        child: Text(
+          "save_btn".tr, // ✅ Localized
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            height: 1.4,
+          ),
         ),
       ),
     );
   }
 
   Widget _buildDescription() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Description (Optional)',
-          style: TextStyle(
-            fontSize: 15,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        _buildLabel('volunteer_label_desc'.tr, isDark),
         const SizedBox(height: 8),
         TextField(
           controller: _descriptionController,
           maxLines: 8,
-          decoration: _inputDecoration(
-            'Description',
-          ).copyWith(hintText: 'Description...'),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: VolunteeringExperThemeHelper.getCardBg(isDark),
+            hintText: 'hint_desc'.tr, // ✅ Localized
+            hintStyle: TextStyle(
+              color: VolunteeringExperThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+              height: 1.4,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: VolunteeringExperThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+          ),
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
-            fontWeight: _descriptionController.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontWeight: FontWeight.w500,
+            color: VolunteeringExperThemeHelper.getBodyText(isDark),
+            height: 1.5,
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -204,13 +209,13 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
     );
   }
 
-  // ── From Date & To Date ─────────────────────────────────────────────────────
   Widget _buildFromDateAndTo() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         Expanded(
           child: _buildDateInputField(
-            label: 'From',
+            label: 'volunteer_label_from'.tr,
             controller: _fromDateController,
             enabled: true,
           ),
@@ -218,7 +223,7 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: _buildDateInputField(
-            label: 'To',
+            label: 'volunteer_label_to'.tr,
             controller: _toDateController,
             enabled: true,
           ),
@@ -232,17 +237,12 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
     required TextEditingController controller,
     required bool enabled,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          label,
-          style: const TextStyle(
-            fontSize: 15,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
+        _buildLabel(label, isDark),
         const SizedBox(height: 8),
         GestureDetector(
           onTap: enabled ? () => _selectDate(context, controller) : null,
@@ -251,16 +251,34 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
               controller: controller,
               enabled: enabled,
               readOnly: true,
-              decoration: _inputDecoration('MM YYYY').copyWith(
-                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
-                hintText: enabled ? 'MM YYYY' : 'Present',
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: VolunteeringExperThemeHelper.getCardBg(isDark),
+                hintText: 'hint_date'.tr, // ✅ Localized
+                hintStyle: TextStyle(
+                  color: VolunteeringExperThemeHelper.getHintColor(isDark),
+                  fontWeight: FontWeight.w400,
+                  fontSize: 15,
+                  height: 1.4,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                suffixIcon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: enabled
+                      ? VolunteeringExperThemeHelper.getBodyText(isDark)
+                      : VolunteeringExperThemeHelper.getHintColor(isDark),
+                ),
               ),
               style: TextStyle(
                 fontSize: 16,
-                color: enabled ? Colors.black87 : Colors.grey[600],
-                fontWeight: controller.text.isNotEmpty
-                    ? FontWeight.w600
-                    : FontWeight.normal,
+                fontWeight: FontWeight.w500,
+                color: enabled
+                    ? VolunteeringExperThemeHelper.getBodyText(isDark)
+                    : VolunteeringExperThemeHelper.getHintColor(isDark),
+                height: 1.4,
               ),
             ),
           ),
@@ -280,7 +298,7 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
       lastDate: DateTime(2030),
     );
 
-    if (picked != null && mounted) {
+    if (picked != null) {
       setState(() {
         controller.text = "${_monthName(picked.month)} ${picked.year}";
       });
@@ -305,46 +323,52 @@ class _VolunteeringExperScreenState extends State<VolunteeringExperScreen> {
     return months[month - 1];
   }
 
-  // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextField(
           controller: controller,
-          decoration: _inputDecoration(label),
+          cursorColor: VolunteeringExperThemeHelper.getAccentColor(),
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: VolunteeringExperThemeHelper.getBodyText(isDark),
+            height: 1.4,
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: VolunteeringExperThemeHelper.getCardBg(isDark),
+            hintText: 'hint_enter_field'.trParams({
+              'field': label,
+            }), // ✅ Localized Dynamic Hint
+            hintStyle: TextStyle(
+              color: VolunteeringExperThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+              height: 1.4,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: VolunteeringExperThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
           ),
           onChanged: (_) => setState(() {}),
         ),
       ],
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    // Remove "(Optional)" from hint text
-    String cleanLabel = label
-        .replaceAll('(Optional)', '')
-        .replaceAll(' (Optional)', '');
-    return InputDecoration(
-      hintText: "Enter ${cleanLabel.toLowerCase()}",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: Colors.grey,
-        fontWeight: FontWeight.w400,
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 }

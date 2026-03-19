@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 
 class InviteFriendsScreen extends StatefulWidget {
   const InviteFriendsScreen({super.key});
@@ -8,7 +9,7 @@ class InviteFriendsScreen extends StatefulWidget {
 }
 
 class _InviteFriendsScreenState extends State<InviteFriendsScreen> {
-  final List<bool> _isInvited = List.generate(25, (index) => false);
+  late List<bool> _isInvited;
 
   final List<Map<String, dynamic>> friends = [
     {
@@ -56,148 +57,94 @@ class _InviteFriendsScreenState extends State<InviteFriendsScreen> {
       'name': 'Lisa Anderson',
       'phone': '012-345-678',
     },
-    {
-      'image': 'assets/setting_image/profile_one.jpg',
-      'name': 'James Thomas',
-      'phone': '123-456-789',
-    },
-    {
-      'image': 'assets/setting_image/profile_two.jpg',
-      'name': 'Jennifer Jackson',
-      'phone': '234-567-890',
-    },
-    {
-      'image': 'assets/setting_image/profile_three.jpg',
-      'name': 'William White',
-      'phone': '345-678-901',
-    },
-    {
-      'image': 'assets/setting_image/profile_four.jpg',
-      'name': 'Patricia Harris',
-      'phone': '456-789-012',
-    },
-    {
-      'image': 'assets/setting_image/profile_five.jpg',
-      'name': 'Richard Martin',
-      'phone': '567-890-123',
-    },
-    {
-      'image': 'assets/setting_image/profile_six.jpg',
-      'name': 'Linda Thompson',
-      'phone': '678-901-234',
-    },
-    {
-      'image': 'assets/setting_image/profile_seven.jpg',
-      'name': 'Charles Garcia',
-      'phone': '789-012-345',
-    },
-    {
-      'image': 'assets/setting_image/profile_eight.jpg',
-      'name': 'Barbara Martinez',
-      'phone': '890-123-456',
-    },
-    {
-      'image': 'assets/setting_image/profile_nine.jpg',
-      'name': 'Joseph Robinson',
-      'phone': '901-234-567',
-    },
-    {
-      'image': 'assets/setting_image/profile_ten.jpg',
-      'name': 'Nancy Clark',
-      'phone': '012-345-678',
-    },
-    {
-      'image': 'assets/setting_image/profile_one.jpg',
-      'name': 'Thomas Rodriguez',
-      'phone': '123-456-789',
-    },
-    {
-      'image': 'assets/setting_image/profile_two.jpg',
-      'name': 'Betty Lewis',
-      'phone': '234-567-890',
-    },
-    {
-      'image': 'assets/setting_image/profile_three.jpg',
-      'name': 'Daniel Lee',
-      'phone': '345-678-901',
-    },
-    {
-      'image': 'assets/setting_image/profile_four.jpg',
-      'name': 'Helen Walker',
-      'phone': '456-789-012',
-    },
-    {
-      'image': 'assets/setting_image/profile_five.jpg',
-      'name': 'Matthew Hall',
-      'phone': '567-890-123',
-    },
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _isInvited = List.generate(friends.length, (index) => false);
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: Theme.of(context).iconTheme.color,
+            size: 28,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Invite Friends',
+        title: Text(
+          'invite_friends_title'.tr,
           style: TextStyle(
-            color: Colors.black,
-            fontSize: 22,
             fontWeight: FontWeight.w600,
+            fontSize: 20, // Adjusted for Khmer title fit
+            color: Theme.of(context).textTheme.titleLarge?.color,
           ),
         ),
       ),
       body: ListView.builder(
+        physics: const BouncingScrollPhysics(),
         itemCount: friends.length,
         itemBuilder: (context, index) {
           return Padding(
-            padding: const EdgeInsets.all(18.0),
+            padding: const EdgeInsets.symmetric(
+              horizontal: 18.0,
+              vertical: 12.0,
+            ),
             child: Row(
               children: [
                 CircleAvatar(
-                  radius: 29,
+                  radius: 28,
                   backgroundImage: AssetImage(friends[index]['image']),
                 ),
-                SizedBox(width: 20),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      friends[index]['name'],
-                      style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
+                const SizedBox(width: 15),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        friends[index]['name'],
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 5),
-                    Text(
-                      friends[index]['phone'],
-                      style: TextStyle(fontSize: 16),
-                    ),
-                  ],
+                      const SizedBox(height: 4),
+                      Text(
+                        friends[index]['phone'],
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-                Spacer(),
+                const SizedBox(width: 8),
+                // FIXED BUTTON WIDTH
                 SizedBox(
-                  height: 33,
-                  width: 105,
+                  height: 34,
+                  width: 115, // Increased width to fit "បានណែនាំ"
                   child: ElevatedButton(
                     style: ElevatedButton.styleFrom(
+                      elevation: 0,
+                      padding: EdgeInsets.zero, // Remove internal padding
                       backgroundColor: _isInvited[index]
                           ? Colors.white
                           : Colors.blue,
                       foregroundColor: _isInvited[index]
                           ? Colors.blue
                           : Colors.white,
-                      side: BorderSide(
-                        color: _isInvited[index]
-                            ? Colors.blue
-                            : Colors.transparent,
-                        width: 1,
+                      side: const BorderSide(color: Colors.blue, width: 1),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
                       ),
                     ),
                     onPressed: () {
@@ -205,7 +152,14 @@ class _InviteFriendsScreenState extends State<InviteFriendsScreen> {
                         _isInvited[index] = !_isInvited[index];
                       });
                     },
-                    child: Text(_isInvited[index] ? 'Invited' : 'Invite'),
+                    child: Text(
+                      _isInvited[index] ? 'invited'.tr : 'invite'.tr,
+                      style: const TextStyle(
+                        fontSize:
+                            12, // Slightly smaller font to fit longer Khmer words
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
               ],

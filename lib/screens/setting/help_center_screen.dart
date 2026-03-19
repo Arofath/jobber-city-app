@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
+import 'package:jobber_city_app/utils/theme/app_theme_config.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
-import 'package:jobber_city_app/utils/theme/theme_provider.dart';
 
 class HelpCenterScreen extends StatefulWidget {
   const HelpCenterScreen({super.key});
@@ -24,18 +24,21 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     ];
 
     // final List<Map<String, dynamic>> contactUs = [
-    //   {'Title': 'Customer Service', 'Icon': AssetsIcons.customerSupport},
-    //   {'Title': 'WhatsApp', 'Icon': AssetsIcons.whatsapp},
-    //   {'Title': 'Website', 'Icon': AssetsIcons.website},
-    //   {'Title': 'Facebook', 'Icon': AssetsIcons.facebook},
-    //   {'Title': 'Twitter', 'Icon': AssetsIcons.twitter},
-    //   {'Title': 'Instagram', 'Icon': AssetsIcons.instagram},
+    //   {'Title': 'Customer Service', 'Icon': AssetIcon.customerSupport},
+    //   {'Title': 'WhatsApp', 'Icon': AssetIcon.whatsapp},
+    //   {'Title': 'Website', 'Icon': AssetIcon.website},
+    //   {'Title': 'Facebook', 'Icon': AssetIcon.facebook},
+    //   {'Title': 'Twitter', 'Icon': AssetIcon.twitter},
+    //   {'Title': 'Instagram', 'Icon': AssetIcon.instagram},
     // ];
 
     return DefaultTabController(
       length: 2,
       child: Scaffold(
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         appBar: AppBar(
+          scrolledUnderElevation: 0,
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
           elevation: 0,
           leading: IconButton(
             icon: Icon(
@@ -104,7 +107,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                   child: TextField(
                     decoration: InputDecoration(
                       filled: true,
-                      fillColor: Colors.grey[100],
+                      fillColor: Theme.of(context).searchBackgroundColor,
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
                         borderSide: BorderSide(
@@ -114,7 +117,10 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                       ),
                       enabledBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
-                        borderSide: BorderSide(color: Colors.white, width: 1.5),
+                        borderSide: BorderSide(
+                          color: Theme.of(context).searchBackgroundColor,
+                          width: 1.5,
+                        ),
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
@@ -185,12 +191,22 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                         },
                       ];
 
-                      return Card(
-                        color: Theme.of(context).backgroundCardColor,
+                      return Container(
                         margin: const EdgeInsets.only(bottom: 16),
-                        elevation: 0, // remove shadow
-                        shape: RoundedRectangleBorder(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).backgroundCardColor,
                           borderRadius: BorderRadius.circular(18),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.grey.withOpacity(0.2),
+                              spreadRadius: 1,
+                              blurRadius: 5,
+                              offset: Offset(
+                                0,
+                                3,
+                              ), // changes position of shadow
+                            ),
+                          ],
                         ),
                         child: ExpansionTile(
                           backgroundColor: Theme.of(
@@ -205,7 +221,6 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                             vertical: 8,
                           ),
 
-                          // 🔥 REMOVE ALL BORDER SHAPES
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.all(Radius.circular(18)),
                             side: BorderSide.none,
@@ -230,13 +245,26 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                           collapsedIconColor: Colors.blue,
 
                           children: [
+                            // 🔥 CENTER DIVIDER LINE
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                              ),
+                              child: Divider(
+                                thickness: 1,
+                                color: Colors.grey.withOpacity(0.3),
+                              ),
+                            ),
+
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                               child: Text(
                                 faqItems[index]['answer']!,
                                 style: TextStyle(
-                                  color: Colors.grey[300],
+                                  color: Theme.of(context).textColor,
                                   fontSize: 14,
+                                  fontWeight: FontWeight.w400,
+
                                   height: 1.4,
                                 ),
                               ),
@@ -283,7 +311,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).backgroundCardColor,
         borderRadius: BorderRadius.circular(12),
         boxShadow: [
           BoxShadow(
@@ -324,7 +352,9 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
               });
             },
             style: OutlinedButton.styleFrom(
-              backgroundColor: isSelected ? Colors.blue : Colors.white,
+              backgroundColor: isSelected
+                  ? Colors.blue
+                  : Theme.of(context).backgroundCardColor,
               side: BorderSide(
                 color: isSelected ? Colors.blue : Colors.blue,
                 width: 2.2,

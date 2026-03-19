@@ -13,18 +13,26 @@ class ChooseJobScreen extends StatefulWidget {
 }
 
 class _ChooseJobScreenState extends State<ChooseJobScreen> {
-  // Use a simple ID or key for selection to avoid issues with newlines in text
   String? selectedJobId;
-
-  // Save job type data to file
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // ── Adaptive tokens ───────────────────────────────────
+    final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final appBarBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final subColor = isDark ? const Color(0xFF8B93B0) : Colors.black54;
+    final dividerCol = isDark
+        ? const Color(0xFF1E2130)
+        : const Color(0xFFF1F0F0);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.white,
+        backgroundColor: appBarBg,
+        surfaceTintColor: Colors.transparent,
         elevation: 0,
       ),
       body: Padding(
@@ -38,54 +46,58 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
               height: 160,
               fit: BoxFit.contain,
             ),
-            SizedBox(height: 20),
-            const Text(
+            const SizedBox(height: 20),
+            Text(
               'Choose Your Job Type',
-              style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 15),
-            const Text(
-              'Choose whether you are looking for a job or you are an organization that needs employees',
               style: TextStyle(
-                fontSize: 16,
-                color: Colors.black54,
-                height: 1.4,
+                fontSize: 27,
+                fontWeight: FontWeight.bold,
+                color: titleColor,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 15),
-            const Divider(color: Color(0xFFF1F0F0), thickness: 1.4),
+            Text(
+              'Choose whether you are looking for a job or you are an organization that needs employees',
+              style: TextStyle(fontSize: 16, color: subColor, height: 1.4),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 15),
+            Divider(color: dividerCol, thickness: 1.4),
             const SizedBox(height: 15),
             Row(
               children: [
-                // Option 1: Find a Job
                 Expanded(
                   child: _buildJobTypeItem(
                     id: 'seeker',
                     icon: AssetIcon.employer,
                     title: 'Find a Job',
                     description: 'I want to find a\n job for me.',
-                    backgroundColor: const Color(0XFFEEF3FF),
-                    iconColor: const Color(0XFF3476FE),
+                    backgroundColor: isDark
+                        ? const Color(0xFF0E1E4A)
+                        : const Color(0xFFEEF3FF),
+                    iconColor: const Color(0xFF3476FE),
+                    isDark: isDark,
                   ),
                 ),
                 const SizedBox(width: 15),
-                // Option 2: Find Employee
                 Expanded(
                   child: _buildJobTypeItem(
                     id: 'recruiter',
                     icon: AssetIcon.employee,
                     title: 'Find an\nEmployee',
                     description: 'I want to find\nemployees.',
-                    backgroundColor: const Color(0XFFFFF7EC),
-                    iconColor: const Color(0XFFFEA01D),
+                    backgroundColor: isDark
+                        ? const Color(0xFF2A1D08)
+                        : const Color(0xFFFFF7EC),
+                    iconColor: const Color(0xFFFEA01D),
+                    isDark: isDark,
                   ),
                 ),
               ],
             ),
             const Spacer(),
-            _buildButton(),
+            _buildButton(isDark),
             const SizedBox(height: 15),
           ],
         ),
@@ -100,30 +112,33 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
     required String description,
     required Color backgroundColor,
     required Color iconColor,
+    required bool isDark,
   }) {
-    final bool isSelected = selectedJobId == id;
+    final isSelected = selectedJobId == id;
+    final cardBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final idleBorder = isDark
+        ? const Color(0xFF252836)
+        : const Color(0xFFF1F0F0);
+    final titleColor = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final descColor = isDark ? const Color(0xFF8B93B0) : Colors.black45;
 
     return GestureDetector(
-      onTap: () {
-        setState(() {
-          selectedJobId = id;
-        });
-      },
+      onTap: () => setState(() => selectedJobId = id),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
         height: 260,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardBg,
           border: Border.all(
-            color: isSelected ? iconColor : const Color(0xFFF1F0F0),
+            color: isSelected ? iconColor : idleBorder,
             width: isSelected ? 3 : 2,
           ),
           borderRadius: BorderRadius.circular(35),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: iconColor.withOpacity(0.1),
+                    color: iconColor.withOpacity(isDark ? 0.15 : 0.1),
                     blurRadius: 10,
                     spreadRadius: 2,
                   ),
@@ -141,17 +156,18 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
             const SizedBox(height: 18),
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
                 height: 1.2,
+                color: titleColor,
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 12),
             Text(
               description,
-              style: const TextStyle(fontSize: 14, color: Colors.black45),
+              style: TextStyle(fontSize: 14, color: descColor),
               textAlign: TextAlign.center,
             ),
           ],
@@ -160,9 +176,7 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
     );
   }
 
-  // choose_job_screen.dart (កន្លែង _buildButton)
-
-  Widget _buildButton() {
+  Widget _buildButton(bool isDark) {
     return SizedBox(
       width: double.infinity,
       height: 55,
@@ -173,7 +187,8 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
           ),
-          elevation: 5,
+          elevation: isDark ? 2 : 5,
+          shadowColor: const Color(0xFF246BFD).withOpacity(0.4),
         ),
         onPressed: () async {
           if (selectedJobId == null) {
@@ -187,26 +202,21 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
           }
 
           final prefs = await SharedPreferences.getInstance();
-
-          // 🌟 ១. ទាញយក UID របស់គណនីដែលទើបតែ Login/Register
           String? currentUid = prefs.getString(PrefKeys.sessionId);
 
           if (currentUid != null) {
-            // 🌟 ២. រក្សាទុកជម្រើសនេះដោយភ្ជាប់ជាមួយ UID របស់គណនីនោះ
             await prefs.setString('${currentUid}_job_type', selectedJobId!);
 
-            // ៣. តម្រង់ទិស
             if (selectedJobId == 'seeker') {
               Get.toNamed(AppRoutes.CityBlankScreen);
             } else if (selectedJobId == 'recruiter') {
-              // ពេលរើស Recruiter អាចចាត់ទុកថា Setup រួចរាល់តែម្ដងក៏បាន
               await prefs.setBool('${currentUid}_isSetupComplete', true);
               Get.offAllNamed(AppRoutes.employerMainScreen);
             }
           }
         },
         child: const Text(
-          "Continue",
+          'Continue',
           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),

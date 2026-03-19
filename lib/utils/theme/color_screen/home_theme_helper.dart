@@ -1,0 +1,35 @@
+import 'package:flutter/material.dart';
+
+class HomeThemeHelper {
+  static Color getScaffoldBg(bool isDark) =>
+      isDark ? const Color(0xFF14161F) : const Color(0xFFF5F7FA);
+
+  static Color getSearchFieldBg(bool isDark) =>
+      isDark ? const Color(0xFF1E2130) : const Color(0xFFFFFFFF);
+
+  static Color getCardBg(bool isDark) =>
+      isDark ? const Color(0xFF1E2130) : const Color(0xFFFFFFFF);
+
+  static Color getTitleColor(bool isDark) =>
+      isDark ? const Color(0xFFFFFFFF) : const Color(0xFF111827);
+
+  static Color getSubtitleColor(bool isDark) =>
+      isDark ? const Color(0xFF8A94A6) : const Color(0xFF6B7280);
+
+  static Color getHintColor(bool isDark) =>
+      isDark ? const Color(0xFF5A6478) : const Color(0xFF9CA3AF);
+
+  static Color getBodyText(bool isDark) =>
+      isDark ? const Color(0xFFE2E8F0) : const Color(0xFF374151);
+
+  static Color getIconColor(bool isDark) =>
+      isDark ? const Color(0xFF8A94A6) : const Color(0xFF6B7280);
+
+  static Color getNotifBg(bool isDark) =>
+      isDark ? const Color(0xFF1E2130) : const Color(0xFFF3F4F6);
+
+  static Color getAccentColor() => const Color(0xFF246BFD);
+
+  static Color getBorderColor(bool isDark) =>
+      isDark ? const Color(0xFF2C2F3E) : const Color(0xFFE5E7EB);
+}

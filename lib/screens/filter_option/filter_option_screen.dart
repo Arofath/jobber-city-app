@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/filter_controller.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
-
 import '../../controllers/city_controller.dart';
 
 class FilterOptionScreen extends StatefulWidget {
@@ -13,102 +12,143 @@ class FilterOptionScreen extends StatefulWidget {
 }
 
 class _FilterOptionScreenState extends State<FilterOptionScreen> {
-  // ១. ផ្លាស់ទី Get.put មកប្រកាសនៅទីនេះ (Level Class) ដើម្បីកុំឱ្យវាកើតឡើងវិញពេល Rebuild
   final cityController = Get.put(CityController());
   final controller = Get.put(FilterController());
 
+  static const Color _accent = Color(0xFF246AFD);
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final appBarBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final closeColor = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final divider = isDark ? const Color(0xFF1E2130) : const Color(0xFFEEEEEE);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
         scrolledUnderElevation: 0,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
           onPressed: () => Navigator.pop(context),
-          icon: const Icon(Icons.close, color: Colors.black),
+          icon: Icon(Icons.close, color: closeColor),
         ),
-        title: const Text(
-          "Filter Options",
-          style: TextStyle(color: Colors.black, fontWeight: FontWeight.bold),
+        title: Text(
+          'Filter Options',
+          style: TextStyle(color: titleColor, fontWeight: FontWeight.bold),
         ),
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: appBarBg,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Container(height: 0.5, color: divider),
+        ),
       ),
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         padding: const EdgeInsets.all(16),
         child: Column(
           children: [
-            _buildSalarySection(context, controller),
+            _buildSalarySection(context, controller, isDark),
             const SizedBox(height: 12),
-            // ២. បន្ថែម "All" ទៅក្នុងជម្រើស Work Type
-            _buildDynamicSection("Work Type", [
-              "All",
-              "Onsite",
-              "Remote",
-            ], controller),
             _buildDynamicSection(
-              "Job Level",
+              'Work Type',
+              ['All', 'Onsite', 'Remote'],
+              controller,
+              isDark,
+            ),
+            _buildDynamicSection(
+              'Job Level',
               controller.dynamicJobLevels,
               controller,
+              isDark,
             ),
             _buildDynamicSection(
-              "Employment Type",
+              'Employment Type',
               controller.dynamicEmploymentTypes,
               controller,
+              isDark,
             ),
             _buildDynamicSection(
-              "Experience",
+              'Experience',
               controller.dynamicJobExperiences,
               controller,
+              isDark,
             ),
             _buildDynamicSection(
-              "Education",
+              'Education',
               controller.dynamicEducations,
               controller,
+              isDark,
             ),
             _buildDynamicSection(
-              "Job Function",
+              'Job Function',
               controller.dynamicJobFunctions,
               controller,
+              isDark,
             ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomAction(controller),
+      bottomNavigationBar: _buildBottomAction(controller, isDark),
     );
   }
 
-  // អនុគមន៍ _buildDynamicSection ទុកដូចដើមគ្មានកែប្រែ
+  // ── Dynamic section ───────────────────────────────────────
   Widget _buildDynamicSection(
     String title,
     List<String> options,
     FilterController controller,
+    bool isDark,
   ) {
+    final cardBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final cardBorder = isDark
+        ? const Color(0xFF252836)
+        : const Color(0xFFEEEEEE);
+    final titleCol = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final optionCol = isDark ? const Color(0xFFB0BAD4) : Colors.black87;
+    final iconCol = isDark ? const Color(0xFF8B93B0) : Colors.black54;
+
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         elevation: 0,
-        color: Colors.white,
+        color: cardBg,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: Color(0xffEEEEEE)),
+          side: BorderSide(color: cardBorder, width: 0.75),
         ),
         child: Theme(
-          data: ThemeData().copyWith(dividerColor: Colors.transparent),
+          data: Theme.of(context).copyWith(
+            dividerColor: isDark ? const Color(0xFF1E2130) : Colors.transparent,
+          ),
           child: ExpansionTile(
             maintainState: true,
+            iconColor: iconCol,
+            collapsedIconColor: iconCol,
             title: Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 18,
+                color: titleCol,
+              ),
             ),
             children: options.map((option) {
               return Obx(
                 () => CheckboxListTile(
                   controlAffinity: ListTileControlAffinity.leading,
-                  activeColor: const Color(0xFF246AFD),
-                  title: Text(option, style: const TextStyle(fontSize: 16)),
+                  activeColor: _accent,
+                  checkColor: Colors.white,
+                  title: Text(
+                    option,
+                    style: TextStyle(fontSize: 16, color: optionCol),
+                  ),
                   value: controller.selectedIds.contains(option),
-                  onChanged: (val) => controller.toggleSelection(option),
+                  onChanged: (_) => controller.toggleSelection(option),
                 ),
               );
             }).toList(),
@@ -118,44 +158,59 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
     );
   }
 
-  // អនុគមន៍ _buildSalarySection ទុកដូចដើមគ្មានកែប្រែ
+  // ── Salary + Location section ─────────────────────────────
   Widget _buildSalarySection(
     BuildContext context,
     FilterController controller,
+    bool isDark,
   ) {
+    final cardBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final cardBorder = isDark ? const Color(0xFF252836) : Colors.grey.shade200;
+    final titleCol = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final optionCol = isDark ? const Color(0xFFB0BAD4) : Colors.black87;
+    final iconCol = isDark ? const Color(0xFF8B93B0) : Colors.black54;
+    final dividerCol = isDark ? const Color(0xFF1E2130) : Colors.grey.shade300;
+
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: cardBg,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: BorderSide(color: Colors.grey.shade200),
+        side: BorderSide(color: cardBorder, width: 0.75),
       ),
       child: Theme(
-        data: ThemeData().copyWith(dividerColor: Colors.transparent),
+        data: Theme.of(context).copyWith(
+          dividerColor: isDark ? const Color(0xFF1E2130) : Colors.transparent,
+        ),
         child: ExpansionTile(
           initiallyExpanded: true,
-          title: const Text(
-            "Location & Salary",
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+          iconColor: iconCol,
+          collapsedIconColor: iconCol,
+          title: Text(
+            'Location & Salary',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              fontSize: 18,
+              color: titleCol,
+            ),
           ),
           childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
           children: [
-            _buildLocationPicker(context, controller),
+            _buildLocationPicker(context, controller, isDark),
             const SizedBox(height: 10),
-            const Divider(),
+            Divider(color: dividerCol),
             ...controller.salaryOptions.map((option) {
               return Obx(
                 () => RadioListTile<String>(
                   title: Text(
                     option['label'],
-                    style: const TextStyle(fontSize: 16),
+                    style: TextStyle(fontSize: 16, color: optionCol),
                   ),
                   value: option['label'],
                   groupValue: controller.selectedSalaryOption.value,
-                  activeColor: const Color(0xFF246AFD),
-                  onChanged: (val) {
-                    controller.selectedSalaryOption.value = val!;
-                  },
+                  activeColor: _accent,
+                  onChanged: (val) =>
+                      controller.selectedSalaryOption.value = val!,
                 ),
               );
             }),
@@ -165,38 +220,71 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
     );
   }
 
-  // ប៊ូតុង Reset & Apply
-  Widget _buildBottomAction(FilterController controller) {
+  // ── Bottom bar ────────────────────────────────────────────
+  Widget _buildBottomAction(FilterController controller, bool isDark) {
+    final barBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final barBorder = isDark ? const Color(0xFF1E2130) : Colors.transparent;
+    final shadowCol = Colors.black.withOpacity(isDark ? 0.35 : 0.06);
+    final resetText = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
+      decoration: BoxDecoration(
+        color: barBg,
+        border: Border(top: BorderSide(color: barBorder, width: 0.75)),
+        boxShadow: [
+          BoxShadow(
+            color: shadowCol,
+            blurRadius: 16,
+            offset: const Offset(0, -4),
+          ),
+        ],
+      ),
       child: Row(
         children: [
           Expanded(
             child: OutlinedButton(
               style: OutlinedButton.styleFrom(
-                side: const BorderSide(color: AppColors.primaryColor),
+                side: const BorderSide(color: _accent),
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
               ),
               onPressed: controller.resetFilters,
-              child: const Text("Reset", style: TextStyle(color: Colors.black)),
+              child: Text(
+                'Reset',
+                style: TextStyle(color: resetText, fontWeight: FontWeight.w600),
+              ),
             ),
           ),
           const SizedBox(width: 15),
           Expanded(
             child: ElevatedButton(
               onPressed: () {
-                // ៣. បញ្ជូនតែ ៣ Key នេះទៅបានហើយ ព្រោះ Onsite/Remote វាចូលទៅក្នុង selectedIds បាត់ហើយ
                 Get.back(
                   result: {
-                    "province": controller.currentLocation.value,
-                    "salaryLabel": controller.selectedSalaryOption.value,
-                    "selectedIds": controller.selectedIds.toSet(),
+                    'province': controller.currentLocation.value,
+                    'salaryLabel': controller.selectedSalaryOption.value,
+                    'selectedIds': controller.selectedIds.toSet(),
                   },
                 );
               },
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF246AFD),
+                backgroundColor: _accent,
+                padding: const EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                elevation: 0,
               ),
-              child: const Text("Apply", style: TextStyle(color: Colors.white)),
+              child: const Text(
+                'Apply',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
             ),
           ),
         ],
@@ -204,45 +292,59 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
     );
   }
 
-  // អនុគមន៍ _buildLocationPicker ទុកដូចដើមគ្មានកែប្រែ
+  // ── Location picker ───────────────────────────────────────
   Widget _buildLocationPicker(
     BuildContext context,
     FilterController controller,
+    bool isDark,
   ) {
+    final pickerBg = isDark ? const Color(0xFF1C1F2A) : Colors.grey.shade50;
+    final textCol = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final arrowCol = isDark ? const Color(0xFF5A6285) : Colors.grey;
+
     return InkWell(
-      onTap: () => _showLocationBottomSheet(context, controller),
+      borderRadius: BorderRadius.circular(12),
+      onTap: () => _showLocationBottomSheet(context, controller, isDark),
       child: Container(
         padding: const EdgeInsets.all(15),
         decoration: BoxDecoration(
-          color: Colors.grey.shade50,
+          color: pickerBg,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
-            const Icon(Icons.location_on),
+            const Icon(Icons.location_on, color: _accent),
             const SizedBox(width: 10),
             Obx(
               () => Text(
                 controller.currentLocation.value,
-                style: const TextStyle(color: Colors.black),
+                style: TextStyle(color: textCol, fontWeight: FontWeight.w500),
               ),
             ),
             const Spacer(),
-            const Icon(Icons.keyboard_arrow_down, color: Colors.grey),
+            Icon(Icons.keyboard_arrow_down, color: arrowCol),
           ],
         ),
       ),
     );
   }
 
-  // អនុគមន៍ _showLocationBottomSheet ទុកដូចដើមគ្មានកែប្រែ
+  // ── Location bottom sheet ─────────────────────────────────
   void _showLocationBottomSheet(
     BuildContext context,
     FilterController controller,
+    bool isDark,
   ) {
+    final sheetBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final headingCol = isDark ? const Color(0xFFEDF0FF) : Colors.black;
+    final dividerCol = isDark ? const Color(0xFF1E2130) : Colors.grey.shade300;
+    final inactiveIcon = isDark ? const Color(0xFF8B93B0) : Colors.grey;
+    final inactiveText = isDark ? const Color(0xFFB0BAD4) : Colors.black;
+
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: sheetBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -252,13 +354,18 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
           padding: const EdgeInsets.all(20),
           child: Column(
             children: [
-              const Text(
-                "Select Province",
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                'Select Province',
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: headingCol,
+                ),
               ),
-              const Divider(),
+              Divider(color: dividerCol),
               Expanded(
                 child: ListView.builder(
+                  physics: const BouncingScrollPhysics(),
                   itemCount: cityController.provinces.length,
                   itemBuilder: (context, index) {
                     final provinceName = cityController.provinces[index];
@@ -268,16 +375,12 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
                       return ListTile(
                         leading: Icon(
                           Icons.location_city,
-                          color: isSelected
-                              ? const Color(0xFF246AFD)
-                              : Colors.grey,
+                          color: isSelected ? _accent : inactiveIcon,
                         ),
                         title: Text(
                           provinceName,
                           style: TextStyle(
-                            color: isSelected
-                                ? const Color(0xFF246AFD)
-                                : Colors.black,
+                            color: isSelected ? _accent : inactiveText,
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.normal,

@@ -24,7 +24,6 @@ class CustomTextField extends StatefulWidget {
 
 class _CustomTextFieldState extends State<CustomTextField> {
   bool _obscureText = true;
-  // បង្កើត FocusNode
   late FocusNode _focusNode;
 
   @override
@@ -32,21 +31,15 @@ class _CustomTextFieldState extends State<CustomTextField> {
     super.initState();
     _obscureText = widget.isPassword;
     _focusNode = FocusNode();
-
-    // បន្ថែម Listener ដើម្បីឱ្យ UI rebuild ពេល Focus ប្តូរ
     _focusNode.addListener(_onFocusChange);
   }
 
-  // បង្កើត function ឡែកដើម្បីងាយស្រួលគ្រប់គ្រង
   void _onFocusChange() {
-    setState(() {
-      // វានឹង rebuild គ្រប់ពេលដែលយើងចុចចូល ឬចុចចេញពី TextField
-    });
+    setState(() {});
   }
 
   @override
   void dispose() {
-    // ត្រូវតែ dispose focusNode ជានិច្ច
     _focusNode.removeListener(_onFocusChange);
     _focusNode.dispose();
     super.dispose();
@@ -54,59 +47,87 @@ class _CustomTextFieldState extends State<CustomTextField> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final isFocused = _focusNode.hasFocus;
+
+    // ── Adaptive tokens ───────────────────────────────────
+    // Fill colour
+    final fillColor = isFocused
+        ? (isDark
+              ? const Color(0xFF1A2040) // dark focused  → deep navy
+              : AppColors
+                    .textfieldselected) // light focused → your existing colour
+        : (isDark
+              ? const Color(0xFF16181E) // dark idle     → dark card
+              : Colors.grey.shade100); // light idle    → your existing colour
+
+    // Border for enabled state
+    final enabledBorderColor = isDark
+        ? const Color(0xFF252836) // dark → subtle border
+        : Colors.grey.shade100; // light → your existing (no visible border)
+
+    // Hint colour
+    final hintColor = isDark ? const Color(0xFF5A6285) : Colors.grey;
+
+    // Text colour
+    final textColor = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+
+    // Prefix icon colour
+    final iconColor = isFocused
+        ? AppColors.primaryColor
+        : (isDark ? const Color(0xFF5A6285) : AppColors.textSecondary);
+
+    // Suffix eye icon colour
+    final eyeColor = isFocused
+        ? AppColors.primaryColor
+        : (isDark ? const Color(0xFF5A6285) : Colors.black);
+
     return TextFormField(
       controller: widget.controller,
-      focusNode: _focusNode, // ប្រើ focusNode ដែលយើងបានបង្កើត
+      focusNode: _focusNode,
       obscureText: widget.isPassword ? _obscureText : false,
       validator: widget.validator,
+      style: TextStyle(color: textColor, fontSize: 15),
+      cursorColor: AppColors.primaryColor,
       decoration: InputDecoration(
         hintText: widget.hintText,
-        hintStyle: const TextStyle(color: Colors.grey),
+        hintStyle: TextStyle(color: hintColor),
 
-        // ប្តូរពណ៌ Icon តាមស្ថានភាព Focus (Optional ប៉ុន្តែស្អាតជាង)
+        // Prefix icon
         prefixIcon: Padding(
           padding: const EdgeInsets.all(12.0),
           child: Image.asset(
             widget.prefixIcon!,
             height: 20,
             width: 20,
-            color: _focusNode.hasFocus
-                ? AppColors.primaryColor
-                : AppColors.textSecondary,
+            color: iconColor,
           ),
         ),
 
+        // Suffix eye toggle
         suffixIcon: widget.isPassword
             ? IconButton(
-                onPressed: () {
-                  setState(() {
-                    _obscureText = !_obscureText;
-                  });
-                },
+                onPressed: () => setState(() => _obscureText = !_obscureText),
                 icon: Icon(
                   _obscureText ? Icons.visibility_off : Icons.visibility,
-                  color: _focusNode.hasFocus
-                      ? AppColors.primaryColor
-                      : Colors.black,
+                  color: eyeColor,
                 ),
               )
             : null,
 
+        // Fill
         filled: true,
-        // កន្លែងនេះនឹងប្តូរពណ៌ផ្ទៃខាងក្រោយ
-        fillColor: _focusNode.hasFocus
-            ? AppColors
-                  .textfieldselected // ពណ៌ពេល Focus (ឧទាហរណ៍៖ ពណ៌ខៀវស្រាល)
-            : Colors.grey.shade100, // ពណ៌ពេលអត់ Focus (ប្រផេះស្រាល)
+        fillColor: fillColor,
 
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 20,
           vertical: 15,
         ),
 
+        // Borders
         enabledBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.grey.shade100),
+          borderSide: BorderSide(color: enabledBorderColor, width: 0.75),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
@@ -114,11 +135,11 @@ class _CustomTextFieldState extends State<CustomTextField> {
         ),
         errorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.red, width: 2),
+          borderSide: const BorderSide(color: Colors.red, width: 2),
         ),
         focusedErrorBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide(color: Colors.red, width: 2),
+          borderSide: const BorderSide(color: Colors.red, width: 2),
         ),
       ),
     );

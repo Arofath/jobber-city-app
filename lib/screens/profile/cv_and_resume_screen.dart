@@ -8,24 +8,39 @@ class CvAndResumeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // ១. ហៅ Controller មកប្រើ
     final cvCtrl = Get.put(CvController());
 
+    // ── Adaptive tokens ───────────────────────────────────
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final appBarBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final titleColor = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final backIcon = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: appBarBg,
+        surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black87),
-          onPressed: () => Get.back(), // ប្រើ Get.back() ជំនួស Navigator
+          icon: Icon(Icons.arrow_back, color: backIcon),
+          onPressed: () => Get.back(),
         ),
-        title: const Text(
+        title: Text(
           'CV/Resume',
           style: TextStyle(
-            color: Colors.black87,
+            color: titleColor,
             fontSize: 22,
             fontWeight: FontWeight.w600,
+          ),
+        ),
+        // Hairline divider
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Container(
+            height: 0.5,
+            color: isDark ? const Color(0xFF1E2130) : const Color(0xFFEBEDF5),
           ),
         ),
       ),
@@ -34,23 +49,18 @@ class CvAndResumeScreen extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildFileUpload(cvCtrl), // បញ្ជូន Controller ទៅ Widget
-
+            _buildFileUpload(cvCtrl, isDark),
             const SizedBox(height: 15),
-
-            // ២. ប្រើ Obx ដើម្បីបង្ហាញ File ពេលមានការ Update
             Obx(() {
               if (cvCtrl.selectedFile.value != null) {
-                return _buildSelectedFile(cvCtrl);
+                return _buildSelectedFile(cvCtrl, isDark);
               } else if (cvCtrl.savedCvPath.value.isNotEmpty) {
-                // ករណីធ្លាប់ Save ពីមុនមក
-                return _buildSavedFile(cvCtrl);
+                return _buildSavedFile(cvCtrl, isDark);
               }
               return const SizedBox.shrink();
             }),
-
             const Spacer(),
-            _buildButton(cvCtrl), // បញ្ជូន Controller ទៅប៊ូតុង Save
+            _buildButton(cvCtrl, isDark),
             const SizedBox(height: 10),
           ],
         ),
@@ -58,61 +68,71 @@ class CvAndResumeScreen extends StatelessWidget {
     );
   }
 
-  // ── កន្លែង Upload ──
-  Widget _buildFileUpload(CvController cvCtrl) {
+  // ── Upload zone ───────────────────────────────────────────
+  Widget _buildFileUpload(CvController cvCtrl, bool isDark) {
+    final labelColor = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final scanningBg = isDark
+        ? const Color(0xFF1A2540)
+        : Colors.blue.withOpacity(0.1);
+    final scanningText = isDark ? const Color(0xFF8AABFF) : Colors.blue;
+    final uploadBg = isDark ? const Color(0xFF16181E) : Colors.grey[100]!;
+    final uploadBorder = isDark
+        ? const Color(0xFF252836)
+        : Colors.grey.shade300;
+    final uploadIcon = isDark ? const Color(0xFF6B94FF) : Colors.blue;
+    final uploadText = isDark ? const Color(0xFF8B93B0) : Colors.grey;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Upload CV/Resume',
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
-            color: Colors.black87,
+            color: labelColor,
           ),
         ),
         const SizedBox(height: 10),
         Obx(() {
-          // បង្ហាញ Loading ពេល AI កំពុង Scan (បើអ្នកដាក់មុខងារ Gemini)
           if (cvCtrl.isScanning.value) {
             return Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 40),
               decoration: BoxDecoration(
-                color: Colors.blue.withOpacity(0.1),
+                color: scanningBg,
                 borderRadius: BorderRadius.circular(18),
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  CircularProgressIndicator(),
-                  SizedBox(height: 16),
+                  CircularProgressIndicator(color: scanningText),
+                  const SizedBox(height: 16),
                   Text(
                     'AI is scanning your CV...',
-                    style: TextStyle(color: Colors.blue),
+                    style: TextStyle(color: scanningText),
                   ),
                 ],
               ),
             );
           }
 
-          // ប៊ូតុងចុចរើស File ធម្មតា
           return GestureDetector(
-            onTap: () => cvCtrl.pickCv(), // ហៅមុខងារពី Controller
+            onTap: () => cvCtrl.pickCv(),
             child: Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 40),
               decoration: BoxDecoration(
-                color: Colors.grey[100],
+                color: uploadBg,
                 borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.grey.shade300),
+                border: Border.all(color: uploadBorder),
               ),
-              child: const Column(
+              child: Column(
                 children: [
-                  Icon(Icons.upload_file, size: 40, color: Colors.blue),
-                  SizedBox(height: 10),
+                  Icon(Icons.upload_file, size: 40, color: uploadIcon),
+                  const SizedBox(height: 10),
                   Text(
                     'Browse File',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
+                    style: TextStyle(fontSize: 14, color: uploadText),
                   ),
                 ],
               ),
@@ -123,13 +143,17 @@ class CvAndResumeScreen extends StatelessWidget {
     );
   }
 
-  // ── ពេលកំពុងរើស File ថ្មី (មិនទាន់ Save) ──
-  Widget _buildSelectedFile(CvController cvCtrl) {
+  // ── Selected file (not yet saved) ────────────────────────
+  Widget _buildSelectedFile(CvController cvCtrl, bool isDark) {
     final file = cvCtrl.selectedFile.value!;
+    final cardBg = isDark ? const Color(0xFF1C1F2A) : const Color(0xFFF3EFEF);
+    final nameColor = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final sizeColor = isDark ? const Color(0xFF8B93B0) : Colors.grey;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color.fromARGB(255, 243, 239, 239),
+        color: cardBg,
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
@@ -142,19 +166,22 @@ class CvAndResumeScreen extends StatelessWidget {
               children: [
                 Text(
                   file.name,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: nameColor,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
                   "${(file.size / 1024).toStringAsFixed(0)} KB",
-                  style: const TextStyle(fontSize: 12, color: Colors.grey),
+                  style: TextStyle(fontSize: 12, color: sizeColor),
                 ),
               ],
             ),
           ),
           GestureDetector(
-            onTap: () => cvCtrl.removeSelectedFile(), // លុប File ចោលវិញ
+            onTap: () => cvCtrl.removeSelectedFile(),
             child: const Icon(Icons.close, color: Colors.red),
           ),
         ],
@@ -162,14 +189,23 @@ class CvAndResumeScreen extends StatelessWidget {
     );
   }
 
-  // ── បង្ហាញ File ដែលធ្លាប់ Save ពីមុន ──
-  Widget _buildSavedFile(CvController cvCtrl) {
+  // ── Previously saved file ─────────────────────────────────
+  Widget _buildSavedFile(CvController cvCtrl, bool isDark) {
+    final cardBg = isDark
+        ? const Color(0xFF0E1535)
+        : Colors.blue.withOpacity(0.1);
+    final cardBorder = isDark
+        ? const Color(0xFF6B94FF).withOpacity(0.25)
+        : Colors.blue.withOpacity(0.3);
+    final nameColor = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
+    final savedLabel = isDark ? const Color(0xFF8AABFF) : Colors.blue;
+
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.blue.withOpacity(0.1),
+        color: cardBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colors.blue.withOpacity(0.3)),
+        border: Border.all(color: cardBorder),
       ),
       child: Row(
         children: [
@@ -181,13 +217,16 @@ class CvAndResumeScreen extends StatelessWidget {
               children: [
                 Text(
                   cvCtrl.savedCvName.value,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    color: nameColor,
+                  ),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
-                const Text(
+                Text(
                   "Saved CV",
-                  style: TextStyle(fontSize: 12, color: Colors.blue),
+                  style: TextStyle(fontSize: 12, color: savedLabel),
                 ),
               ],
             ),
@@ -197,30 +236,35 @@ class CvAndResumeScreen extends StatelessWidget {
               Icons.delete_outline_rounded,
               color: Colors.redAccent,
             ),
-            onPressed: () {
-              // ហៅផ្ទាំងសួរផ្ទៀងផ្ទាត់ មុននឹងលុប
-              _showDeleteConfirmDialog(cvCtrl);
-            },
+            onPressed: () => _showDeleteConfirmDialog(cvCtrl, isDark),
           ),
         ],
       ),
     );
   }
 
-  void _showDeleteConfirmDialog(CvController cvCtrl) {
+  void _showDeleteConfirmDialog(CvController cvCtrl, bool isDark) {
     Get.defaultDialog(
+      backgroundColor: isDark ? const Color(0xFF16181E) : Colors.white,
       title: "Delete CV",
-      titleStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+      titleStyle: TextStyle(
+        fontWeight: FontWeight.bold,
+        fontSize: 18,
+        color: isDark ? const Color(0xFFEDF0FF) : Colors.black87,
+      ),
       middleText: "Are you sure you want to delete your saved CV?",
+      middleTextStyle: TextStyle(
+        color: isDark ? const Color(0xFF8B93B0) : Colors.black54,
+      ),
       textConfirm: "Delete",
       textCancel: "Cancel",
       confirmTextColor: Colors.white,
       buttonColor: Colors.redAccent,
-      cancelTextColor: Colors.black87,
+      cancelTextColor: isDark ? const Color(0xFFEDF0FF) : Colors.black87,
       radius: 12,
       onConfirm: () {
-        cvCtrl.deleteSavedCv(); // ហៅមុខងារលុបពី Controller
-        Get.back(); // បិទ Dialog ក្រោយពេលលុបរួច
+        cvCtrl.deleteSavedCv();
+        Get.back();
       },
     );
   }
@@ -236,18 +280,19 @@ class CvAndResumeScreen extends StatelessWidget {
     );
   }
 
-  // ── ប៊ូតុង Save ──
-  Widget _buildButton(CvController cvCtrl) {
+  // ── Save button ───────────────────────────────────────────
+  Widget _buildButton(CvController cvCtrl, bool isDark) {
     return Obx(() {
-      bool isScanning = cvCtrl.isScanning.value;
-      bool hasFile = cvCtrl.selectedFile.value != null;
+      final isScanning = cvCtrl.isScanning.value;
+      final hasFile = cvCtrl.selectedFile.value != null;
+
       return SizedBox(
         width: double.infinity,
         height: 55,
         child: ElevatedButton(
           style: ElevatedButton.styleFrom(
             backgroundColor: isScanning
-                ? Colors.grey.shade400
+                ? (isDark ? const Color(0xFF252836) : Colors.grey.shade400)
                 : AppColors.primaryColor,
             foregroundColor: Colors.white,
             elevation: isScanning ? 0 : 8,
@@ -267,12 +312,11 @@ class CvAndResumeScreen extends StatelessWidget {
                       colorText: Colors.white,
                     );
                   } else {
-                    // ហៅមុខងារ Save ទៅក្នុង SharedPreferences
                     cvCtrl.saveCv();
                   }
                 },
           child: isScanning
-              ? Row(
+              ? const Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     SizedBox(
@@ -284,7 +328,7 @@ class CvAndResumeScreen extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 10),
-                    const Text(
+                    Text(
                       "Scanning...",
                       style: TextStyle(
                         fontSize: 16,

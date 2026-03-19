@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 
 class PersonalInformationScreen extends StatefulWidget {
   const PersonalInformationScreen({super.key});
@@ -17,27 +18,40 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
   final TextEditingController _emailController = TextEditingController();
 
   final List<String> cities = [
-    'Phnom Penh',
-    'Siem Reap',
-    'Battambang',
-    'Sihanoukville',
-    'Kampong Cham',
-    'Kampot',
-    'Kep',
-    'Poipet',
-    'Bavet',
-    'Pursat',
-    'Takeo',
-    'Svay Rieng',
-    'Prey Veng',
-    'Kratie',
-    'Stung Treng',
+    'city_phnom_penh',
+    'city_banteay_meanchey',
+    'city_battambang',
+    'city_kampong_cham',
+    'city_kampong_chhnang',
+    'city_kampong_speu',
+    'city_kampong_thom',
+    'city_kampot',
+    'city_kandal',
+    'city_kep',
+    'city_koh_kong',
+    'city_kratie',
+    'city_mondulkiri',
+    'city_oddar_meanchey',
+    'city_pailin',
+    'city_preah_sihanouk',
+    'city_preah_vihear',
+    'city_prey_veng',
+    'city_pursat',
+    'city_ratanakiri',
+    'city_siem_reap',
+    'city_stung_treng',
+    'city_svay_rieng',
+    'city_takeo',
+    'city_tboung_khmum',
   ];
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
+        scrolledUnderElevation: 0,
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         leading: IconButton(
           icon: Icon(
             Icons.arrow_back,
@@ -47,7 +61,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Personal Information',
+          'personal_info_title'.tr,
           style: TextStyle(
             fontWeight: FontWeight.bold,
             fontSize: 22,
@@ -63,9 +77,9 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    _buildTextField('Full Name'),
+                    _buildTextField('full_name'.tr),
                     const SizedBox(height: 16),
-                    _buildTextField('Nick Name'),
+                    _buildTextField('nick_name'.tr),
                     const SizedBox(height: 16),
                     _buildDateField(),
                     const SizedBox(height: 16),
@@ -77,7 +91,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
                     const SizedBox(height: 16),
                     _buildCityField(),
                     const SizedBox(height: 16),
-                    _buildTextField('Job title'),
+                    _buildTextField('job_title'.tr),
                     const SizedBox(height: 20),
                   ],
                 ),
@@ -89,8 +103,6 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       ),
     );
   }
-
-  // ================= TEXT FIELDS =================
 
   Widget _buildTextField(String hint) {
     return TextField(
@@ -140,7 +152,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       ),
       onChanged: (value) => setState(() {}),
       decoration: InputDecoration(
-        hintText: 'Email',
+        hintText: 'email'.tr,
         filled: true,
         fillColor: Theme.of(context).brightness == Brightness.dark
             ? const Color(0xFF1A1D29)
@@ -191,7 +203,7 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
       onChanged: (value) => setState(() {}),
       decoration: InputDecoration(
-        hintText: 'Phone Number',
+        hintText: 'phone_number'.tr,
         filled: true,
         fillColor: Theme.of(context).brightness == Brightness.dark
             ? const Color(0xFF1A1D29)
@@ -230,32 +242,12 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     );
   }
 
-  InputDecoration _inputDecoration(String hint) {
-    return InputDecoration(
-      hintText: hint,
-      hintStyle: const TextStyle(
-        fontSize: 18,
-        fontWeight: FontWeight.w200,
-        color: Colors.grey,
-      ),
-      filled: true,
-      fillColor: Colors.grey[100],
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(18),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-    );
-  }
-
-  // ================= DATE =================
-
   Widget _buildDateField() {
     return GestureDetector(
       onTap: () => _selectDate(context),
       child: _selectBox(
         text: selectedDate == null
-            ? 'Date of Birth'
+            ? 'dob'.tr
             : '${selectedDate!.day}/${selectedDate!.month}/${selectedDate!.year}',
         selected: selectedDate != null,
         icon: Icons.calendar_today,
@@ -275,13 +267,11 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     }
   }
 
-  // ================= GENDER =================
-
   Widget _buildGenderField() {
     return GestureDetector(
       onTap: () => _showGenderPicker(context),
       child: _selectBox(
-        text: selectedGender ?? 'Gender',
+        text: selectedGender == null ? 'gender'.tr : selectedGender!.tr,
         selected: selectedGender != null,
       ),
     );
@@ -308,22 +298,25 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Select Gender',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              Text(
+                'select_gender'.tr,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 20),
               ListTile(
-                title: const Text('Male'),
+                title: Text('male'.tr),
                 onTap: () {
-                  setState(() => selectedGender = 'Male');
+                  setState(() => selectedGender = 'male');
                   Navigator.pop(context);
                 },
               ),
               ListTile(
-                title: const Text('Female'),
+                title: Text('female'.tr),
                 onTap: () {
-                  setState(() => selectedGender = 'Female');
+                  setState(() => selectedGender = 'female');
                   Navigator.pop(context);
                 },
               ),
@@ -334,13 +327,11 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     );
   }
 
-  // ================= CITY =================
-
   Widget _buildCityField() {
     return GestureDetector(
       onTap: () => _showCityPicker(context),
       child: _selectBox(
-        text: selectedCity ?? 'Select City',
+        text: selectedCity == null ? 'select_city'.tr : selectedCity!.tr,
         selected: selectedCity != null,
       ),
     );
@@ -356,16 +347,16 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
         return Column(
           children: [
             const SizedBox(height: 12),
-            const Text(
-              'Select City',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            Text(
+              'select_city'.tr,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             Expanded(
               child: ListView.builder(
                 itemCount: cities.length,
                 itemBuilder: (_, index) {
                   return ListTile(
-                    title: Text(cities[index]),
+                    title: Text(cities[index].tr),
                     onTap: () {
                       setState(() {
                         selectedCity = cities[index];
@@ -381,8 +372,6 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
       },
     );
   }
-
-  // ================= COMMON SELECT BOX =================
 
   Widget _selectBox({
     required String text,
@@ -418,7 +407,6 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
     );
   }
 
-  // ================= BUTTON =================
   Widget _buildButton() {
     return SizedBox(
       width: double.infinity,
@@ -431,9 +419,9 @@ class _PersonalInformationScreenState extends State<PersonalInformationScreen> {
           elevation: 8,
         ),
         onPressed: () {},
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        child: Text(
+          "save".tr,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
     );

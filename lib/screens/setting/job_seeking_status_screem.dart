@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
+import 'package:jobber_city_app/screens/setting/language_screen.dart';
 
 class JobSeekingStatusScreem extends StatefulWidget {
   const JobSeekingStatusScreem({super.key});
@@ -12,59 +14,66 @@ class _JobSeekingStatusScreemState extends State<JobSeekingStatusScreem> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: Theme.of(context).iconTheme.color,
-            size: 28,
+    // GetBuilder rebuilds the screen whenever Get.updateLocale() is called,
+    // so all .tr strings switch language immediately.
+    return GetBuilder<LanguageController>(
+      init: Get.put(LanguageController(), permanent: true),
+      builder: (_) {
+        return Scaffold(
+          backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+          appBar: AppBar(
+            scrolledUnderElevation: 0,
+            backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+            leading: IconButton(
+              icon: Icon(
+                Icons.arrow_back,
+                color: Theme.of(context).iconTheme.color,
+                size: 28,
+              ),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text(
+              'job_seeking_status'.tr,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+                color: Theme.of(context).textTheme.titleLarge?.color,
+              ),
+            ),
           ),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Job Seeking Status',
-          style: TextStyle(
-            fontWeight: FontWeight.bold,
-            fontSize: 22,
-            color: Theme.of(context).textTheme.titleLarge?.color,
+          body: Padding(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              children: [
+                _buildRadioItem(
+                  value: 0,
+                  title: 'status_active'.tr,
+                  description: 'status_active_desc'.tr,
+                ),
+                const SizedBox(height: 18),
+                _buildDivider(),
+                const SizedBox(height: 18),
+                _buildRadioItem(
+                  value: 1,
+                  title: 'status_passive'.tr,
+                  description: 'status_passive_desc'.tr,
+                ),
+                const SizedBox(height: 18),
+                _buildDivider(),
+                const SizedBox(height: 18),
+                _buildRadioItem(
+                  value: 2,
+                  title: 'status_none'.tr,
+                  description: 'status_none_desc'.tr,
+                ),
+                const Spacer(),
+                _buildButton(),
+                const SizedBox(height: 15),
+              ],
+            ),
           ),
-        ),
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          children: [
-            _buildRadioItem(
-              value: 0,
-              title: 'Actively looking for jobs',
-              description:
-                  'I am actively looking for job right now, and I would like to accept job invitations.',
-            ),
-            const SizedBox(height: 18),
-            _buildDivider(),
-            const SizedBox(height: 18),
-            _buildRadioItem(
-              value: 1,
-              title: 'Passively looking for jobs',
-              description:
-                  'I\'m not looking for a job right now, but I am interested to accept job invitations.',
-            ),
-            const SizedBox(height: 18),
-            _buildDivider(),
-            const SizedBox(height: 18),
-            _buildRadioItem(
-              value: 2,
-              title: 'Not looking for jobs',
-              description:
-                  'I\'m not looking for a job right now, please don\'t send me job invitations.',
-            ),
-            Spacer(),
-            _buildButton(),
-            SizedBox(height: 15),
-          ],
-        ),
-      ),
+        );
+      },
     );
   }
 
@@ -72,7 +81,9 @@ class _JobSeekingStatusScreemState extends State<JobSeekingStatusScreem> {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Divider(
-        color: Theme.of(context).dividerTheme.color,
+        color:
+            Theme.of(context).dividerTheme.color?.withOpacity(0.2) ??
+            Colors.grey.withOpacity(0.2),
         thickness: 1.2,
       ),
     );
@@ -86,90 +97,73 @@ class _JobSeekingStatusScreemState extends State<JobSeekingStatusScreem> {
     final bool isSelected = _selectedStatus == value;
 
     return InkWell(
-      splashColor: Colors.transparent,
-      highlightColor: Colors.transparent,
-      hoverColor: Colors.transparent,
+      borderRadius: BorderRadius.circular(12),
       onTap: () {
-        setState(() {
-          _selectedStatus = value;
-        });
+        setState(() => _selectedStatus = value);
       },
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _customRadio(
-            selected: isSelected,
-            onTap: () {
-              setState(() {
-                _selectedStatus = value;
-              });
-            },
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  title,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: Theme.of(context).textTheme.bodyLarge?.color,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8.0, horizontal: 4.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _customRadio(selected: isSelected),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                      color: Theme.of(context).textTheme.bodyLarge?.color,
+                    ),
                   ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  description,
-                  style: TextStyle(
-                    fontSize: 15,
-                    color: Theme.of(context).brightness == Brightness.dark
-                        ? Colors.white70
-                        : Colors.black54,
-                    height: 1.4,
+                  const SizedBox(height: 6),
+                  Text(
+                    description,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: Theme.of(context).brightness == Brightness.dark
+                          ? Colors.white70
+                          : Colors.black54,
+                      height: 1.5,
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
-  Widget _customRadio({required bool selected, required VoidCallback onTap}) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: 23,
-        height: 23,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          border: Border.all(
-            color: selected ? Colors.blue : Colors.blue,
-            width: 3.2,
-          ),
+  Widget _customRadio({required bool selected}) {
+    return Container(
+      width: 24,
+      height: 24,
+      margin: const EdgeInsets.only(top: 2),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: selected ? Colors.blue : Colors.grey.shade400,
+          width: 2,
         ),
-        child: selected
-            ? Center(
-                child: Container(
-                  width: 13,
-                  height: 13,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.blue,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.blue,
-                        blurRadius: 2,
-                        offset: const Offset(0, 1),
-                      ),
-                    ],
-                  ),
-                ),
-              )
-            : null,
       ),
+      child: selected
+          ? Center(
+              child: Container(
+                width: 14,
+                height: 14,
+                decoration: const BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: Colors.blue,
+                ),
+              ),
+            )
+          : null,
     );
   }
 
@@ -185,11 +179,11 @@ class _JobSeekingStatusScreemState extends State<JobSeekingStatusScreem> {
           elevation: 8,
         ),
         onPressed: () {
-          // Navigator.pushNamed(context, AppRoutes.personalInfo);
+          Get.back();
         },
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        child: Text(
+          'save'.tr,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
       ),
     );

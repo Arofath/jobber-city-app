@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/seminars_trainings_theme_helper.dart';
 
 class SeminarsTrainingsScreen extends StatefulWidget {
   const SeminarsTrainingsScreen({super.key});
@@ -38,18 +39,24 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: SeminarsTrainingsThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
         elevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: SeminarsTrainingsThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: SeminarsTrainingsThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Seminars & Trainings',
           style: TextStyle(
-            color: Colors.black,
+            color: SeminarsTrainingsThemeHelper.getTitleColor(isDark),
             fontSize: 22,
             fontWeight: FontWeight.w600,
           ),
@@ -90,15 +97,18 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
   }
 
   Widget _buildButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: SeminarsTrainingsThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
           elevation: 8,
-          shadowColor: Colors.blue.withOpacity(0.3),
+          shadowColor: SeminarsTrainingsThemeHelper.getAccentColor()
+              .withOpacity(0.3),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
@@ -115,14 +125,16 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
   }
 
   Widget _buildDescription() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Description (Optional)',
           style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: SeminarsTrainingsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -130,15 +142,39 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
         TextField(
           controller: _descriptionController,
           maxLines: 8,
-          decoration: _inputDecoration(
-            'Description',
-          ).copyWith(hintText: 'Description...'),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: SeminarsTrainingsThemeHelper.getCardBg(isDark),
+            hintText: 'Description...',
+            hintStyle: TextStyle(
+              color: SeminarsTrainingsThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: SeminarsTrainingsThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+          ),
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
-            fontWeight: _descriptionController.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontWeight: FontWeight.w500,
+            color: SeminarsTrainingsThemeHelper.getBodyText(isDark),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -148,13 +184,15 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
 
   // ── Graduated Switch ────────────────────────────────────────────────────────
   Widget _buildGraduatedSwitch() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
-        const Text(
+        Text(
           'Current',
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
+            color: SeminarsTrainingsThemeHelper.getBodyText(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -163,7 +201,9 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
           scale: 0.9,
           child: CupertinoSwitch(
             value: _isGraduated,
-            activeTrackColor: Colors.blue,
+            activeTrackColor: SeminarsTrainingsThemeHelper.getSwitchColor(
+              isDark,
+            ),
             onChanged: (value) {
               setState(() {
                 _isGraduated = value;
@@ -206,14 +246,16 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
     required TextEditingController controller,
     required bool enabled,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: SeminarsTrainingsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -225,16 +267,42 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
               controller: controller,
               enabled: enabled,
               readOnly: true,
-              decoration: _inputDecoration('MM YYYY').copyWith(
-                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: SeminarsTrainingsThemeHelper.getCardBg(isDark),
                 hintText: enabled ? 'MM YYYY' : 'To',
+                hintStyle: TextStyle(
+                  color: SeminarsTrainingsThemeHelper.getHintColor(isDark),
+                  fontWeight: FontWeight.w400,
+                  fontSize: 15,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide(
+                    color: SeminarsTrainingsThemeHelper.getAccentColor(),
+                    width: 1.5,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
               ),
               style: TextStyle(
                 fontSize: 16,
-                color: enabled ? Colors.black87 : Colors.grey[600],
-                fontWeight: controller.text.isNotEmpty
-                    ? FontWeight.w600
-                    : FontWeight.normal,
+                fontWeight: FontWeight.w500,
+                color: enabled
+                    ? SeminarsTrainingsThemeHelper.getBodyText(isDark)
+                    : SeminarsTrainingsThemeHelper.getHintColor(isDark),
               ),
             ),
           ),
@@ -281,49 +349,60 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
 
   // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: SeminarsTrainingsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
-          decoration: _inputDecoration(label),
+          cursorColor: SeminarsTrainingsThemeHelper.getAccentColor(),
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: SeminarsTrainingsThemeHelper.getBodyText(isDark),
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: SeminarsTrainingsThemeHelper.getCardBg(isDark),
+            hintText: 'Enter $label',
+            hintStyle: TextStyle(
+              color: SeminarsTrainingsThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: SeminarsTrainingsThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
           ),
           onChanged: (_) => setState(() {}),
         ),
       ],
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      hintText: "Enter ${label.toLowerCase()}",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: Colors.grey,
-        fontWeight: FontWeight.w400,
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 

@@ -21,36 +21,26 @@ class _LoginScreenState extends State<LoginScreen>
   final passwordCtrl = TextEditingController();
   bool _isRememberMe = false;
 
-  // ── Animation Controllers ────────────────────────────────
   late AnimationController _logoCtrl;
   late AnimationController _contentCtrl;
-
   late Animation<double> _logoScale;
   late Animation<double> _logoFade;
-
   late Animation<double> _titleFade;
   late Animation<Offset> _titleSlide;
-
   late Animation<double> _field1Fade;
   late Animation<Offset> _field1Slide;
-
   late Animation<double> _field2Fade;
   late Animation<Offset> _field2Slide;
-
   late Animation<double> _rememberFade;
   late Animation<double> _btnFade;
   late Animation<Offset> _btnSlide;
-
   late Animation<double> _socialFade;
   late Animation<Offset> _socialSlide;
-
   late Animation<double> _bottomFade;
 
   @override
   void initState() {
     super.initState();
-
-    // Logo controller
     _logoCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
@@ -61,47 +51,40 @@ class _LoginScreenState extends State<LoginScreen>
     ).animate(CurvedAnimation(parent: _logoCtrl, curve: Curves.elasticOut));
     _logoFade = CurvedAnimation(parent: _logoCtrl, curve: Curves.easeOut);
 
-    // Content controller
     _contentCtrl = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 900),
     );
 
-    _titleFade = _interval(0.0, 0.4);
-    _titleSlide = _slideInterval(0.0, 0.4);
+    _titleFade = _iv(0.00, 0.40);
+    _titleSlide = _sv(0.00, 0.40);
+    _field1Fade = _iv(0.15, 0.55);
+    _field1Slide = _sv(0.15, 0.55);
+    _field2Fade = _iv(0.28, 0.68);
+    _field2Slide = _sv(0.28, 0.68);
+    _rememberFade = _iv(0.40, 0.75);
+    _btnFade = _iv(0.50, 0.85);
+    _btnSlide = _sv(0.50, 0.85);
+    _socialFade = _iv(0.62, 0.90);
+    _socialSlide = _sv(0.62, 0.90);
+    _bottomFade = _iv(0.75, 1.00);
 
-    _field1Fade = _interval(0.15, 0.55);
-    _field1Slide = _slideInterval(0.15, 0.55);
-
-    _field2Fade = _interval(0.28, 0.68);
-    _field2Slide = _slideInterval(0.28, 0.68);
-
-    _rememberFade = _interval(0.40, 0.75);
-    _btnFade = _interval(0.50, 0.85);
-    _btnSlide = _slideInterval(0.50, 0.85);
-
-    _socialFade = _interval(0.62, 0.90);
-    _socialSlide = _slideInterval(0.62, 0.90);
-
-    _bottomFade = _interval(0.75, 1.0);
-
-    // Start animations
     _logoCtrl.forward();
     Future.delayed(const Duration(milliseconds: 250), () {
       if (mounted) _contentCtrl.forward();
     });
   }
 
-  Animation<double> _interval(double begin, double end) => CurvedAnimation(
+  Animation<double> _iv(double b, double e) => CurvedAnimation(
     parent: _contentCtrl,
-    curve: Interval(begin, end, curve: Curves.easeOut),
+    curve: Interval(b, e, curve: Curves.easeOut),
   );
 
-  Animation<Offset> _slideInterval(double begin, double end) =>
+  Animation<Offset> _sv(double b, double e) =>
       Tween<Offset>(begin: const Offset(0, 0.3), end: Offset.zero).animate(
         CurvedAnimation(
           parent: _contentCtrl,
-          curve: Interval(begin, end, curve: Curves.easeOut),
+          curve: Interval(b, e, curve: Curves.easeOut),
         ),
       );
 
@@ -116,135 +99,151 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
+    // ✅ FIX: Read isDark here — build() is called by Flutter's
+    // theme change mechanism (InheritedWidget), so this always
+    // reflects the current theme without needing Obx.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: Colors.white,
-      body: Obx(() {
-        return Stack(
-          children: [
-            // ── Background decoration ──────────────────
-            _BackgroundDecor(),
+      backgroundColor: isDark ? const Color(0xFF0F1014) : Colors.white,
+      // ✅ FIX: Replaced outer Obx() with Obx only around the
+      // loading indicator. The main body no longer needs Obx —
+      // Flutter rebuilds the whole widget tree when theme changes.
+      body: Stack(
+        children: [
+          _BackgroundDecor(isDark: isDark),
 
-            // ── Main content ───────────────────────────
-            SafeArea(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  children: [
-                    const SizedBox(height: 32),
+          SafeArea(
+            child: SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Column(
+                children: [
+                  const SizedBox(height: 32),
 
-                    // Logo
-                    ScaleTransition(
-                      scale: _logoScale,
-                      child: FadeTransition(
-                        opacity: _logoFade,
-                        child: _LogoSection(),
+                  ScaleTransition(
+                    scale: _logoScale,
+                    child: FadeTransition(
+                      opacity: _logoFade,
+                      child: const _LogoSection(),
+                    ),
+                  ),
+
+                  const SizedBox(height: 36),
+
+                  FadeTransition(
+                    opacity: _titleFade,
+                    child: SlideTransition(
+                      position: _titleSlide,
+                      child: _TitleSection(isDark: isDark),
+                    ),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  FadeTransition(
+                    opacity: _field1Fade,
+                    child: SlideTransition(
+                      position: _field1Slide,
+                      child: CustomTextField(
+                        hintText: 'Email',
+                        prefixIcon: AssetIcon.email,
+                        controller: emailCtrl,
                       ),
                     ),
+                  ),
 
-                    const SizedBox(height: 36),
+                  const SizedBox(height: 16),
 
-                    // Title
-                    FadeTransition(
-                      opacity: _titleFade,
-                      child: SlideTransition(
-                        position: _titleSlide,
-                        child: _TitleSection(),
+                  FadeTransition(
+                    opacity: _field2Fade,
+                    child: SlideTransition(
+                      position: _field2Slide,
+                      child: CustomTextField(
+                        hintText: 'Password',
+                        prefixIcon: AssetIcon.lock,
+                        isPassword: true,
+                        controller: passwordCtrl,
                       ),
                     ),
+                  ),
 
-                    const SizedBox(height: 28),
+                  const SizedBox(height: 18),
 
-                    // Email field
-                    FadeTransition(
-                      opacity: _field1Fade,
-                      child: SlideTransition(
-                        position: _field1Slide,
-                        child: CustomTextField(
-                          hintText: 'Email',
-                          prefixIcon: AssetIcon.email,
-                          controller: emailCtrl,
+                  FadeTransition(
+                    opacity: _rememberFade,
+                    child: _buildRememberMe(isDark),
+                  ),
+
+                  const SizedBox(height: 28),
+
+                  FadeTransition(
+                    opacity: _btnFade,
+                    child: SlideTransition(
+                      position: _btnSlide,
+                      child: _SignInButton(
+                        onTap: () => _authController.loginLocal(
+                          email: emailCtrl.text.trim(),
+                          password: passwordCtrl.text.trim(),
                         ),
                       ),
                     ),
+                  ),
 
-                    const SizedBox(height: 16),
+                  const SizedBox(height: 28),
 
-                    // Password field
-                    FadeTransition(
-                      opacity: _field2Fade,
-                      child: SlideTransition(
-                        position: _field2Slide,
-                        child: CustomTextField(
-                          hintText: 'Password',
-                          prefixIcon: AssetIcon.lock,
-                          isPassword: true,
-                          controller: passwordCtrl,
-                        ),
+                  FadeTransition(
+                    opacity: _socialFade,
+                    child: _OrDivider(isDark: isDark),
+                  ),
+
+                  const SizedBox(height: 24),
+
+                  FadeTransition(
+                    opacity: _socialFade,
+                    child: SlideTransition(
+                      position: _socialSlide,
+                      child: _SocialRow(
+                        isDark: isDark,
+                        authController: _authController,
                       ),
                     ),
+                  ),
 
-                    const SizedBox(height: 18),
+                  const SizedBox(height: 28),
 
-                    // Remember me
-                    FadeTransition(
-                      opacity: _rememberFade,
-                      child: _buildRememberMe(),
-                    ),
+                  FadeTransition(
+                    opacity: _bottomFade,
+                    child: _SignUpRow(isDark: isDark),
+                  ),
 
-                    const SizedBox(height: 28),
-
-                    // Sign In button
-                    FadeTransition(
-                      opacity: _btnFade,
-                      child: SlideTransition(
-                        position: _btnSlide,
-                        child: _SignInButton(
-                          onTap: () => _authController.loginLocal(
-                            email: emailCtrl.text.trim(),
-                            password: passwordCtrl.text.trim(),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    // Divider
-                    FadeTransition(opacity: _socialFade, child: _OrDivider()),
-
-                    const SizedBox(height: 24),
-
-                    // Social buttons
-                    FadeTransition(
-                      opacity: _socialFade,
-                      child: SlideTransition(
-                        position: _socialSlide,
-                        child: _SocialRow(authController: _authController),
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    // Sign up row
-                    FadeTransition(opacity: _bottomFade, child: _SignUpRow()),
-
-                    const SizedBox(height: 24),
-                  ],
-                ),
+                  const SizedBox(height: 24),
+                ],
               ),
             ),
+          ),
 
-            // ── Loading overlay ────────────────────────
-            if (_authController.isLoading.value) _LoadingOverlay(),
-          ],
-        );
-      }),
+          // ✅ FIX: Obx only wraps the loading overlay — this is
+          // the only part that needs to react to GetX state.
+          Obx(
+            () => _authController.isLoading.value
+                ? const _LoadingOverlay()
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
     );
   }
 
-  Widget _buildRememberMe() {
+  Widget _buildRememberMe(bool isDark) {
+    final textColor = isDark
+        ? const Color(0xFF8B93B0)
+        : const Color(0xFF555555);
+    final borderColor = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFCCCCCC);
+
     return Row(
       children: [
         GestureDetector(
@@ -259,9 +258,7 @@ class _LoginScreenState extends State<LoginScreen>
                   : Colors.transparent,
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
-                color: _isRememberMe
-                    ? const Color(0xFF2E5BFF)
-                    : const Color(0xFFCCCCCC),
+                color: _isRememberMe ? const Color(0xFF2E5BFF) : borderColor,
                 width: 1.8,
               ),
             ),
@@ -273,11 +270,11 @@ class _LoginScreenState extends State<LoginScreen>
         const SizedBox(width: 10),
         GestureDetector(
           onTap: () => setState(() => _isRememberMe = !_isRememberMe),
-          child: const Text(
+          child: Text(
             'Remember Me',
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF555555),
+              color: textColor,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -299,13 +296,17 @@ class _LoginScreenState extends State<LoginScreen>
   }
 }
 
-// ── Background Decoration ──────────────────────────────────────
+// ─── Sub-widgets (unchanged) ──────────────────────────────────
+
 class _BackgroundDecor extends StatelessWidget {
+  final bool isDark;
+  const _BackgroundDecor({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
+    final op = isDark ? 0.08 : 0.06;
     return Stack(
       children: [
-        // Top-right blob
         Positioned(
           top: -60,
           right: -60,
@@ -314,11 +315,10 @@ class _BackgroundDecor extends StatelessWidget {
             height: 200,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF2E5BFF).withOpacity(0.06),
+              color: const Color(0xFF2E5BFF).withOpacity(op),
             ),
           ),
         ),
-        // Bottom-left blob
         Positioned(
           bottom: -40,
           left: -50,
@@ -327,7 +327,7 @@ class _BackgroundDecor extends StatelessWidget {
             height: 160,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: const Color(0xFF2E5BFF).withOpacity(0.05),
+              color: const Color(0xFF2E5BFF).withOpacity(op - 0.01),
             ),
           ),
         ),
@@ -336,57 +336,53 @@ class _BackgroundDecor extends StatelessWidget {
   }
 }
 
-// ── Logo Section ───────────────────────────────────────────────
 class _LogoSection extends StatelessWidget {
+  const _LogoSection();
+
   @override
   Widget build(BuildContext context) {
-    return Column(
-      children: [
-        Container(
-          width: 120,
-          height: 120,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(
-              colors: [
-                Color.fromARGB(255, 232, 233, 236),
-                Color.fromARGB(255, 255, 255, 255),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF2E5BFF).withOpacity(0.35),
-                blurRadius: 24,
-                offset: const Offset(0, 10),
-              ),
-            ],
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(8),
-            child: Image.asset(AssetIcon.logo, fit: BoxFit.contain),
-          ),
+    return Container(
+      width: 120,
+      height: 120,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: const LinearGradient(
+          colors: [Color.fromARGB(255, 232, 233, 236), Colors.white],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
         ),
-      ],
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF2E5BFF).withOpacity(0.35),
+            blurRadius: 24,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Image.asset(AssetIcon.logo, fit: BoxFit.contain),
+      ),
     );
   }
 }
 
-// ── Title Section ──────────────────────────────────────────────
 class _TitleSection extends StatelessWidget {
+  final bool isDark;
+  const _TitleSection({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text(
+        Text(
           'Welcome Back 👋',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF0F0F0F),
-            letterSpacing: -0.6,
             height: 1.1,
+            letterSpacing: -0.6,
+            color: isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F),
           ),
         ),
         const SizedBox(height: 6),
@@ -394,8 +390,8 @@ class _TitleSection extends StatelessWidget {
           'Sign in to continue your journey',
           style: TextStyle(
             fontSize: 14,
-            color: const Color(0xFF8A8A8A),
             fontWeight: FontWeight.w400,
+            color: isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A),
           ),
         ),
       ],
@@ -403,7 +399,6 @@ class _TitleSection extends StatelessWidget {
   }
 }
 
-// ── Sign In Button ─────────────────────────────────────────────
 class _SignInButton extends StatefulWidget {
   final VoidCallback onTap;
   const _SignInButton({required this.onTap});
@@ -414,36 +409,36 @@ class _SignInButton extends StatefulWidget {
 
 class _SignInButtonState extends State<_SignInButton>
     with SingleTickerProviderStateMixin {
-  late AnimationController _pressCtrl;
+  late AnimationController _p;
   late Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
-    _pressCtrl = AnimationController(
+    _p = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 100),
       lowerBound: 0.0,
       upperBound: 0.04,
     );
-    _scale = Tween<double>(begin: 1.0, end: 0.96).animate(_pressCtrl);
+    _scale = Tween<double>(begin: 1.0, end: 0.96).animate(_p);
   }
 
   @override
   void dispose() {
-    _pressCtrl.dispose();
+    _p.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTapDown: (_) => _pressCtrl.forward(),
+      onTapDown: (_) => _p.forward(),
       onTapUp: (_) {
-        _pressCtrl.reverse();
+        _p.reverse();
         widget.onTap();
       },
-      onTapCancel: () => _pressCtrl.reverse(),
+      onTapCancel: () => _p.reverse(),
       child: ScaleTransition(
         scale: _scale,
         child: Container(
@@ -480,19 +475,21 @@ class _SignInButtonState extends State<_SignInButton>
   }
 }
 
-// ── Or Divider ─────────────────────────────────────────────────
 class _OrDivider extends StatelessWidget {
+  final bool isDark;
+  const _OrDivider({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
+    final line = isDark ? const Color(0xFF252836) : const Color(0xFFDDDDDD);
+    final text = isDark ? const Color(0xFF5A6285) : const Color(0xFFAAAAAA);
     return Row(
       children: [
         Expanded(
           child: Container(
             height: 1,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.transparent, const Color(0xFFDDDDDD)],
-              ),
+              gradient: LinearGradient(colors: [Colors.transparent, line]),
             ),
           ),
         ),
@@ -502,7 +499,7 @@ class _OrDivider extends StatelessWidget {
             'Or continue with',
             style: TextStyle(
               fontSize: 14,
-              color: const Color(0xFFAAAAAA),
+              color: text,
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -511,9 +508,7 @@ class _OrDivider extends StatelessWidget {
           child: Container(
             height: 1,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [const Color(0xFFDDDDDD), Colors.transparent],
-              ),
+              gradient: LinearGradient(colors: [line, Colors.transparent]),
             ),
           ),
         ),
@@ -522,10 +517,10 @@ class _OrDivider extends StatelessWidget {
   }
 }
 
-// ── Social Row ─────────────────────────────────────────────────
 class _SocialRow extends StatelessWidget {
+  final bool isDark;
   final dynamic authController;
-  const _SocialRow({required this.authController});
+  const _SocialRow({required this.isDark, required this.authController});
 
   @override
   Widget build(BuildContext context) {
@@ -536,28 +531,36 @@ class _SocialRow extends StatelessWidget {
           icon: AssetIcon.facebook,
           label: 'Facebook',
           onTap: () {},
+          isDark: isDark,
         ),
         const SizedBox(width: 12),
         _SocialButton(
           icon: AssetIcon.google,
           label: 'Google',
           onTap: () => authController.loginWithGoogle(),
+          isDark: isDark,
         ),
         const SizedBox(width: 12),
-        _SocialButton(icon: AssetIcon.apple, label: 'Apple', onTap: () {}),
+        _SocialButton(
+          icon: AssetIcon.apple,
+          label: 'Apple',
+          onTap: () {},
+          isDark: isDark,
+        ),
       ],
     );
   }
 }
 
 class _SocialButton extends StatefulWidget {
-  final String icon;
-  final String label;
+  final String icon, label;
   final VoidCallback onTap;
+  final bool isDark;
   const _SocialButton({
     required this.icon,
     required this.label,
     required this.onTap,
+    required this.isDark,
   });
 
   @override
@@ -566,48 +569,52 @@ class _SocialButton extends StatefulWidget {
 
 class _SocialButtonState extends State<_SocialButton>
     with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
+  late AnimationController _c;
   late Animation<double> _scale;
 
   @override
   void initState() {
     super.initState();
-    _ctrl = AnimationController(
+    _c = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 100),
       lowerBound: 0.0,
       upperBound: 0.05,
     );
-    _scale = Tween<double>(begin: 1.0, end: 0.95).animate(_ctrl);
+    _scale = Tween<double>(begin: 1.0, end: 0.95).animate(_c);
   }
 
   @override
   void dispose() {
-    _ctrl.dispose();
+    _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final d = widget.isDark;
     return GestureDetector(
-      onTapDown: (_) => _ctrl.forward(),
+      onTapDown: (_) => _c.forward(),
       onTapUp: (_) {
-        _ctrl.reverse();
+        _c.reverse();
         widget.onTap();
       },
-      onTapCancel: () => _ctrl.reverse(),
+      onTapCancel: () => _c.reverse(),
       child: ScaleTransition(
         scale: _scale,
         child: Container(
           width: 90,
           padding: const EdgeInsets.symmetric(vertical: 13),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: d ? const Color(0xFF16181E) : Colors.white,
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFEEEEEE), width: 1.2),
+            border: Border.all(
+              color: d ? const Color(0xFF252836) : const Color(0xFFEEEEEE),
+              width: 1.2,
+            ),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withOpacity(d ? 0.3 : 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -620,10 +627,10 @@ class _SocialButtonState extends State<_SocialButton>
               const SizedBox(height: 5),
               Text(
                 widget.label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF555555),
+                  color: d ? const Color(0xFF8B93B0) : const Color(0xFF555555),
                 ),
               ),
             ],
@@ -634,8 +641,10 @@ class _SocialButtonState extends State<_SocialButton>
   }
 }
 
-// ── Sign Up Row ────────────────────────────────────────────────
 class _SignUpRow extends StatelessWidget {
+  final bool isDark;
+  const _SignUpRow({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -643,7 +652,10 @@ class _SignUpRow extends StatelessWidget {
       children: [
         Text(
           "Don't have an account?",
-          style: TextStyle(fontSize: 14, color: const Color(0xFF8A8A8A)),
+          style: TextStyle(
+            fontSize: 14,
+            color: isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A),
+          ),
         ),
         GestureDetector(
           onTap: () => Get.toNamed(AppRoutes.RegisterScreen),
@@ -661,22 +673,24 @@ class _SignUpRow extends StatelessWidget {
   }
 }
 
-// ── Loading Overlay ────────────────────────────────────────────
 class _LoadingOverlay extends StatelessWidget {
+  const _LoadingOverlay();
+
   @override
   Widget build(BuildContext context) {
+    final d = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      color: Colors.black.withOpacity(0.25),
+      color: Colors.black.withOpacity(d ? 0.5 : 0.25),
       child: Center(
         child: Container(
           width: 72,
           height: 72,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: d ? const Color(0xFF16181E) : Colors.white,
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withOpacity(d ? 0.4 : 0.12),
                 blurRadius: 20,
                 offset: const Offset(0, 6),
               ),

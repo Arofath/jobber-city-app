@@ -40,15 +40,22 @@ import 'package:jobber_city_app/screens/profile/work_experience_screen.dart';
 import 'package:jobber_city_app/screens/recent_job_screen/recent_job_screen.dart';
 import 'package:jobber_city_app/screens/search_screen/search_screen.dart';
 import 'package:jobber_city_app/screens/setting/about_us_screen.dart';
+import 'package:jobber_city_app/screens/setting/application_issues_screen.dart';
 import 'package:jobber_city_app/screens/setting/customer_service_screen.dart';
 import 'package:jobber_city_app/screens/setting/deactivate_account_screen.dart';
 import 'package:jobber_city_app/screens/setting/help_center_screen.dart';
 import 'package:jobber_city_app/screens/setting/invite_friends_screen.dart';
 import 'package:jobber_city_app/screens/setting/job_seeking_status_screem.dart';
+import 'package:jobber_city_app/screens/setting/language_screen.dart';
 import 'package:jobber_city_app/screens/setting/linked_account_screen.dart';
+import 'package:jobber_city_app/screens/setting/notification_screen.dart';
 import 'package:jobber_city_app/screens/setting/personal_information_screen.dart';
+import 'package:jobber_city_app/screens/setting/privacy_policy_screen.dart';
+import 'package:jobber_city_app/screens/setting/rate_us_screen.dart';
 import 'package:jobber_city_app/screens/setting/security_screen.dart';
 import 'package:jobber_city_app/screens/setting/setting_screen.dart';
+import 'package:jobber_city_app/screens/setting/terms_of_services_screen.dart';
+import 'package:jobber_city_app/screens/setting/theme_mode_screen.dart';
 import 'package:jobber_city_app/screens/splash_screen/splash_screen.dart';
 
 class AppPages {
@@ -77,10 +84,17 @@ class AppPages {
     AppRoutes.ApplicationStage: (context) => const ApplicationStage(),
 
     // ====================== Setting ======================
+    AppRoutes.language: (context) => const LanguageScreen(),
+    AppRoutes.applicationIssues: (context) => const ApplicationIssuesScreen(),
+    AppRoutes.termsOfService: (context) => const TermsOfServicesScreen(),
+    AppRoutes.privacyPolicy: (context) => const PrivacyPolicyScreen(),
+    AppRoutes.rateUs: (context) => const RateUsScreen(),
+    AppRoutes.themeMode: (context) => const ThemeModeScreen(),
     AppRoutes.setting: (context) => const SettingScreen(),
     AppRoutes.jobSeekingStatus: (context) => const JobSeekingStatusScreem(),
     AppRoutes.personalInfo: (context) => const PersonalInformationScreen(),
-    AppRoutes.notification: (context) => const NotificationScreen(),
+    AppRoutes.notificationSettingScreen: (context) =>
+        const NotificationSettingScreen(),
     AppRoutes.security: (context) => const SecurityScreen(),
     AppRoutes.helpCenter: (context) => const HelpCenterScreen(),
     AppRoutes.inviteFriends: (context) => const InviteFriendsScreen(),

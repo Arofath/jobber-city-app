@@ -4,13 +4,14 @@ import 'package:flutter/material.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
-// ── Data Model ─────────────────────────────────────────────────
+// ── Data Model ────────────────────────────────────────────────
 class _NotifItem {
   final String title;
   final String message;
   final String date;
   final IconData icon;
   final Color iconBg;
+  final Color iconBgDark;
   final Color iconColor;
   final bool isNew;
 
@@ -20,6 +21,7 @@ class _NotifItem {
     required this.date,
     required this.icon,
     required this.iconBg,
+    required this.iconBgDark,
     required this.iconColor,
     this.isNew = false,
   });
@@ -33,6 +35,7 @@ const _generalNotifications = [
     date: '20 Feb, 2026  |  20:49 PM',
     icon: Icons.verified_user_rounded,
     iconBg: Color(0xFFEEF2FF),
+    iconBgDark: Color(0xFF1A2040),
     iconColor: Color(0xFF2E5BFF),
     isNew: true,
   ),
@@ -43,6 +46,7 @@ const _generalNotifications = [
     date: '19 Feb, 2026  |  18:35 PM',
     icon: Icons.lock_rounded,
     iconBg: Color(0xFFEEF2FF),
+    iconBgDark: Color(0xFF1A2040),
     iconColor: Color(0xFF2E5BFF),
     isNew: true,
   ),
@@ -53,6 +57,7 @@ const _generalNotifications = [
     date: '14 Feb, 2026  |  10:52 AM',
     icon: Icons.system_update_rounded,
     iconBg: Color(0xFFFFF8E1),
+    iconBgDark: Color(0xFF2A1F0A),
     iconColor: Color(0xFFFFA000),
   ),
   _NotifItem(
@@ -62,6 +67,7 @@ const _generalNotifications = [
     date: '12 Feb, 2026  |  15:38 PM',
     icon: Icons.download_rounded,
     iconBg: Color(0xFFFFEBEE),
+    iconBgDark: Color(0xFF2A0A0A),
     iconColor: Color(0xFFE53935),
   ),
   _NotifItem(
@@ -71,11 +77,12 @@ const _generalNotifications = [
     date: '12 Feb, 2026  |  14:27 PM',
     icon: Icons.person_rounded,
     iconBg: Color(0xFFE8F5E9),
+    iconBgDark: Color(0xFF0A2A10),
     iconColor: Color(0xFF43A047),
   ),
 ];
 
-// ═══════════════════════════════════════════════════════════════
+// ════════════════════════════════════════════════════════════════
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
 
@@ -101,17 +108,32 @@ class _NotificationScreenState extends State<NotificationScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final appBarBg = isDark ? const Color(0xFF0F1014) : Colors.white;
+    final titleColor = isDark
+        ? const Color(0xFFEDF0FF)
+        : const Color(0xFF0F0F0F);
+    final moreBorder = isDark
+        ? const Color(0xFF252836)
+        : const Color(0xFFDDDDDD);
+    final moreIcon = isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F);
+    final tabUnsel = isDark ? const Color(0xFF5A6285) : const Color(0xFF9E9E9E);
+    final tabDivider = isDark
+        ? const Color(0xFF1E2130)
+        : const Color(0xFFEEEEEE);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: appBarBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-
-        title: const Text(
+        iconTheme: IconThemeData(color: titleColor),
+        title: Text(
           'Notification',
           style: TextStyle(
-            color: Color(0xFF0F0F0F),
+            color: titleColor,
             fontWeight: FontWeight.w700,
             letterSpacing: -0.3,
           ),
@@ -124,13 +146,10 @@ class _NotificationScreenState extends State<NotificationScreen>
             height: 38,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFDDDDDD), width: 1.5),
+              color: isDark ? const Color(0xFF1C1F2A) : Colors.transparent,
+              border: Border.all(color: moreBorder, width: 1.2),
             ),
-            child: const Icon(
-              Icons.more_horiz_rounded,
-              size: 18,
-              color: Color(0xFF0F0F0F),
-            ),
+            child: Icon(Icons.more_horiz_rounded, size: 18, color: moreIcon),
           ),
         ],
         bottom: PreferredSize(
@@ -139,11 +158,11 @@ class _NotificationScreenState extends State<NotificationScreen>
             controller: _tabController,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             labelColor: AppColors.primaryColor,
-            unselectedLabelColor: const Color(0xFF9E9E9E),
+            unselectedLabelColor: tabUnsel,
             indicatorColor: AppColors.primaryColor,
             indicatorWeight: 2.5,
             indicatorSize: TabBarIndicatorSize.tab,
-            dividerColor: const Color(0xFFEEEEEE),
+            dividerColor: tabDivider,
             labelStyle: const TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 14,
@@ -161,30 +180,36 @@ class _NotificationScreenState extends State<NotificationScreen>
       ),
       body: TabBarView(
         controller: _tabController,
-        children: [_GeneralTab(), _buildEmptyState()],
+        children: [
+          _GeneralTab(isDark: isDark),
+          _buildEmptyState(isDark),
+        ],
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(bool isDark) {
+    final titleCol = isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F);
+    final subCol = isDark ? const Color(0xFF5A6285) : Colors.grey[500]!;
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Image.asset(AssetIcon.placeholder, height: 240, width: 240),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'No Notifications',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF0F0F0F),
+              color: titleCol,
             ),
           ),
           const SizedBox(height: 6),
           Text(
             "You don't have any notifications at this time",
-            style: TextStyle(fontSize: 13, color: Colors.grey[500]),
+            style: TextStyle(fontSize: 13, color: subCol),
           ),
         ],
       ),
@@ -192,8 +217,11 @@ class _NotificationScreenState extends State<NotificationScreen>
   }
 }
 
-// ── General Tab ────────────────────────────────────────────────
+// ── General Tab ───────────────────────────────────────────────
 class _GeneralTab extends StatefulWidget {
+  final bool isDark;
+  const _GeneralTab({required this.isDark});
+
   @override
   State<_GeneralTab> createState() => _GeneralTabState();
 }
@@ -218,6 +246,7 @@ class _GeneralTabState extends State<_GeneralTab> {
           item: item,
           isExpanded: isExpanded,
           isRead: isRead,
+          isDark: widget.isDark,
           onTap: () => setState(() {
             if (isExpanded) {
               _expanded.remove(i);
@@ -232,23 +261,47 @@ class _GeneralTabState extends State<_GeneralTab> {
   }
 }
 
-// ── Notification Card ──────────────────────────────────────────
+// ── Notification Card ─────────────────────────────────────────
 class _NotifCard extends StatelessWidget {
   final _NotifItem item;
   final bool isExpanded;
   final bool isRead;
+  final bool isDark;
   final VoidCallback onTap;
 
   const _NotifCard({
     required this.item,
     required this.isExpanded,
     required this.isRead,
+    required this.isDark,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final showNew = item.isNew && !isRead;
+
+    // Adaptive colours
+    final cardBg = isDark ? const Color(0xFF16181E) : Colors.white;
+    final cardBorder = isExpanded
+        ? const Color(0xFF2E5BFF).withOpacity(isDark ? 0.35 : 0.2)
+        : (isDark ? const Color(0xFF252836) : const Color(0xFFEEEEEE));
+    final shadowCol = Colors.black.withOpacity(
+      isExpanded ? (isDark ? 0.35 : 0.07) : (isDark ? 0.25 : 0.04),
+    );
+    final titleCol = isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F);
+    final dateCol = isDark ? const Color(0xFF5A6285) : const Color(0xFFAAAAAA);
+    final chevronCol = isExpanded
+        ? const Color(0xFF2E5BFF)
+        : (isDark ? const Color(0xFF3A3F55) : const Color(0xFFCCCCCC));
+    final dividerCol = isDark
+        ? const Color(0xFF1E2130)
+        : const Color(0xFFF0F0F0);
+    final msgCol = isDark ? const Color(0xFF8B93B0) : const Color(0xFF555555);
+    final previewCol = isDark
+        ? const Color(0xFF5A6285)
+        : const Color(0xFFAAAAAA);
+    final iconBg = isDark ? item.iconBgDark : item.iconBg;
 
     return GestureDetector(
       onTap: onTap,
@@ -257,17 +310,12 @@ class _NotifCard extends StatelessWidget {
         curve: Curves.easeInOut,
         margin: const EdgeInsets.symmetric(vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: cardBg,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(
-            color: isExpanded
-                ? const Color(0xFF2E5BFF).withOpacity(0.2)
-                : const Color(0xFFEEEEEE),
-            width: 1.2,
-          ),
+          border: Border.all(color: cardBorder, width: 1.2),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isExpanded ? 0.07 : 0.04),
+              color: shadowCol,
               blurRadius: isExpanded ? 16 : 8,
               offset: const Offset(0, 3),
             ),
@@ -276,18 +324,18 @@ class _NotifCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Header row ──────────────────────────────
+            // ── Header ──────────────────────────────────
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Icon
+                  // Icon container
                   Container(
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: item.iconBg,
+                      color: iconBg,
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: Icon(item.icon, color: item.iconColor, size: 22),
@@ -303,26 +351,26 @@ class _NotifCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 item.title,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0F0F0F),
+                                  color: titleCol,
                                   letterSpacing: -0.2,
                                 ),
                               ),
                             ),
                             if (showNew) ...[
                               const SizedBox(width: 8),
-                              _NewBadge(),
+                              const _NewBadge(),
                             ],
                           ],
                         ),
                         const SizedBox(height: 3),
                         Text(
                           item.date,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
-                            color: Color(0xFFAAAAAA),
+                            color: dateCol,
                             fontWeight: FontWeight.w400,
                           ),
                         ),
@@ -337,9 +385,7 @@ class _NotifCard extends StatelessWidget {
                     child: Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: 20,
-                      color: isExpanded
-                          ? const Color(0xFF2E5BFF)
-                          : const Color(0xFFCCCCCC),
+                      color: chevronCol,
                     ),
                   ),
                 ],
@@ -357,14 +403,14 @@ class _NotifCard extends StatelessWidget {
                   children: [
                     Container(
                       height: 1,
-                      color: const Color(0xFFF0F0F0),
+                      color: dividerCol,
                       margin: const EdgeInsets.only(bottom: 12),
                     ),
                     Text(
                       item.message,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF555555),
+                        color: msgCol,
                         height: 1.6,
                       ),
                     ),
@@ -385,9 +431,9 @@ class _NotifCard extends StatelessWidget {
                   item.message,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: Color(0xFFAAAAAA),
+                    color: previewCol,
                     height: 1.4,
                   ),
                 ),
@@ -399,8 +445,10 @@ class _NotifCard extends StatelessWidget {
   }
 }
 
-// ── New Badge ──────────────────────────────────────────────────
+// ── New Badge ─────────────────────────────────────────────────
 class _NewBadge extends StatelessWidget {
+  const _NewBadge();
+
   @override
   Widget build(BuildContext context) {
     return Container(

@@ -1,8 +1,9 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
-import 'package:path/path.dart' as path;
+import 'package:jobber_city_app/utils/theme/color_screen/education_theme_helper.dart';
 
 class EducationScreen extends StatefulWidget {
   const EducationScreen({super.key});
@@ -18,7 +19,6 @@ class _EducationScreenState extends State<EducationScreen> {
   final TextEditingController _fromDateController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
   final TextEditingController _gpaController = TextEditingController();
-  final TextEditingController _scaleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
   String? selectedScale;
   PlatformFile? uploadedFile;
@@ -27,19 +27,16 @@ class _EducationScreenState extends State<EducationScreen> {
 
   void _clearAllData() {
     setState(() {
-      // Clear all text controllers
       _courseController.clear();
       _schoolController.clear();
       _fromDateController.clear();
       _toDateController.clear();
       _gpaController.clear();
-      _scaleController.clear();
       _descriptionController.clear();
-
-      // Reset all state variables
       selectedEducationalAttainment = null;
       selectedScale = null;
       _isGraduated = false;
+      uploadedFile = null;
     });
   }
 
@@ -50,27 +47,33 @@ class _EducationScreenState extends State<EducationScreen> {
     _fromDateController.dispose();
     _toDateController.dispose();
     _gpaController.dispose();
-    _scaleController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: EducationThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        backgroundColor: EducationThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: EducationThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
-          'Education',
+        title: Text(
+          'edu_title'.tr,
           style: TextStyle(
-            color: Colors.black,
-            fontSize: 24,
+            color: EducationThemeHelper.getTitleColor(isDark),
+            fontSize: 22,
             fontWeight: FontWeight.w600,
+            height: 1.3,
           ),
         ),
         actions: [
@@ -91,9 +94,19 @@ class _EducationScreenState extends State<EducationScreen> {
                 children: [
                   _buildEducationalAttainmentField(),
                   const SizedBox(height: 24),
-                  _buildTextField('Course / Degree', _courseController),
+                  // ✅ FIXED: Using named arguments
+                  _buildTextField(
+                    label: 'course_degree'.tr,
+                    hint: 'enter_course'.tr,
+                    controller: _courseController,
+                  ),
                   const SizedBox(height: 24),
-                  _buildTextField('School / University', _schoolController),
+                  // ✅ FIXED: Using named arguments
+                  _buildTextField(
+                    label: 'school_university'.tr,
+                    hint: 'enter_school'.tr,
+                    controller: _schoolController,
+                  ),
                   const SizedBox(height: 24),
                   _buildFromDateAndTo(),
                   const SizedBox(height: 32),
@@ -114,315 +127,113 @@ class _EducationScreenState extends State<EducationScreen> {
     );
   }
 
-  Widget _buildFileUpload() {
+  // ── Input Elements ──────────────────────────────────────────
+
+  Widget _buildTextField({
+    required String label,
+    required String hint,
+    required TextEditingController controller,
+  }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Add Media (Optional)',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
-            color: Colors.black87,
-          ),
-        ),
-        const SizedBox(height: 10),
-
-        // Show uploaded file if exists, otherwise show upload area
-        if (uploadedFile != null) ...[
-          _buildUploadedFilePreview(),
-        ] else ...[
-          GestureDetector(
-            onTap: _pickFile,
-            child: Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(vertical: 40),
-              decoration: BoxDecoration(
-                color: Colors.grey[100],
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: Colors.grey.shade300),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: const [
-                  Icon(Icons.upload_file, size: 40, color: Colors.blue),
-                  SizedBox(height: 10),
-                  Text(
-                    'Browse File',
-                    style: TextStyle(fontSize: 14, color: Colors.grey),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _buildUploadedFilePreview() {
-    if (uploadedFile == null) return const SizedBox.shrink();
-
-    String fileExtension = path.extension(uploadedFile!.name).toLowerCase();
-    bool isImage = [
-      '.jpg',
-      '.jpeg',
-      '.png',
-      '.gif',
-      '.bmp',
-      '.webp',
-    ].contains(fileExtension);
-
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(
-        color: Colors.grey[100],
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade300),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              // File icon or preview
-              Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                  color: Colors.blue.withOpacity(0.1),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: isImage
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(10),
-                        child: Image.memory(
-                          uploadedFile!.bytes!,
-                          width: 50,
-                          height: 50,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) {
-                            return const Icon(Icons.image, color: Colors.blue);
-                          },
-                        ),
-                      )
-                    : const Icon(Icons.insert_drive_file, color: Colors.blue),
-              ),
-              const SizedBox(width: 15),
-
-              // File info
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      uploadedFile!.name,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.black,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _formatFileSize(uploadedFile!.size),
-                      style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Remove button
-              GestureDetector(
-                onTap: () {
-                  setState(() {
-                    uploadedFile = null;
-                  });
-                },
-                child: Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.red.withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: const Icon(Icons.close, color: Colors.red, size: 20),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-
-  Future<void> _pickFile() async {
-    FilePickerResult? result = await FilePicker.platform.pickFiles(
-      type: FileType.any,
-      allowMultiple: false,
-    );
-
-    if (result != null && result.files.single.bytes != null) {
-      setState(() {
-        uploadedFile = result.files.single;
-      });
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text("File uploaded: ${uploadedFile!.name}"),
-          backgroundColor: Colors.green,
-        ),
-      );
-    }
-  }
-
-  String _formatFileSize(int bytes) {
-    if (bytes < 1024) {
-      return '$bytes B';
-    } else if (bytes < 1024 * 1024) {
-      return '${(bytes / 1024).toStringAsFixed(1)} KB';
-    } else {
-      return '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
-    }
-  }
-
-  Widget _buildButton() {
-    return SizedBox(
-      width: double.infinity,
-      height: 55,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
-          foregroundColor: Colors.white,
-          elevation: 8,
-          shadowColor: Colors.blue.withOpacity(0.3),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
-        ),
-        onPressed: () {
-          // Save logic here
-        },
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDescription() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Description',
+          label,
           style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: EducationThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
         TextField(
-          controller: _descriptionController,
-          maxLines: 8,
-          decoration: _inputDecoration(
-            'Description',
-          ).copyWith(hintText: 'Description...'),
+          controller: controller,
+          cursorColor: EducationThemeHelper.getAccentColor(),
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: _descriptionController.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: EducationThemeHelper.getBodyText(isDark),
+            height: 1.4,
           ),
-          onChanged: (_) => setState(() {}),
+          decoration: _inputDecoration(hint),
         ),
       ],
     );
   }
 
-  Widget _buildGpaAndScale() {
-    return Row(
-      children: [
-        Expanded(child: _buildTextField('GPA (Optional)', _gpaController)),
-        const SizedBox(width: 12),
-        Expanded(child: _buildScaleField()),
-      ],
-    );
-  }
-
-  // ── Scale Field ─────────────────────────────────────────────────────────────
-  Widget _buildScaleField() {
+  Widget _buildEducationalAttainmentField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
-          'Scale',
+        Text(
+          'edu_attainment'.tr,
           style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: EducationThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
         GestureDetector(
-          onTap: () => _showScalePicker(context),
+          onTap: () => _showEducationalAttainmentPicker(context),
           child: _selectBox(
-            text: selectedScale ?? 'Select scale',
-            selected: selectedScale != null,
+            text: selectedEducationalAttainment != null
+                ? selectedEducationalAttainment!.tr
+                : 'sel_level'.tr,
+            selected: selectedEducationalAttainment != null,
           ),
         ),
       ],
     );
   }
 
-  void _showScalePicker(BuildContext context) {
-    final scales = ['4.0', '5.0', '10.0', '100'];
+  void _showEducationalAttainmentPicker(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final levels = [
+      'level_high_school',
+      'level_associate',
+      'level_bachelor',
+      'level_master',
+      'level_phd',
+    ];
 
     showModalBottomSheet(
       context: context,
-      isScrollControlled: true,
+      backgroundColor: EducationThemeHelper.getCardBg(isDark),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       builder: (context) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.55,
-        ),
+        padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              width: 40,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(4),
+            Text(
+              'sel_edu_level_title'.tr,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: EducationThemeHelper.getTitleColor(isDark),
+                height: 1.4,
               ),
             ),
-            const SizedBox(height: 24),
-            const Text(
-              'Select GPA Scale',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-            ),
             const SizedBox(height: 16),
-            Expanded(
-              child: ListView.builder(
-                itemCount: scales.length,
-                itemBuilder: (context, index) {
-                  final scale = scales[index];
-                  return ListTile(
-                    title: Text(scale),
-                    onTap: () {
-                      setState(() => selectedScale = scale);
-                      Navigator.pop(context);
-                    },
-                  );
+            ...levels.map(
+              (key) => ListTile(
+                title: Text(
+                  key.tr,
+                  style: TextStyle(
+                    color: EducationThemeHelper.getTitleColor(isDark),
+                    height: 1.4,
+                  ),
+                ),
+                onTap: () {
+                  setState(() => selectedEducationalAttainment = key);
+                  Navigator.pop(context);
                 },
               ),
             ),
@@ -432,45 +243,126 @@ class _EducationScreenState extends State<EducationScreen> {
     );
   }
 
-  // ── Graduated Switch ────────────────────────────────────────────────────────
   Widget _buildGraduatedSwitch() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
-        const Text(
-          'Graduated',
+        Text(
+          'graduated_label'.tr,
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
+            color: EducationThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(width: 16),
-        Transform.scale(
-          scale: 0.9,
-          child: CupertinoSwitch(
-            value: _isGraduated,
-            activeTrackColor: Colors.blue,
-            onChanged: (value) {
-              setState(() {
-                _isGraduated = value;
-                if (!value) {
-                  _toDateController.clear();
-                }
-              });
-            },
+        CupertinoSwitch(
+          value: _isGraduated,
+          activeTrackColor: EducationThemeHelper.getSwitchColor(isDark),
+          onChanged: (value) {
+            setState(() {
+              _isGraduated = value;
+              if (!value) _toDateController.clear();
+            });
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildGpaAndScale() {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildTextField(
+            label: 'gpa_label'.tr,
+            hint: 'GPA',
+            controller: _gpaController,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: _buildScaleField()),
+      ],
+    );
+  }
+
+  Widget _buildScaleField() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'scale_label'.tr,
+          style: TextStyle(
+            fontSize: 15,
+            color: EducationThemeHelper.getSubtitleColor(isDark),
+            fontWeight: FontWeight.w600,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        GestureDetector(
+          onTap: () => _showScalePicker(context),
+          child: _selectBox(
+            text: selectedScale ?? 'sel_scale'.tr,
+            selected: selectedScale != null,
           ),
         ),
       ],
     );
   }
 
-  // ── From Date & To Date ─────────────────────────────────────────────────────
+  void _showScalePicker(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scales = ['4.0', '5.0', '10.0', '100'];
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: EducationThemeHelper.getCardBg(isDark),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) => Container(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'sel_gpa_scale_title'.tr,
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: EducationThemeHelper.getTitleColor(isDark),
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 16),
+            ...scales.map(
+              (s) => ListTile(
+                title: Text(
+                  s,
+                  style: TextStyle(
+                    color: EducationThemeHelper.getTitleColor(isDark),
+                  ),
+                ),
+                onTap: () {
+                  setState(() => selectedScale = s);
+                  Navigator.pop(context);
+                },
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildFromDateAndTo() {
     return Row(
       children: [
         Expanded(
           child: _buildDateInputField(
-            label: 'From',
+            label: 'from_label'.tr,
             controller: _fromDateController,
             enabled: true,
           ),
@@ -478,7 +370,7 @@ class _EducationScreenState extends State<EducationScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: _buildDateInputField(
-            label: 'To',
+            label: 'to_label'.tr,
             controller: _toDateController,
             enabled: _isGraduated,
           ),
@@ -492,15 +384,17 @@ class _EducationScreenState extends State<EducationScreen> {
     required TextEditingController controller,
     required bool enabled,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: EducationThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -511,16 +405,15 @@ class _EducationScreenState extends State<EducationScreen> {
               controller: controller,
               enabled: enabled,
               readOnly: true,
-              decoration: _inputDecoration('MM YYYY').copyWith(
-                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
-                hintText: enabled ? 'MM YYYY' : 'Present',
-              ),
               style: TextStyle(
                 fontSize: 16,
-                color: enabled ? Colors.black87 : Colors.grey[600],
-                fontWeight: controller.text.isNotEmpty
-                    ? FontWeight.w600
-                    : FontWeight.normal,
+                color: enabled
+                    ? EducationThemeHelper.getBodyText(isDark)
+                    : EducationThemeHelper.getHintColor(isDark),
+                height: 1.4,
+              ),
+              decoration: _inputDecoration('MM YYYY').copyWith(
+                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
               ),
             ),
           ),
@@ -536,15 +429,13 @@ class _EducationScreenState extends State<EducationScreen> {
     final DateTime? picked = await showDatePicker(
       context: context,
       initialDate: DateTime.now(),
-      firstDate: DateTime(1970),
-      lastDate: DateTime(2030),
+      firstDate: DateTime(1960),
+      lastDate: DateTime(2050),
     );
-
-    if (picked != null && mounted) {
-      setState(() {
-        controller.text = "${_monthName(picked.month)} ${picked.year}";
-      });
-    }
+    if (picked != null)
+      setState(
+        () => controller.text = "${_monthName(picked.month)} ${picked.year}",
+      );
   }
 
   String _monthName(int month) {
@@ -565,172 +456,203 @@ class _EducationScreenState extends State<EducationScreen> {
     return months[month - 1];
   }
 
-  // ── Generic Text Field ──────────────────────────────────────────────────────
-  Widget _buildTextField(String label, TextEditingController controller) {
+  Widget _buildDescription() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
-          style: const TextStyle(
+          'description_label'.tr,
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: EducationThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
         TextField(
-          controller: controller,
-          decoration: _inputDecoration(label),
+          controller: _descriptionController,
+          maxLines: 6,
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            color: EducationThemeHelper.getBodyText(isDark),
+            height: 1.5,
           ),
+          decoration: _inputDecoration('desc_hint'.tr),
           onChanged: (_) => setState(() {}),
         ),
       ],
     );
   }
 
-  InputDecoration _inputDecoration(String label) {
+  Widget _buildFileUpload() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'add_media_label'.tr,
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
+            color: EducationThemeHelper.getSubtitleColor(isDark),
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 10),
+        if (uploadedFile != null)
+          _buildUploadedFilePreview()
+        else
+          GestureDetector(
+            onTap: _pickFile,
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(vertical: 30),
+              decoration: BoxDecoration(
+                color: EducationThemeHelper.getCardBg(isDark),
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Column(
+                children: [
+                  Icon(
+                    Icons.upload_file,
+                    size: 40,
+                    color: EducationThemeHelper.getAccentColor(),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'browse_file'.tr,
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: EducationThemeHelper.getHintColor(isDark),
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  // ── Helpers ──────────────────────────────────────────────────
+
+  InputDecoration _inputDecoration([String? hint]) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return InputDecoration(
-      hintText: "Enter ${label.toLowerCase()}",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: Colors.grey,
-        fontWeight: FontWeight.w400,
-      ),
       filled: true,
-      fillColor: Colors.grey.shade100,
+      fillColor: EducationThemeHelper.getCardBg(isDark),
+      hintText: hint,
+      hintStyle: TextStyle(
+        color: EducationThemeHelper.getHintColor(isDark),
+        fontWeight: FontWeight.w400,
+        fontSize: 15,
+        height: 1.4,
+      ),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         borderSide: BorderSide.none,
       ),
       contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 
-  // ── Educational Attainment Picker ───────────────────────────────────────────
-  Widget _buildEducationalAttainmentField() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'Educational Attainment',
-          style: TextStyle(
-            fontSize: 15,
-            color: Colors.black54,
-            fontWeight: FontWeight.w600,
-          ),
-        ),
-        const SizedBox(height: 8),
-        GestureDetector(
-          onTap: () => _showEducationalAttainmentPicker(context),
-          child: _selectBox(
-            text: selectedEducationalAttainment ?? 'Select level',
-            selected: selectedEducationalAttainment != null,
-          ),
-        ),
-      ],
-    );
-  }
-
-  void _showEducationalAttainmentPicker(BuildContext context) {
-    final levels = [
-      'High School',
-      'Associate Degree',
-      'Bachelor’s Degree',
-      'Master’s Degree',
-      'Doctorate (PhD)',
-      'Professional Degree',
-      'Vocational Training',
-      'Some College (no degree)',
-      'Certificate',
-      'Diploma',
-    ];
-
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-      ),
-      builder: (context) => Container(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
-        constraints: BoxConstraints(
-          maxHeight: MediaQuery.of(context).size.height * 0.55,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 40,
-              height: 5,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(4),
-              ),
-            ),
-            const SizedBox(height: 24),
-            const Text(
-              'Select Education Level',
-              style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-            ),
-            const SizedBox(height: 16),
-            Expanded(
-              child: ListView.builder(
-                itemCount: levels.length,
-                itemBuilder: (context, index) {
-                  final level = levels[index];
-                  return ListTile(
-                    title: Text(level),
-                    onTap: () {
-                      setState(() => selectedEducationalAttainment = level);
-                      Navigator.pop(context);
-                    },
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
   Widget _selectBox({required String text, required bool selected}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
-        color: Colors.grey[100],
+        color: EducationThemeHelper.getCardBg(isDark),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            text,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-              color: selected ? Colors.black87 : Colors.grey[600],
+          Expanded(
+            child: Text(
+              text,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: selected
+                    ? EducationThemeHelper.getBodyText(isDark)
+                    : EducationThemeHelper.getHintColor(isDark),
+                height: 1.4,
+              ),
             ),
           ),
-          Icon(
-            Icons.keyboard_arrow_down_rounded,
-            color: selected ? Colors.black87 : Colors.grey,
-          ),
+          const Icon(Icons.keyboard_arrow_down_rounded, color: Colors.grey),
         ],
       ),
     );
   }
 
-  // Optional: implement later when you want to save the data
-  // void _saveEducation() {
-  //   // Validate & save logic here
-  //   // e.g. call Provider, Repository, or Navigator.pop with result
-  // }
+  Widget _buildButton() {
+    return SizedBox(
+      height: 55,
+      width: double.infinity,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: EducationThemeHelper.getAccentColor(),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+        ),
+        onPressed: () {},
+        child: Text(
+          'save'.tr,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: Colors.white,
+            height: 1.4,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _pickFile() async {
+    FilePickerResult? result = await FilePicker.platform.pickFiles(
+      type: FileType.any,
+      allowMultiple: false,
+    );
+    if (result != null) setState(() => uploadedFile = result.files.single);
+  }
+
+  Widget _buildUploadedFilePreview() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: EducationThemeHelper.getCardBg(isDark),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        children: [
+          Icon(
+            Icons.file_present,
+            color: EducationThemeHelper.getAccentColor(),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              uploadedFile!.name,
+              style: TextStyle(
+                color: EducationThemeHelper.getBodyText(isDark),
+                height: 1.4,
+              ),
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          IconButton(
+            icon: const Icon(Icons.close, color: Colors.red),
+            onPressed: () => setState(() => uploadedFile = null),
+          ),
+        ],
+      ),
+    );
+  }
 }

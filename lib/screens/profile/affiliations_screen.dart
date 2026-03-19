@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
+import 'package:jobber_city_app/utils/theme/color_screen/affiliations_theme_helper.dart';
 
 class AffiliationsScreen extends StatefulWidget {
   const AffiliationsScreen({super.key});
@@ -37,18 +38,24 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: AffiliationsThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
-        elevation: 0,
-        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        backgroundColor: AffiliationsThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: Colors.black),
+          icon: Icon(
+            Icons.arrow_back,
+            color: AffiliationsThemeHelper.getTitleColor(isDark),
+          ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: const Text(
+        title: Text(
           'Affiliations',
           style: TextStyle(
-            color: Colors.black,
+            color: AffiliationsThemeHelper.getTitleColor(isDark),
             fontSize: 24,
             fontWeight: FontWeight.w600,
           ),
@@ -91,15 +98,19 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
   }
 
   Widget _buildButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return SizedBox(
       width: double.infinity,
       height: 55,
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.blue,
+          backgroundColor: AffiliationsThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
           elevation: 8,
-          shadowColor: Colors.blue.withOpacity(0.3),
+          shadowColor: AffiliationsThemeHelper.getAccentColor().withOpacity(
+            0.3,
+          ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(28),
           ),
@@ -116,14 +127,16 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
   }
 
   Widget _buildDescription() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Description (Optional)',
           style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: AffiliationsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -131,15 +144,39 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
         TextField(
           controller: _descriptionController,
           maxLines: 8,
-          decoration: _inputDecoration(
-            'Description',
-          ).copyWith(hintText: 'Description...'),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: AffiliationsThemeHelper.getCardBg(isDark),
+            hintText: 'Description...',
+            hintStyle: TextStyle(
+              color: AffiliationsThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: AffiliationsThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
+          ),
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
-            fontWeight: _descriptionController.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontWeight: FontWeight.w500,
+            color: AffiliationsThemeHelper.getBodyText(isDark),
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -149,13 +186,15 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
 
   // ── Graduated Switch ────────────────────────────────────────────────────────
   Widget _buildGraduatedSwitch() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
-        const Text(
+        Text(
           'Current',
           style: TextStyle(
             fontSize: 16,
-            color: Colors.black87,
+            color: AffiliationsThemeHelper.getBodyText(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -164,7 +203,7 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
           scale: 0.9,
           child: CupertinoSwitch(
             value: _isGraduated,
-            activeTrackColor: Colors.blue,
+            activeTrackColor: AffiliationsThemeHelper.getSwitchColor(isDark),
             onChanged: (value) {
               setState(() {
                 _isGraduated = value;
@@ -207,14 +246,16 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
     required TextEditingController controller,
     required bool enabled,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: AffiliationsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -226,16 +267,42 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
               controller: controller,
               enabled: enabled,
               readOnly: true,
-              decoration: _inputDecoration('MM YYYY').copyWith(
-                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
+              decoration: InputDecoration(
+                filled: true,
+                fillColor: AffiliationsThemeHelper.getCardBg(isDark),
                 hintText: enabled ? 'MM YYYY' : 'Present',
+                hintStyle: TextStyle(
+                  color: AffiliationsThemeHelper.getHintColor(isDark),
+                  fontWeight: FontWeight.w400,
+                  fontSize: 15,
+                ),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(18),
+                  borderSide: BorderSide(
+                    color: AffiliationsThemeHelper.getAccentColor(),
+                    width: 1.5,
+                  ),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
+                ),
+                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
               ),
               style: TextStyle(
                 fontSize: 16,
-                color: enabled ? Colors.black87 : Colors.grey[600],
-                fontWeight: controller.text.isNotEmpty
-                    ? FontWeight.w600
-                    : FontWeight.normal,
+                fontWeight: FontWeight.w500,
+                color: enabled
+                    ? AffiliationsThemeHelper.getBodyText(isDark)
+                    : AffiliationsThemeHelper.getHintColor(isDark),
               ),
             ),
           ),
@@ -282,49 +349,60 @@ class _AffiliationsScreenState extends State<AffiliationsScreen> {
 
   // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
-            color: Colors.black54,
+            color: AffiliationsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),
         const SizedBox(height: 8),
         TextField(
           controller: controller,
-          decoration: _inputDecoration(label),
+          cursorColor: AffiliationsThemeHelper.getAccentColor(),
           style: TextStyle(
-            fontSize: 16,
-            color: Colors.black87,
-            fontWeight: controller.text.isNotEmpty
-                ? FontWeight.w600
-                : FontWeight.normal,
+            fontSize: 15,
+            fontWeight: FontWeight.w500,
+            color: AffiliationsThemeHelper.getBodyText(isDark),
+          ),
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: AffiliationsThemeHelper.getCardBg(isDark),
+            hintText: 'Enter $label',
+            hintStyle: TextStyle(
+              color: AffiliationsThemeHelper.getHintColor(isDark),
+              fontWeight: FontWeight.w400,
+              fontSize: 15,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide.none,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(18),
+              borderSide: BorderSide(
+                color: AffiliationsThemeHelper.getAccentColor(),
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 20,
+              vertical: 16,
+            ),
           ),
           onChanged: (_) => setState(() {}),
         ),
       ],
-    );
-  }
-
-  InputDecoration _inputDecoration(String label) {
-    return InputDecoration(
-      hintText: "Enter ${label.toLowerCase()}",
-      hintStyle: const TextStyle(
-        fontSize: 16,
-        color: Colors.grey,
-        fontWeight: FontWeight.w400,
-      ),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
     );
   }
 
