@@ -46,6 +46,7 @@ import 'package:jobber_city_app/screens/setting/help_center_screen.dart';
 import 'package:jobber_city_app/screens/setting/invite_friends_screen.dart';
 import 'package:jobber_city_app/screens/setting/job_seeking_status_screem.dart';
 import 'package:jobber_city_app/screens/setting/linked_account_screen.dart';
+import 'package:jobber_city_app/screens/setting/notification_setting_screen.dart';
 import 'package:jobber_city_app/screens/setting/personal_information_screen.dart';
 import 'package:jobber_city_app/screens/setting/security_screen.dart';
 import 'package:jobber_city_app/screens/setting/setting_screen.dart';
@@ -80,7 +81,8 @@ class AppPages {
     AppRoutes.setting: (context) => const SettingScreen(),
     AppRoutes.jobSeekingStatus: (context) => const JobSeekingStatusScreem(),
     AppRoutes.personalInfo: (context) => const PersonalInformationScreen(),
-    AppRoutes.notification: (context) => const NotificationScreen(),
+    AppRoutes.notificationSetting: (context) =>
+        const NotificationSettingScreen(),
     AppRoutes.security: (context) => const SecurityScreen(),
     AppRoutes.helpCenter: (context) => const HelpCenterScreen(),
     AppRoutes.inviteFriends: (context) => const InviteFriendsScreen(),

@@ -382,7 +382,11 @@ class _HomeScreenState extends State<HomeScreen> {
         // ── Avatar ──────────────────────────────────────────────
         GestureDetector(
           onTap: () {
-            // navigate to profile if needed
+            // but profile in inner navigator to avoid bottom nav bar
+            Navigator.of(
+              context,
+              rootNavigator: true,
+            ).pushNamed(AppRoutes.ProfileScreen);
           },
           child: Stack(
             clipBehavior: Clip.none,

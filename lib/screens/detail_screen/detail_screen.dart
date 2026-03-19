@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/application_controller.dart';
+import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/controllers/bookmark_controller.dart';
 import 'package:jobber_city_app/controllers/cv_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
@@ -20,6 +21,9 @@ class DetailScreen extends StatefulWidget {
 
 class _DetailScreenState extends State<DetailScreen> {
   final BookmarkController bookmarkController = Get.put(BookmarkController());
+  final CvController cvCtrl = Get.put(CvController());
+  final ApplicationController appCtrl = Get.put(ApplicationController());
+  final authCtrl = Get.find<AuthController>();
   late JobModel job;
   int _selectedTabIndex = 0;
 
@@ -93,11 +97,9 @@ class _DetailScreenState extends State<DetailScreen> {
 
   Widget _buildApplyButton() {
     return Container(
-      // ប្រើ Container ដើម្បីកំណត់ Padding ជុំវិញប៊ូតុង និងពណ៌ផ្ទៃខាងក្រោយស
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
       decoration: BoxDecoration(
         color: Colors.white,
-        // បន្ថែមស្រមោលតិចៗនៅផ្នែកខាងលើ ដើម្បីឱ្យដាច់ពី Content ខាងលើ
         boxShadow: [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
@@ -107,43 +109,60 @@ class _DetailScreenState extends State<DetailScreen> {
         ],
       ),
       child: SizedBox(
-        width: double.infinity, // ឱ្យប៊ូតុងរត់ពេញទទឹងអេក្រង់
-        height: 55, // កម្ពស់ប៊ូតុងឱ្យស្របតាមរូបភាព
-        child: ElevatedButton(
-          onPressed: () {
-            final cvCtrl = Get.put(CvController());
-            final appCtrl = Get.put(ApplicationController());
-            if (cvCtrl.savedCvPath.value.isEmpty) {
-              Get.snackbar(
-                "No CV Selected",
-                "Please upload your CV first",
-                backgroundColor: Colors.orange,
-                colorText: Colors.white,
-              );
-              Get.toNamed(AppRoutes.cvAndResume);
-            } else {
-              appCtrl.applyJob(job);
-              Get.snackbar(
-                "Application Sent",
-                "Your application has been sent successfully!",
-                backgroundColor: Colors.green,
-                colorText: Colors.white,
-              );
-            }
-          },
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryColor, // ពណ៌ខៀវដិត (Primary Blue)
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(30), // រាងមូលជ្រុងខ្លាំង
+        width: double.infinity,
+        height: 55,
+        child: Obx(() {
+          bool isApplied = appCtrl.hasApplied(job.id.toString());
+
+          return ElevatedButton(
+            onPressed: isApplied
+                ? null
+                : () {
+                    // ២. បើកការឆែកមើល CV ឡើងវិញ (ការពារការបញ្ជូនទិន្នន័យទទេទៅ Database)
+                    if (cvCtrl.savedCvPath.value.isEmpty) {
+                      Get.snackbar(
+                        "No CV Selected",
+                        "Please upload your CV first before applying.",
+                        backgroundColor: Colors.orange,
+                        colorText: Colors.white,
+                      );
+                      Get.toNamed(AppRoutes.cvAndResume);
+                    } else {
+                      if (!authCtrl.isLoggedIn) {
+                        Get.snackbar(
+                          "Not Logged In",
+                          "Please login to apply for this job.",
+                        );
+                        Get.toNamed(AppRoutes.LoginScreen);
+                        return;
+                      }
+
+                      // ៣. បញ្ជូន userId ពិតប្រាកដទៅកាន់ ApplicationController
+                      appCtrl.applyJob(
+                        job,
+                        cvCtrl.savedCvPath.value,
+                        authCtrl.userId, // 🌟 ហៅប្រើ Getter ដែលទើបបង្កើត
+                      );
+
+                      Get.toNamed(AppRoutes.ApplySuccessScreen);
+                    }
+                  },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: isApplied
+                  ? Colors.grey.shade400
+                  : AppColors.primaryColor,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(30),
+              ),
+              elevation: isApplied ? 0 : 2,
             ),
-            elevation: 2, // ស្រមោលរបស់ប៊ូតុងផ្ទាល់
-          ),
-          child: const Text(
-            "Apply",
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-          ),
-        ),
+            child: Text(
+              isApplied ? "Applied ✓" : "Apply",
+              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            ),
+          );
+        }),
       ),
     );
   }

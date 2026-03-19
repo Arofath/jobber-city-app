@@ -61,7 +61,7 @@ class ApplySuccessScreen extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: () {
                       // លោតត្រឡប់ទៅ Home Screen វិញ និងលុបប្រវត្តិទំព័រ Detail ចោល
-                      Get.offAllNamed(AppRoutes.HomeScreen);
+                      Get.toNamed(AppRoutes.MainScreen);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryColor,

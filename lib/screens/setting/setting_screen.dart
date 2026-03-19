@@ -79,7 +79,7 @@ class _SettingScreenState extends State<SettingScreen> {
               _buildSectionHeader('General'),
               GestureDetector(
                 onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.notification);
+                  Navigator.pushNamed(context, AppRoutes.notificationSetting);
                 },
                 child: _buildSettingItem(
                   'Notification',

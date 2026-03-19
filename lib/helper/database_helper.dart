@@ -19,7 +19,7 @@ class DbHelper {
 
     return await openDatabase(
       path,
-      version: 2, // ប្តូរ Version ទៅ ២ ដោយសារយើងមានការកែប្រែ Table
+      version: 4, // ប្តូរ Version ទៅ ៤ ដោយសារយើងមានការកែប្រែ Table
       onCreate: _createDB,
       onConfigure: (db) async => await db.execute('PRAGMA foreign_keys = ON'),
     );
@@ -306,6 +306,19 @@ class DbHelper {
       ORDER BY a.id DESC
     ''',
       [employerId],
+    );
+  }
+
+  Future<int> updateApplicationStatus(
+    int applicationId,
+    String newStatus,
+  ) async {
+    final db = await instance.database;
+    return await db.update(
+      'applications',
+      {'status': newStatus},
+      where: 'id = ?',
+      whereArgs: [applicationId],
     );
   }
 }

@@ -22,6 +22,16 @@ class AuthController extends GetxController {
   var authData = Rxn<AuthModel>();
   var profileData = Rxn<UserProfileModel>();
 
+  String get userId => authData.value?.id ?? '';
+
+  bool get isLoggedIn => authData.value != null;
+
+  String get currentUserType {
+    // ត្រូវទាញពី SharedPreferences ព្រោះអ្នករក្សាទុកវានៅទីនោះ
+    // សម្រាប់ការប្រើប្រាស់ភ្លាមៗ យកល្អគួរតែបញ្ចូល jobType នេះទៅក្នុង UserProfileModel ថ្ងៃក្រោយ
+    return ''; // យើងនឹងរៀបចំវាពេលក្រោយបើចាំបាច់
+  }
+
   @override
   void onInit() {
     super.onInit();

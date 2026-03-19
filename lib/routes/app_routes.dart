@@ -33,7 +33,7 @@ class AppRoutes {
   static const String jobSeekingStatus = '/job_seeking_status';
   static const String personalInfo = '/personal_info';
   static const String linkededAccount = '/linked_account';
-  static const String notification = '/notification';
+  static const String notificationSetting = '/notification-setting';
   static const String security = '/security';
   static const String helpCenter = '/help_center';
   static const String inviteFriends = '/invite_friends';

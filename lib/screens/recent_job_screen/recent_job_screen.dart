@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:jobber_city_app/data/job_data/job_list.dart';
+import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/bookmark_controller.dart';
+import 'package:jobber_city_app/controllers/home_filter_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_card_widget.dart';
@@ -14,27 +16,37 @@ class RecentJobScreen extends StatefulWidget {
 }
 
 class _RecentJobScreenState extends State<RecentJobScreen> {
-  late List<JobModel> allJobs;
+  final BookmarkController bookmarkController = Get.put(BookmarkController());
+  final filterController = Get.put(HomeFilterController());
 
-  String selectedCategory = "All";
+  var selectedCategory = "All".obs;
 
-  @override
-  void initState() {
-    super.initState();
-    allJobs = jobList.map((job) => JobModel.fromMap(job)).toList();
-  }
-
-  // Logic សម្រាប់ច្រោះយកតែការងារណាដែលត្រូវនឹង Category
+  // Category Logic ដែលអ្នកចង់រក្សាទុកក្នុង Screen ដដែល
   List<JobModel> get filteredJobs {
-    if (selectedCategory == "All") {
-      return allJobs;
-    }
-    return allJobs.where((job) => job.category == selectedCategory).toList();
+    if (selectedCategory.value == "All") return filterController.allJobs;
+    return filterController.allJobs
+        .where((job) => job.category == selectedCategory.value)
+        .toList();
   }
 
-  // បង្កើត List នៃឈ្មោះ Category សម្រាប់បង្ហាញលើប៊ូតុង (Unique Categories)
   List<String> get categories {
-    final distinctCategories = allJobs.map((j) => j.category).toSet().toList();
+    final distinctCategories = filterController.allJobs
+        .map((j) {
+          // ១. កាត់ការដកឃ្លាចេញសងខាង
+          String cat = j.category.trim();
+          // ២. ធ្វើឱ្យអក្សរដំបូងជាអក្សរធំ (Title Case) ដើម្បីកុំឱ្យ "tech" និង "Tech" ក្លាយជា ២ ផ្សេងគ្នា
+          if (cat.isNotEmpty) {
+            cat = '${cat[0].toUpperCase()}${cat.substring(1)}';
+          }
+          return cat;
+        })
+        .where((c) => c.isNotEmpty) // ការពារកុំឱ្យមាន Category ទទេ
+        .toSet() // ៣. toSet() នឹងលុបឈ្មោះដែលជាន់គ្នាចោលដោយស្វ័យប្រវត្តិ
+        .toList();
+
+    // តម្រៀបតាមអក្ខរក្រម (A-Z) ដើម្បីងាយស្រួលរក
+    distinctCategories.sort();
+
     return ["All", ...distinctCategories];
   }
 
@@ -106,32 +118,32 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
         itemCount: categories.length,
         itemBuilder: (context, index) {
           String category = categories[index];
-          bool isSelected = selectedCategory == category;
 
           return GestureDetector(
-            onTap: () {
-              setState(() {
-                selectedCategory = category;
-              });
-            },
-            child: Container(
-              margin: const EdgeInsets.only(right: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primaryColor : Colors.white,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: AppColors.primaryColor),
-              ),
-              child: Center(
-                child: Text(
-                  category,
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : AppColors.primaryColor,
-                    fontWeight: FontWeight.bold,
+            onTap: () => selectedCategory.value = category,
+            // យើងដាក់ Obx តែត្រង់នេះ ដើម្បី Rebuild តែ Item ដែលមានការផ្លាស់ប្តូរ
+            child: Obx(() {
+              final isSelected = selectedCategory.value == category;
+
+              return Container(
+                margin: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.primaryColor : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.primaryColor),
+                ),
+                child: Center(
+                  child: Text(
+                    category,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : AppColors.primaryColor,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
           );
         },
       ),

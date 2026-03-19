@@ -1,14 +1,14 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
-class NotificationScreen extends StatefulWidget {
-  const NotificationScreen({super.key});
+class NotificationSettingScreen extends StatefulWidget {
+  const NotificationSettingScreen({super.key});
 
   @override
-  State<NotificationScreen> createState() => _NotificationScreenState();
+  State<NotificationSettingScreen> createState() => _NotificationScreenState();
 }
 
-class _NotificationScreenState extends State<NotificationScreen> {
+class _NotificationScreenState extends State<NotificationSettingScreen> {
   final List<Map<String, dynamic>> notifications = [
     {'title': 'General Notification', 'isEnabled': true},
     {'title': 'Sound', 'isEnabled': true},
