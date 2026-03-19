@@ -1,0 +1,49 @@
+name: Jobber City
+
+on:
+  workflow_dispatch: # អនុញ្ញាតឱ្យចុច Run ដោយដៃ
+
+permissions:
+  contents: write # សំខាន់សម្រាប់ផ្ញើ file ទៅកាន់ Release
+
+jobs:
+  build-ios:
+    name: 🎉 iOS Build
+    runs-on: macos-latest
+    env:
+      APP_NAME: "Ey-kor-ban"
+
+    steps:
+      - uses: actions/checkout@v3
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          architecture: x64
+          
+      - name: Install Dependencies
+        run: |
+          flutter pub get
+          cd ios
+          pod install # ប្រើ pod install ប្រសើរជាង repo update ធម្មតា
+        
+      - name: Build iOS
+        run: flutter build ios --release --no-codesign
+
+      - name: Create IPA Structure
+        run: |
+          cd build/ios/iphoneos
+          mkdir Payload
+          cp -r Runner.app Payload/ # ប្រើ cp ប្រសើរជាង mv ដើម្បីការពារ error
+          zip -qq -r -9 "${{ env.APP_NAME }}.ipa" Payload
+
+      - name: Upload binaries to release
+        uses: svenstaro/upload-release-action@v2
+        with:
+          repo_token: ${{ secrets.GITHUB_TOKEN }}
+          file: build/ios/iphoneos/${{ env.APP_NAME }}.ipa
+          asset_name: "${{ env.APP_NAME }}.ipa" # កំណត់ឈ្មោះ asset ក្នុង release
+          tag: v1.0
+          overwrite: true
+          body: "This is the build from branch Davit"
