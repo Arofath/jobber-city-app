@@ -1,5 +1,4 @@
 import 'package:firebase_core/firebase_core.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:device_preview/device_preview.dart';
 import 'package:get/get.dart';
@@ -11,6 +10,8 @@ import 'package:jobber_city_app/utils/theme/app_theme_config.dart';
 import 'package:jobber_city_app/utils/theme/theme_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+// Note
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
