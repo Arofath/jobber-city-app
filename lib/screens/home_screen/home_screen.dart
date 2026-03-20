@@ -1,7 +1,6 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // ✅ REQUIRED for .tr
 import 'package:google_fonts/google_fonts.dart';
 import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/controllers/bookmark_controller.dart';
@@ -72,10 +71,24 @@ class _HomeScreenState extends State<HomeScreen> {
     final width = MediaQuery.of(context).size.width;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // ── Adaptive tokens ───────────────────────────────────
     final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
     final sectionTitle = isDark ? const Color(0xFFEDF0FF) : Colors.black;
     final emptyText = isDark ? const Color(0xFF8B93B0) : Colors.black54;
+
+    // Determine font family based on language
+    final isKhmer = Get.locale?.languageCode == 'km';
+    final headerStyle = isKhmer
+        ? TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: sectionTitle,
+            height: 1.3,
+          )
+        : GoogleFonts.roboto(
+            fontSize: 18,
+            fontWeight: FontWeight.bold,
+            color: sectionTitle,
+          );
 
     return Scaffold(
       backgroundColor: scaffoldBg,
@@ -120,20 +133,16 @@ class _HomeScreenState extends State<HomeScreen> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Recommendation',
-                      style: GoogleFonts.roboto(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: sectionTitle,
-                      ),
-                    ),
+                      'recommendation'.tr,
+                      style: headerStyle,
+                    ), // ✅ Localized
                     Text(
-                      'See All',
+                      'see_all'.tr,
                       style: GoogleFonts.roboto(
                         fontSize: 14,
                         color: AppColors.primaryColor,
                       ),
-                    ),
+                    ), // ✅ Localized
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -144,14 +153,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text(
-                      'Recent Jobs',
-                      style: GoogleFonts.roboto(
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        color: sectionTitle,
-                      ),
-                    ),
+                    Text('recent_jobs'.tr, style: headerStyle), // ✅ Localized
                     InkWell(
                       onTap: () {
                         Navigator.of(
@@ -160,12 +162,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         ).pushNamed(AppRoutes.RecentJobScreen);
                       },
                       child: Text(
-                        'See All',
+                        'see_all'.tr,
                         style: GoogleFonts.roboto(
                           fontSize: 14,
                           color: AppColors.primaryColor,
                         ),
-                      ),
+                      ), // ✅ Localized
                     ),
                   ],
                 ),
@@ -182,8 +184,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── Recommendation horizontal list ────────────────────────
-  SizedBox _buildRecommendation(double height, double width, Color emptyText) {
+  Widget _buildRecommendation(double height, double width, Color emptyText) {
     return SizedBox(
       height: height * 0.27,
       child: Obx(() {
@@ -191,9 +192,9 @@ class _HomeScreenState extends State<HomeScreen> {
         if (displayJobs.isEmpty) {
           return Center(
             child: Text(
-              'No matching jobs found.',
-              style: TextStyle(color: emptyText),
-            ),
+              'no_matching_jobs'.tr,
+              style: TextStyle(color: emptyText, height: 1.4),
+            ), // ✅ Localized
           );
         }
         return ListView.builder(
@@ -228,7 +229,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── Recent Jobs list ──────────────────────────────────────
   Widget _buildRecentJobs(double width, Color emptyText) {
     return Obx(() {
       if (filterController.isLoading.value) {
@@ -239,7 +239,10 @@ class _HomeScreenState extends State<HomeScreen> {
       final jobsToShow = filteredJobs;
       if (jobsToShow.isEmpty) {
         return Center(
-          child: Text('No jobs found.', style: TextStyle(color: emptyText)),
+          child: Text(
+            'no_jobs_found'.tr,
+            style: TextStyle(color: emptyText, height: 1.4),
+          ), // ✅ Localized
         );
       }
       return ListView.builder(
@@ -273,7 +276,6 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  // ── Category chips ────────────────────────────────────────
   SizedBox _buildCategory(bool isDark) {
     final inactiveBg = isDark ? const Color(0xFF16181E) : Colors.white;
     final inactiveBorder = isDark
@@ -306,10 +308,11 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 child: Center(
                   child: Text(
-                    category,
+                    category.tr, // ✅ Localized dynamically generated categories
                     style: TextStyle(
                       color: isSelected ? Colors.white : inactiveText,
                       fontWeight: FontWeight.bold,
+                      height: 1.2,
                     ),
                   ),
                 ),
@@ -321,7 +324,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── Carousel poster ───────────────────────────────────────
   Widget _buildCardPoster(BuildContext context) {
     return CarouselCardSlider(
       images: slideShows,
@@ -331,7 +333,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── Search field ──────────────────────────────────────────
   Widget _buildSearchField(bool isDark) {
     final searchBg = isDark
         ? const Color(0xFF16181E)
@@ -347,12 +348,10 @@ class _HomeScreenState extends State<HomeScreen> {
         Expanded(
           child: InkWell(
             borderRadius: BorderRadius.circular(12),
-            onTap: () {
-              Navigator.of(
-                context,
-                rootNavigator: true,
-              ).pushNamed(AppRoutes.SearchScreen);
-            },
+            onTap: () => Navigator.of(
+              context,
+              rootNavigator: true,
+            ).pushNamed(AppRoutes.SearchScreen),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               decoration: BoxDecoration(
@@ -366,8 +365,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Search for jobs or companies',
-                      style: TextStyle(color: hintColor, fontSize: 16),
+                      'search_hint'.tr, // ✅ Localized
+                      style: TextStyle(
+                        color: hintColor,
+                        fontSize: 16,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
@@ -401,7 +404,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  // ── App Bar ───────────────────────────────────────────────
   Widget _buildAppBar(String name, String? avatarPath, bool isDark) {
     final hasAvatar = avatarPath != null && avatarPath.trim().isNotEmpty;
     final greetColor = isDark
@@ -420,13 +422,11 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        // Avatar
         GestureDetector(
           onTap: () {},
           child: Stack(
             clipBehavior: Clip.none,
             children: [
-              // Glow ring
               Container(
                 width: 52,
                 height: 52,
@@ -448,7 +448,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ],
                 ),
               ),
-              // Inner avatar
               Positioned(
                 top: 2,
                 left: 2,
@@ -485,10 +484,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-
         const SizedBox(width: 14),
-
-        // Greeting + Name
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -501,8 +497,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   color: greetColor,
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.1,
+                  height: 1.4,
                 ),
-              ),
+              ), // Assume GreetingUtil handles localization internally
               const SizedBox(height: 1),
               Text(
                 name,
@@ -519,17 +516,12 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
         ),
-
         const SizedBox(width: 12),
-
-        // Notification bell
         GestureDetector(
-          onTap: () {
-            Navigator.of(
-              context,
-              rootNavigator: true,
-            ).pushNamed(AppRoutes.NotificationScreen);
-          },
+          onTap: () => Navigator.of(
+            context,
+            rootNavigator: true,
+          ).pushNamed(AppRoutes.NotificationScreen),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -550,7 +542,6 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              // Unread dot
               Positioned(
                 top: 9,
                 right: 9,

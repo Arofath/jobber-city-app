@@ -1,7 +1,5 @@
-// lib/screens/select_expertise_screen.dart
-
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/controllers/category_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -162,21 +160,22 @@ class _Header extends StatelessWidget {
               color: badgeBg,
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
+                const Icon(
                   Icons.workspace_premium_rounded,
                   size: 14,
                   color: Color(0xFF2E5BFF),
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Text(
-                  'Step 2 of 2',
-                  style: TextStyle(
+                  'step_2_of_2'.tr, // ✅ Localized
+                  style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF2E5BFF),
+                    height: 1.4, // Typography fix
                   ),
                 ),
               ],
@@ -185,22 +184,23 @@ class _Header extends StatelessWidget {
           const SizedBox(height: 14),
 
           Text(
-            'Your Expertise',
+            'expertise_title'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
               color: titleCol,
               letterSpacing: -0.6,
-              height: 1.1,
+              height: 1.3, // Typography fix
             ),
           ),
           const SizedBox(height: 6),
           Text(
-            'Select up to 5 fields that match your skills',
+            'expertise_subtitle'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 14,
               color: subCol,
               fontWeight: FontWeight.w400,
+              height: 1.4, // Typography fix
             ),
           ),
         ],
@@ -387,10 +387,11 @@ class _ExpertiseTile extends StatelessWidget {
             // Label
             Expanded(
               child: Text(
-                label,
+                label.tr, // ✅ Localized dynamically mapped categories
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
+                  height: 1.4, // Typography fix
                   color: isSelected
                       ? labelColSel
                       : disabled
@@ -538,12 +539,15 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          hasSelection ? 'Continue' : 'Select at least 1 field',
+                          hasSelection
+                              ? 'continue_btn'.tr
+                              : 'select_1_field'.tr, // ✅ Localized
                           style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                             color: hasSelection ? Colors.white : disabledText,
                             letterSpacing: 0.2,
+                            height: 1.4, // Typography fix
                           ),
                         ),
                         if (hasSelection) ...[
@@ -597,11 +601,14 @@ class _SelectionCounter extends StatelessWidget {
         }),
         const SizedBox(width: 10),
         Text(
-          '$count / 5 selected',
+          'selected_count'.trParams({
+            'count': count.toString(),
+          }), // ✅ Localized Dynamic String
           style: const TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
             color: Color(0xFF2E5BFF),
+            height: 1.4, // Typography fix
           ),
         ),
       ],

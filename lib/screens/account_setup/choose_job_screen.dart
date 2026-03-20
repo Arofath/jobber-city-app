@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/constants/pref_keys.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
@@ -48,18 +48,23 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
             ),
             const SizedBox(height: 20),
             Text(
-              'Choose Your Job Type',
+              'choose_job_title'.tr, // ✅ Localized
               style: TextStyle(
                 fontSize: 27,
                 fontWeight: FontWeight.bold,
                 color: titleColor,
+                height: 1.3, // Typography fix
               ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 15),
             Text(
-              'Choose whether you are looking for a job or you are an organization that needs employees',
-              style: TextStyle(fontSize: 16, color: subColor, height: 1.4),
+              'choose_job_subtitle'.tr, // ✅ Localized
+              style: TextStyle(
+                fontSize: 16,
+                color: subColor,
+                height: 1.4, // Typography fix
+              ),
               textAlign: TextAlign.center,
             ),
             const SizedBox(height: 15),
@@ -71,8 +76,8 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
                   child: _buildJobTypeItem(
                     id: 'seeker',
                     icon: AssetIcon.employer,
-                    title: 'Find a Job',
-                    description: 'I want to find a\n job for me.',
+                    title: 'role_seeker_title'.tr, // ✅ Localized
+                    description: 'role_seeker_desc'.tr, // ✅ Localized
                     backgroundColor: isDark
                         ? const Color(0xFF0E1E4A)
                         : const Color(0xFFEEF3FF),
@@ -85,8 +90,8 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
                   child: _buildJobTypeItem(
                     id: 'recruiter',
                     icon: AssetIcon.employee,
-                    title: 'Find an\nEmployee',
-                    description: 'I want to find\nemployees.',
+                    title: 'role_recruiter_title'.tr, // ✅ Localized
+                    description: 'role_recruiter_desc'.tr, // ✅ Localized
                     backgroundColor: isDark
                         ? const Color(0xFF2A1D08)
                         : const Color(0xFFFFF7EC),
@@ -159,7 +164,7 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.bold,
-                height: 1.2,
+                height: 1.3, // Typography fix
                 color: titleColor,
               ),
               textAlign: TextAlign.center,
@@ -167,7 +172,11 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
             const SizedBox(height: 12),
             Text(
               description,
-              style: TextStyle(fontSize: 14, color: descColor),
+              style: TextStyle(
+                fontSize: 14,
+                color: descColor,
+                height: 1.4,
+              ), // Typography fix
               textAlign: TextAlign.center,
             ),
           ],
@@ -193,8 +202,11 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
         onPressed: () async {
           if (selectedJobId == null) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Please select a role to continue'),
+              SnackBar(
+                content: Text(
+                  'role_select_err_msg'.tr, // ✅ Localized
+                  style: const TextStyle(height: 1.4),
+                ),
                 backgroundColor: Colors.orange,
               ),
             );
@@ -215,9 +227,13 @@ class _ChooseJobScreenState extends State<ChooseJobScreen> {
             }
           }
         },
-        child: const Text(
-          'Continue',
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        child: Text(
+          'continue_btn'.tr, // ✅ Localized
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            height: 1.4, // Typography fix
+          ),
         ),
       ),
     );

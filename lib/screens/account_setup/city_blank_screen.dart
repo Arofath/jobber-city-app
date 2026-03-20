@@ -1,7 +1,5 @@
-// lib/screens/city_blank_screen.dart
-
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/controllers/city_controller.dart';
 
 class CityBlankScreen extends StatefulWidget {
@@ -194,22 +192,23 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Your City',
+            'city_blank_title'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
               color: titleCol,
               letterSpacing: -0.6,
-              height: 1.1,
+              height: 1.3, // Typography fix
             ),
           ),
           const SizedBox(height: 5),
           Text(
-            'Select your city to find jobs near you',
+            'city_blank_subtitle'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 14,
               color: subCol,
               fontWeight: FontWeight.w400,
+              height: 1.4, // Typography fix
             ),
           ),
         ],
@@ -252,11 +251,16 @@ class _SearchBar extends StatelessWidget {
           fontSize: 14,
           color: textColor,
           fontWeight: FontWeight.w500,
+          height: 1.4, // Typography fix
         ),
         cursorColor: const Color(0xFF2E5BFF),
         decoration: InputDecoration(
-          hintText: 'Search city…',
-          hintStyle: TextStyle(fontSize: 14, color: hintColor),
+          hintText: 'city_search_hint'.tr, // ✅ Localized
+          hintStyle: TextStyle(
+            fontSize: 14,
+            color: hintColor,
+            height: 1.4,
+          ), // Typography fix
           prefixIcon: Icon(Icons.search_rounded, color: iconColor, size: 20),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(14),
@@ -305,11 +309,12 @@ class _SelectedChip extends StatelessWidget {
       child: Row(
         children: [
           Text(
-            'Selected:',
+            'city_selected_label'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 12,
               color: labelCol,
               fontWeight: FontWeight.w500,
+              height: 1.4, // Typography fix
             ),
           ),
           const SizedBox(width: 8),
@@ -329,11 +334,12 @@ class _SelectedChip extends StatelessWidget {
                 ),
                 const SizedBox(width: 4),
                 Text(
-                  city,
+                  city.tr, // ✅ Localized dynamic city
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
                     color: Color(0xFF2E5BFF),
+                    height: 1.4, // Typography fix
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -426,11 +432,12 @@ class _CityTile extends StatelessWidget {
             // City name
             Expanded(
               child: Text(
-                city,
+                city.tr, // ✅ Localized dynamic city
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
                   color: cityColor,
+                  height: 1.4, // Typography fix
                 ),
               ),
             ),
@@ -467,17 +474,22 @@ class _EmptySearch extends StatelessWidget {
           Icon(Icons.search_off_rounded, size: 48, color: iconColor),
           const SizedBox(height: 12),
           Text(
-            'No cities found',
+            'city_no_results_title'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: titleCol,
+              height: 1.4, // Typography fix
             ),
           ),
           const SizedBox(height: 4),
           Text(
-            'Try a different search term',
-            style: TextStyle(fontSize: 13, color: subCol),
+            'city_no_results_subtitle'.tr, // ✅ Localized
+            style: TextStyle(
+              fontSize: 13,
+              color: subCol,
+              height: 1.4,
+            ), // Typography fix
           ),
         ],
       ),
@@ -573,12 +585,15 @@ class _ContinueButtonState extends State<_ContinueButton>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      hasSelection ? 'Continue' : 'Select a City to Continue',
+                      hasSelection
+                          ? 'continue_btn'.tr
+                          : 'select_city_to_continue'.tr, // ✅ Localized
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                         color: hasSelection ? Colors.white : disabledText,
                         letterSpacing: 0.2,
+                        height: 1.4, // Typography fix
                       ),
                     ),
                     if (hasSelection) ...[

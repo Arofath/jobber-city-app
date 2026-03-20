@@ -6,15 +6,20 @@ class BuildCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF16181E) : Colors.white,
         borderRadius: BorderRadius.circular(20),
+        border: isDark
+            ? Border.all(color: const Color(0xFF252836), width: 0.75)
+            : null,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.07),
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.07),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),

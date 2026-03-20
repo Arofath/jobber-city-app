@@ -1,14 +1,10 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // REQUIRED
 import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
-// ─── Shared adaptive tokens ───────────────────────────────────
-// Pass [isDark] to get the right value. Zero layout is changed —
-// only colour values swap.
 class _Tok {
   static Color scaffoldBg(bool d) => d ? const Color(0xFF0F1014) : Colors.white;
   static Color surface(bool d) => d ? const Color(0xFF16181E) : Colors.white;
@@ -28,12 +24,6 @@ class _Tok {
       d ? const Color(0xFF8AABFF) : const Color(0xFF5B7FFF);
   static Color avatarBg(bool d) =>
       d ? const Color(0xFF1E2235) : const Color(0xFFEAEEFF);
-  static Color iconPill(bool d) =>
-      d ? const Color(0xFF1A2040) : Colors.transparent; // handled via opacity
-  static Color addPill(bool d) =>
-      d ? const Color(0xFF1A2040) : Colors.transparent;
-
-  // Warning nudge (position missing)
   static Color warnBg(bool d) =>
       d ? const Color(0xFF2A1F0A) : const Color(0xFFFFF7E6);
   static Color warnBorder(bool d) => d
@@ -41,12 +31,8 @@ class _Tok {
       : const Color(0xFFFFB020).withOpacity(0.35);
   static Color warnText(bool d) =>
       d ? const Color(0xFFFFB74D) : const Color(0xFFB45309);
-  static Color warnIcon(bool d) =>
-      d ? const Color(0xFFFFB74D) : const Color(0xFFB45309);
-
-  // Completion nudge
   static Color nudgeBg(bool d) =>
-      d ? const Color(0xFF0E1535) : Colors.transparent; // handled via opacity
+      d ? const Color(0xFF0E1535) : Colors.transparent;
   static Color nudgeBorder(bool d) => d
       ? const Color(0xFF6B94FF).withOpacity(0.22)
       : const Color(0xFF2E5BFF).withOpacity(0.12);
@@ -54,186 +40,121 @@ class _Tok {
       d ? const Color(0xFF8AABFF) : const Color(0xFF2E5BFF);
 }
 
-// ─── Screen ───────────────────────────────────────────────────
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
-
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  String _firstName = 'Andrew';
-  String _middleName = '';
-  String _lastName = 'Ainsley';
-  String? _position = 'UI/UX Designer at Paypal Inc.';
-  String? _avatarPath;
+  final _authController = Get.find<AuthController>();
 
-  void _navigateToEditProfile() async {
-    final result = await Navigator.of(context, rootNavigator: true).pushNamed(
-      AppRoutes.editProfile,
-      arguments: {
-        'firstName': _firstName,
-        'middleName': _middleName,
-        'lastName': _lastName,
-        'position': _position,
-        'avatarPath': _avatarPath,
-      },
-    );
-
-    if (result != null && result is Map<String, dynamic>) {
-      setState(() {
-        _firstName = result['firstName'] ?? _firstName;
-        _middleName = result['middleName'] ?? _middleName;
-        _lastName = result['lastName'] ?? _lastName;
-        _position = result['position'] ?? _position;
-        _avatarPath = result['avatarPath'];
-      });
-    }
-  }
-
-  ImageProvider? _getAvatarImage(String? path) {
-    if (path == null || path.trim().isEmpty) return null;
-    if (path.startsWith('http') || path.startsWith('https'))
-      return NetworkImage(path);
-    return FileImage(File(path));
-  }
-
-  // iconBuilder now receives isDark so it can tint correctly
-  Widget _buildAssetIcon(String path, double size, bool isDark) {
-    final tint = _Tok.accent(isDark);
-    return Image(
-      image: AssetImage(path),
-      width: size,
-      height: size,
-      color: tint,
-      errorBuilder: (_, __, ___) =>
-          Icon(Icons.image_not_supported_outlined, size: size, color: tint),
-    );
-  }
-
+  // ✅ Updated list using Translation Keys instead of raw strings
   final List<Map<String, dynamic>> _profileData = [
     {
       'icons': AssetIcon.profileFilled,
-      'title': 'Contact Information',
+      'title': 'contact_info',
       'size': 22.0,
       'route': AppRoutes.editContactInfo,
     },
     {
       'icons': AssetIcon.summary,
-      'title': 'Summary',
+      'title': 'summary',
       'size': 22.0,
       'route': AppRoutes.summary,
     },
     {
       'icons': AssetIcon.expectedSalary,
-      'title': 'Expected Salary',
+      'title': 'expected_salary',
       'size': 22.0,
       'route': AppRoutes.exectedSalary,
     },
     {
       'icons': AssetIcon.employer,
-      'title': 'Work Experience',
+      'title': 'work_exp',
       'size': 22.0,
       'route': AppRoutes.workExperience,
     },
     {
       'icons': AssetIcon.education,
-      'title': 'Education',
+      'title': 'education',
       'size': 22.0,
       'route': AppRoutes.education,
     },
     {
       'icons': AssetIcon.projects,
-      'title': 'Projects',
+      'title': 'projects',
       'size': 22.0,
       'route': AppRoutes.project,
     },
-
     {
       'icons': AssetIcon.volunteerExperience,
-      'title': 'Volunteering Experience',
+      'title': 'volunteer_exp',
       'size': 22.0,
       'route': AppRoutes.volunteeringExper,
     },
     {
       'icons': AssetIcon.education,
-      'title': 'Professional Exams',
+      'title': 'prof_exams',
       'size': 22.0,
       'route': AppRoutes.professionalExams,
     },
     {
       'icons': AssetIcon.star,
-      'title': 'Awards & Achievements',
+      'title': 'awards',
       'size': 22.0,
       'route': AppRoutes.awardsAchievements,
     },
     {
       'icons': AssetIcon.seminarsTraining,
-      'title': 'Seminar & Training',
+      'title': 'seminar_training',
       'size': 22.0,
       'route': AppRoutes.seminarsTrainings,
     },
     {
       'icons': AssetIcon.organizationsActivities,
-      'title': 'Organizations Activities',
+      'title': 'org_activities',
       'size': 22.0,
       'route': AppRoutes.organizationActivities,
     },
     {
       'icons': AssetIcon.education,
-      'title': 'Languages',
+      'title': 'languages',
       'size': 22.0,
       'route': AppRoutes.languages,
     },
     {
       'icons': AssetIcon.expectedSalary,
-      'title': 'Skills',
+      'title': 'skills',
       'size': 22.0,
       'route': AppRoutes.skill,
     },
-    {
-      'icons': AssetIcon.affiliations,
-      'title': 'Affiliations',
-      'size': 22.0,
-      'route': AppRoutes.affiliations,
-    },
-    {
-      'icons': AssetIcon.references,
-      'title': 'References',
-      'size': 22.0,
-      'route': AppRoutes.references,
-    },
+
     {
       'icons': AssetIcon.expectedSalary,
-      'title': 'CV / Resume',
+      'title': 'cv_resume',
       'size': 22.0,
       'route': AppRoutes.cvAndResume,
     },
   ];
 
-  final _authController = Get.find<AuthController>();
-
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Scaffold(
       backgroundColor: _Tok.scaffoldBg(isDark),
       body: Obx(() {
         final profile = _authController.profileData.value;
-        if (profile == null) {
+        if (profile == null)
           return Center(
             child: CircularProgressIndicator(color: _Tok.accent(isDark)),
           );
-        }
 
         final String fullName = '${profile.firstName} ${profile.lastName}'
             .trim();
         final bool hasPosition =
             profile.position != null && profile.position!.trim().isNotEmpty;
         final ImageProvider? avatar = _getAvatarImage(profile.photoUrl);
-        final bool hasAvatar = avatar != null;
         final String initial = fullName.isNotEmpty
             ? fullName[0].toUpperCase()
             : '?';
@@ -241,18 +162,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
         return SafeArea(
           child: Column(
             children: [
-              // ── Top bar ───────────────────────────────────
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
                 child: Row(
                   children: [
                     Text(
-                      'Profile',
+                      'profile_title'.tr,
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
                         color: _Tok.ink(isDark),
-                        letterSpacing: -0.5,
+                        height: 1.3,
                       ),
                     ),
                     const Spacer(),
@@ -264,76 +184,66 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ],
                 ),
               ),
-
               const SizedBox(height: 16),
-
-              // ── Scrollable body ───────────────────────────
               Expanded(
                 child: ListView.builder(
                   physics: const BouncingScrollPhysics(),
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
                   itemCount: _profileData.length + 2,
                   itemBuilder: (context, index) {
-                    // HEADER
                     if (index == 0) {
                       return _ProfileHeader(
                         fullName: fullName,
                         initial: initial,
-                        hasAvatar: hasAvatar,
+                        hasAvatar: avatar != null,
                         avatar: avatar,
                         hasPosition: hasPosition,
                         position: profile.position,
-                        onEditTap: _navigateToEditProfile,
+                        onEditTap: () => _navigateToEditProfile(profile),
                         isDark: isDark,
                       );
                     }
-
-                    // FOOTER
                     if (index == _profileData.length + 1) {
                       return Padding(
                         padding: const EdgeInsets.only(top: 8, bottom: 12),
-                        child: GestureDetector(
-                          onTap: () {},
-                          child: Container(
-                            height: 52,
-                            decoration: BoxDecoration(
-                              color: _Tok.accent(isDark).withOpacity(0.07),
-                              borderRadius: BorderRadius.circular(14),
-                              border: Border.all(
-                                color: _Tok.accent(isDark).withOpacity(0.2),
+                        child: Container(
+                          height: 52,
+                          decoration: BoxDecoration(
+                            color: _Tok.accent(isDark).withOpacity(0.07),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: _Tok.accent(isDark).withOpacity(0.2),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.add_circle_outline_rounded,
+                                size: 18,
+                                color: _Tok.accent(isDark),
                               ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.add_circle_outline_rounded,
-                                  size: 18,
+                              const SizedBox(width: 8),
+                              Text(
+                                'add_custom_section'.tr,
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
                                   color: _Tok.accent(isDark),
+                                  height: 1.4,
                                 ),
-                                const SizedBox(width: 8),
-                                Text(
-                                  'Add Custom Section',
-                                  style: TextStyle(
-                                    fontSize: 14,
-                                    fontWeight: FontWeight.w700,
-                                    color: _Tok.accent(isDark),
-                                  ),
-                                ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
                         ),
                       );
                     }
-
-                    // LIST ITEMS
                     final item = _profileData[index - 1];
                     return _ProfileItem(
-                      iconPath: item['icons'] as String,
-                      iconSize: item['size'] as double,
-                      title: item['title'] as String,
-                      route: item['route'] as String,
+                      iconPath: item['icons'],
+                      iconSize: item['size'],
+                      title: (item['title'] as String).tr, // ✅ Translated
+                      route: item['route'],
                       isDark: isDark,
                       iconBuilder: (path, size) =>
                           _buildAssetIcon(path, size, isDark),
@@ -347,18 +257,45 @@ class _ProfileScreenState extends State<ProfileScreen> {
       }),
     );
   }
+
+  void _navigateToEditProfile(dynamic profile) async {
+    await Navigator.of(context, rootNavigator: true).pushNamed(
+      AppRoutes.editProfile,
+      arguments: {
+        'firstName': profile.firstName,
+        'middleName': profile.middleName ?? '',
+        'lastName': profile.lastName,
+        'position': profile.position,
+        'avatarPath': profile.photoUrl,
+      },
+    );
+  }
+
+  ImageProvider? _getAvatarImage(String? path) {
+    if (path == null || path.trim().isEmpty) return null;
+    if (path.startsWith('http')) return NetworkImage(path);
+    return FileImage(File(path));
+  }
+
+  Widget _buildAssetIcon(String path, double size, bool isDark) {
+    final tint = _Tok.accent(isDark);
+    return Image(
+      image: AssetImage(path),
+      width: size,
+      height: size,
+      color: tint,
+      errorBuilder: (_, __, ___) =>
+          Icon(Icons.image_not_supported_outlined, size: size, color: tint),
+    );
+  }
 }
 
-// ─── Profile Header Card ──────────────────────────────────────
 class _ProfileHeader extends StatelessWidget {
-  final String fullName;
-  final String initial;
-  final bool hasAvatar;
+  final String fullName, initial;
+  final bool hasAvatar, hasPosition, isDark;
   final ImageProvider? avatar;
-  final bool hasPosition;
   final String? position;
   final VoidCallback onEditTap;
-  final bool isDark;
 
   const _ProfileHeader({
     required this.fullName,
@@ -374,17 +311,11 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = _Tok.accent(isDark);
-    final accentLt = _Tok.accentLt(isDark);
-    final ink = _Tok.ink(isDark);
-    final muted = _Tok.muted(isDark);
-    final surface = _Tok.surface(isDark);
-    final avatarBg = _Tok.avatarBg(isDark);
-
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: surface,
+        color: _Tok.surface(isDark),
         borderRadius: BorderRadius.circular(22),
         border: isDark
             ? Border.all(color: _Tok.border(isDark), width: 0.75)
@@ -402,31 +333,21 @@ class _ProfileHeader extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Avatar ──────────────────────────────────
               Stack(
                 clipBehavior: Clip.none,
                 children: [
-                  // Glow ring
                   Container(
                     width: 76,
                     height: 76,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: LinearGradient(
-                        colors: [accent, accentLt],
+                        colors: [accent, _Tok.accentLt(isDark)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: accent.withOpacity(isDark ? 0.35 : 0.28),
-                          blurRadius: 14,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
                     ),
                   ),
-                  // Inner circle
                   Positioned(
                     top: 3,
                     left: 3,
@@ -435,7 +356,7 @@ class _ProfileHeader extends StatelessWidget {
                       height: 70,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: avatarBg,
+                        color: _Tok.avatarBg(isDark),
                         image: hasAvatar
                             ? DecorationImage(image: avatar!, fit: BoxFit.cover)
                             : null,
@@ -448,7 +369,6 @@ class _ProfileHeader extends StatelessWidget {
                                   fontSize: 26,
                                   fontWeight: FontWeight.w800,
                                   color: accent,
-                                  letterSpacing: -0.5,
                                 ),
                               ),
                             )
@@ -457,10 +377,7 @@ class _ProfileHeader extends StatelessWidget {
                   ),
                 ],
               ),
-
               const SizedBox(width: 16),
-
-              // ── Name + Position ──────────────────────────
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -473,21 +390,18 @@ class _ProfileHeader extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
-                        color: ink,
-                        letterSpacing: -0.4,
+                        color: _Tok.ink(isDark),
                         height: 1.2,
                       ),
                     ),
                     const SizedBox(height: 6),
-
-                    // Position — filled
                     if (hasPosition)
                       Row(
                         children: [
                           Icon(
                             Icons.work_outline_rounded,
                             size: 13,
-                            color: muted,
+                            color: _Tok.muted(isDark),
                           ),
                           const SizedBox(width: 5),
                           Expanded(
@@ -497,20 +411,17 @@ class _ProfileHeader extends StatelessWidget {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 fontSize: 13,
-                                color: muted,
+                                color: _Tok.muted(isDark),
                                 height: 1.4,
                               ),
                             ),
                           ),
                         ],
                       ),
-
-                    // Position — empty
                     if (!hasPosition)
                       GestureDetector(
                         onTap: onEditTap,
                         child: Container(
-                          margin: const EdgeInsets.only(top: 2),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 5,
@@ -526,15 +437,16 @@ class _ProfileHeader extends StatelessWidget {
                               Icon(
                                 Icons.info_outline_rounded,
                                 size: 12,
-                                color: _Tok.warnIcon(isDark),
+                                color: _Tok.warnText(isDark),
                               ),
                               const SizedBox(width: 5),
                               Text(
-                                'No position added — tap to fill',
+                                'no_position'.tr,
                                 style: TextStyle(
                                   fontSize: 11.5,
                                   color: _Tok.warnText(isDark),
                                   fontWeight: FontWeight.w500,
+                                  height: 1.3,
                                 ),
                               ),
                             ],
@@ -544,8 +456,6 @@ class _ProfileHeader extends StatelessWidget {
                   ],
                 ),
               ),
-
-              // ── Edit button ──────────────────────────────
               _IconBtn(
                 icon: Icons.edit_rounded,
                 onTap: onEditTap,
@@ -554,8 +464,6 @@ class _ProfileHeader extends StatelessWidget {
               ),
             ],
           ),
-
-          // ── Completion nudge ──────────────────────────────
           if (!hasPosition) ...[
             const SizedBox(height: 16),
             Container(
@@ -575,7 +483,7 @@ class _ProfileHeader extends StatelessWidget {
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      'Complete your profile to stand out to employers.',
+                      'complete_nudge'.tr,
                       style: TextStyle(
                         fontSize: 12.5,
                         color: _Tok.nudgeText(isDark),
@@ -594,12 +502,13 @@ class _ProfileHeader extends StatelessWidget {
                         color: accent,
                         borderRadius: BorderRadius.circular(8),
                       ),
-                      child: const Text(
-                        'Fill in',
-                        style: TextStyle(
+                      child: Text(
+                        'fill_in'.tr,
+                        style: const TextStyle(
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           color: Colors.white,
+                          height: 1.3,
                         ),
                       ),
                     ),
@@ -614,12 +523,9 @@ class _ProfileHeader extends StatelessWidget {
   }
 }
 
-// ─── Profile List Item ────────────────────────────────────────
 class _ProfileItem extends StatelessWidget {
-  final String iconPath;
+  final String iconPath, title, route;
   final double iconSize;
-  final String title;
-  final String route;
   final bool isDark;
   final Widget Function(String, double) iconBuilder;
 
@@ -635,19 +541,18 @@ class _ProfileItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = _Tok.accent(isDark);
-    final ink = _Tok.ink(isDark);
-    final surface = _Tok.surface(isDark);
-    final border = _Tok.border(isDark);
-
     return GestureDetector(
       onTap: () => Navigator.of(context, rootNavigator: true).pushNamed(route),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(
-          color: surface,
+          color: _Tok.surface(isDark),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: border, width: isDark ? 0.75 : 1.0),
+          border: Border.all(
+            color: _Tok.border(isDark),
+            width: isDark ? 0.75 : 1.0,
+          ),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(isDark ? 0.28 : 0.032),
@@ -658,7 +563,6 @@ class _ProfileItem extends StatelessWidget {
         ),
         child: Row(
           children: [
-            // Icon pill
             Container(
               width: 40,
               height: 40,
@@ -668,23 +572,18 @@ class _ProfileItem extends StatelessWidget {
               ),
               child: Center(child: iconBuilder(iconPath, iconSize)),
             ),
-
             const SizedBox(width: 14),
-
-            // Title
             Expanded(
               child: Text(
                 title,
                 style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w600,
-                  color: ink,
-                  letterSpacing: -0.1,
+                  color: _Tok.ink(isDark),
+                  height: 1.4,
                 ),
               ),
             ),
-
-            // Add button
             Container(
               width: 32,
               height: 32,
@@ -701,13 +600,11 @@ class _ProfileItem extends StatelessWidget {
   }
 }
 
-// ─── Shared Icon Button ───────────────────────────────────────
 class _IconBtn extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final double size;
   final bool isDark;
-
   const _IconBtn({
     required this.icon,
     required this.onTap,

@@ -1,12 +1,11 @@
 import 'dart:io';
-
 import 'package:emoji_picker_flutter/emoji_picker_flutter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:image_picker/image_picker.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
-// ── Message model ─────────────────────────────────────────────
 class _ChatMessage {
   final String? text;
   final File? image;
@@ -23,30 +22,29 @@ class _ChatMessage {
   }) : time = time ?? DateTime.now();
 }
 
-// ── Theme tokens ──────────────────────────────────────────────
 class _CSTheme {
-  final Color scaffoldBg;
-  final Color appBarBg;
-  final Color myBubble;
-  final Color theirBubble;
-  final Color theirBubbleBorder; // light mode only border
-  final Color inputPillBg;
-  final Color inputBarBg;
-  final Color divider;
-  final Color onlineGreen;
-  final Color accentBlue;
-  final Color hintColor;
-  final Color iconColor;
-  final Color timeColor;
-  final Color myText;
-  final Color theirText;
-  final Color nameText;
-  final Color dateChipBg;
-  final Color dateChipText;
-  final Color sheetBg;
-  final Color sheetHandle;
-  final Color attachLabelColor;
-  final bool pillBorder; // show border on input pill
+  final Color scaffoldBg,
+      appBarBg,
+      myBubble,
+      theirBubble,
+      theirBubbleBorder,
+      inputPillBg,
+      inputBarBg,
+      divider,
+      onlineGreen,
+      accentBlue,
+      hintColor,
+      iconColor,
+      timeColor,
+      myText,
+      theirText,
+      nameText,
+      dateChipBg,
+      dateChipText,
+      sheetBg,
+      sheetHandle,
+      attachLabelColor;
+  final bool pillBorder;
 
   const _CSTheme({
     required this.scaffoldBg,
@@ -73,7 +71,6 @@ class _CSTheme {
     required this.pillBorder,
   });
 
-  // 🌙 Dark
   factory _CSTheme.dark() => const _CSTheme(
     scaffoldBg: Color(0xFF0F1117),
     appBarBg: Color(0xFF14161F),
@@ -98,15 +95,13 @@ class _CSTheme {
     attachLabelColor: Color(0xFF8A94A6),
     pillBorder: false,
   );
-
-  // ☀️ Light
   factory _CSTheme.light() => const _CSTheme(
     scaffoldBg: Color(0xFFFFFFFF),
     appBarBg: Color(0xFFFFFFFF),
     myBubble: Color(0xFF246BFD),
     theirBubble: Color(0xFFFFFFFF),
     theirBubbleBorder: Color(0xFFE5E7EB),
-    inputPillBg: Color(0xFFEEEEF0), // ✅ grey pill — no split colour
+    inputPillBg: Color(0xFFEEEEF0),
     inputBarBg: Color(0xFFFFFFFF),
     divider: Color(0xFFE5E7EB),
     onlineGreen: Color(0xFF22C55E),
@@ -126,10 +121,8 @@ class _CSTheme {
   );
 }
 
-// ── Screen ────────────────────────────────────────────────────
 class CustomerServiceScreen extends StatefulWidget {
   const CustomerServiceScreen({super.key});
-
   @override
   State<CustomerServiceScreen> createState() => _CustomerServiceScreenState();
 }
@@ -140,20 +133,16 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
   final ScrollController _scrollController = ScrollController();
   final ImagePicker _picker = ImagePicker();
   late AnimationController _typingController;
-
-  bool _showEmoji = false;
-  bool _isTyping = false;
-  bool _hasText = false;
+  bool _showEmoji = false, _isTyping = false, _hasText = false;
 
   List<_ChatMessage> messages = [
     _ChatMessage(
-      text: 'Hello! Good morning 👋',
+      text: 'bot_msg_1'.tr,
       isUser: false,
       time: DateTime.now().subtract(const Duration(minutes: 10)),
     ),
     _ChatMessage(
-      text:
-          'I\'m your Customer Service assistant.\nHow can I help you today? 😊',
+      text: 'bot_msg_2'.tr,
       isUser: false,
       time: DateTime.now().subtract(const Duration(minutes: 9)),
     ),
@@ -166,9 +155,9 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
       vsync: this,
       duration: const Duration(milliseconds: 1200),
     )..repeat();
-    _controller.addListener(() {
-      setState(() => _hasText = _controller.text.trim().isNotEmpty);
-    });
+    _controller.addListener(
+      () => setState(() => _hasText = _controller.text.trim().isNotEmpty),
+    );
   }
 
   @override
@@ -181,13 +170,12 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
 
   void _scrollToBottom() {
     Future.delayed(const Duration(milliseconds: 100), () {
-      if (_scrollController.hasClients) {
+      if (_scrollController.hasClients)
         _scrollController.animateTo(
           _scrollController.position.maxScrollExtent,
           duration: const Duration(milliseconds: 300),
           curve: Curves.easeOut,
         );
-      }
     });
   }
 
@@ -208,13 +196,7 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
       if (!mounted) return;
       setState(() {
         _isTyping = false;
-        messages.add(
-          _ChatMessage(
-            text:
-                'Thanks for reaching out! 😊\nCould you provide more details so I can assist you better?',
-            isUser: false,
-          ),
-        );
+        messages.add(_ChatMessage(text: 'bot_msg_reply'.tr, isUser: false));
       });
       _scrollToBottom();
     });
@@ -258,7 +240,7 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                 children: [
                   _AttachOption(
                     icon: Icons.photo_library_rounded,
-                    label: 'Gallery',
+                    label: 'gallery'.tr,
                     color: const Color(0xFF246BFD),
                     labelColor: t.attachLabelColor,
                     onTap: () {
@@ -268,7 +250,7 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                   ),
                   _AttachOption(
                     icon: Icons.camera_alt_rounded,
-                    label: 'Camera',
+                    label: 'camera'.tr,
                     color: const Color(0xFF22C55E),
                     labelColor: t.attachLabelColor,
                     onTap: () {
@@ -278,21 +260,20 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                   ),
                   _AttachOption(
                     icon: Icons.insert_drive_file_rounded,
-                    label: 'Document',
+                    label: 'document'.tr,
                     color: const Color(0xFFF59E0B),
                     labelColor: t.attachLabelColor,
                     onTap: () => Navigator.pop(context),
                   ),
                   _AttachOption(
                     icon: Icons.headset_mic_rounded,
-                    label: 'Audio',
+                    label: 'audio'.tr,
                     color: const Color(0xFFEF4444),
                     labelColor: t.attachLabelColor,
                     onTap: () => Navigator.pop(context),
                   ),
                 ],
               ),
-              const SizedBox(height: 8),
             ],
           ),
         ),
@@ -308,8 +289,8 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
 
   String _dayName(DateTime t) {
     final now = DateTime.now();
-    if (t.day == now.day) return 'Today';
-    if (t.day == now.day - 1) return 'Yesterday';
+    if (t.day == now.day && t.month == now.month) return 'today'.tr;
+    if (t.day == now.day - 1 && t.month == now.month) return 'yesterday'.tr;
     return '${t.day}/${t.month}/${t.year}';
   }
 
@@ -323,7 +304,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
       appBar: _buildAppBar(t),
       body: Column(
         children: [
-          // ── Messages ──────────────────────────────────────
           Expanded(
             child: GestureDetector(
               onTap: () {
@@ -335,9 +315,8 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
                 itemCount: messages.length + (_isTyping ? 1 : 0),
                 itemBuilder: (context, index) {
-                  if (_isTyping && index == messages.length) {
+                  if (_isTyping && index == messages.length)
                     return _buildTypingBubble(t);
-                  }
                   final msg = messages[index];
                   final prev = index > 0 ? messages[index - 1] : null;
                   final isLastInGroup =
@@ -356,11 +335,7 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
               ),
             ),
           ),
-
-          // ── Input ─────────────────────────────────────────
           _buildInputBar(t),
-
-          // ── Emoji picker ──────────────────────────────────
           if (_showEmoji)
             SizedBox(
               height: 260,
@@ -381,30 +356,8 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                     backgroundColor: isDark
                         ? const Color(0xFF1E2130)
                         : Colors.white,
-                    iconColor: isDark
-                        ? const Color(0xFF5A6478)
-                        : const Color(0xFF9CA3AF),
                     iconColorSelected: const Color(0xFF246BFD),
                     indicatorColor: const Color(0xFF246BFD),
-                  ),
-                  bottomActionBarConfig: BottomActionBarConfig(
-                    backgroundColor: isDark
-                        ? const Color(0xFF1E2130)
-                        : Colors.white,
-                    buttonColor: isDark
-                        ? const Color(0xFF1E2130)
-                        : Colors.white,
-                    buttonIconColor: isDark
-                        ? const Color(0xFF5A6478)
-                        : const Color(0xFF9CA3AF),
-                  ),
-                  searchViewConfig: SearchViewConfig(
-                    backgroundColor: isDark
-                        ? const Color(0xFF1E2130)
-                        : Colors.white,
-                    buttonIconColor: isDark
-                        ? const Color(0xFF5A6478)
-                        : const Color(0xFF9CA3AF),
                   ),
                 ),
               ),
@@ -414,7 +367,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
     );
   }
 
-  // ── AppBar ────────────────────────────────────────────────
   PreferredSizeWidget _buildAppBar(_CSTheme t) {
     return AppBar(
       backgroundColor: t.appBarBg,
@@ -466,12 +418,12 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Customer Service',
+                'cs_title'.tr,
                 style: TextStyle(
                   color: t.nameText,
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  letterSpacing: -0.2,
+                  height: 1.3,
                 ),
               ),
               Row(
@@ -486,11 +438,12 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                     ),
                   ),
                   Text(
-                    'Always active',
+                    'always_active'.tr,
                     style: TextStyle(
                       color: t.onlineGreen,
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
+                      height: 1.2,
                     ),
                   ),
                 ],
@@ -531,7 +484,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
     );
   }
 
-  // ── Date chip ─────────────────────────────────────────────
   Widget _buildDateChip(DateTime time, _CSTheme t) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -548,7 +500,7 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
               fontSize: 11,
               color: t.dateChipText,
               fontWeight: FontWeight.w500,
-              letterSpacing: 0.3,
+              height: 1.2,
             ),
           ),
         ),
@@ -556,11 +508,9 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
     );
   }
 
-  // ── Chat bubble ───────────────────────────────────────────
   Widget _buildBubble(_ChatMessage msg, bool isLastInGroup, _CSTheme t) {
     final isUser = msg.isUser;
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Padding(
       padding: EdgeInsets.only(top: 2, bottom: isLastInGroup ? 10 : 2),
       child: Row(
@@ -569,27 +519,24 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
             : MainAxisAlignment.start,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // CS avatar
           if (!isUser) ...[
-            if (isLastInGroup)
-              Container(
-                width: 28,
-                height: 28,
-                decoration: BoxDecoration(
-                  color: t.accentBlue.withOpacity(0.12),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.support_agent_rounded,
-                  color: t.accentBlue,
-                  size: 16,
-                ),
-              )
-            else
-              const SizedBox(width: 28),
+            isLastInGroup
+                ? Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: t.accentBlue.withOpacity(0.12),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.support_agent_rounded,
+                      color: t.accentBlue,
+                      size: 16,
+                    ),
+                  )
+                : const SizedBox(width: 28),
             const SizedBox(width: 8),
           ],
-
           Flexible(
             child: Container(
               constraints: BoxConstraints(
@@ -610,7 +557,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                     isUser ? (isLastInGroup ? 4 : 18) : 18,
                   ),
                 ),
-                // ✅ light mode: thin border on their white bubble
                 border: (!isUser && !isDark)
                     ? Border.all(color: t.theirBubbleBorder, width: 0.5)
                     : null,
@@ -657,6 +603,7 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                             color: isUser
                                 ? t.myText.withOpacity(0.55)
                                 : t.timeColor,
+                            height: 1.2,
                           ),
                         ),
                         if (isUser) ...[
@@ -679,7 +626,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
     );
   }
 
-  // ── Typing bubble ─────────────────────────────────────────
   Widget _buildTypingBubble(_CSTheme t) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
@@ -736,10 +682,8 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
     );
   }
 
-  // ── Input bar ─────────────────────────────────────────────
   Widget _buildInputBar(_CSTheme t) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return Container(
       decoration: BoxDecoration(
         color: t.inputBarBg,
@@ -754,8 +698,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          // ── + attachment ─────────────────────────────────
-          // ✅ light = plain icon; dark = circle bg
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: GestureDetector(
@@ -778,22 +720,18 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
             ),
           ),
           const SizedBox(width: 8),
-
-          // ── Grey pill text field ──────────────────────────
           Expanded(
             child: Container(
               constraints: const BoxConstraints(maxHeight: 120),
               decoration: BoxDecoration(
-                color: t.inputPillBg, // ✅ single solid color — no split
+                color: t.inputPillBg,
                 borderRadius: BorderRadius.circular(26),
                 border: isDark
                     ? Border.all(color: t.divider, width: 0.5)
                     : null,
               ),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  // Emoji toggle
                   GestureDetector(
                     onTap: () {
                       FocusScope.of(context).unfocus();
@@ -811,8 +749,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                     ),
                   ),
                   const SizedBox(width: 6),
-
-                  // Text input
                   Expanded(
                     child: TextField(
                       controller: _controller,
@@ -826,18 +762,15 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                         height: 1.4,
                       ),
                       decoration: InputDecoration(
-                        hintText: 'Type a message...',
+                        hintText: 'type_message'.tr,
                         hintStyle: TextStyle(color: t.hintColor, fontSize: 15),
                         contentPadding: const EdgeInsets.symmetric(
                           horizontal: 4,
                           vertical: 12,
                         ),
-                        // ✅ transparent fill kills Flutter's default white bg
                         filled: true,
                         fillColor: Colors.transparent,
                         border: InputBorder.none,
-                        enabledBorder: InputBorder.none,
-                        focusedBorder: InputBorder.none,
                       ),
                     ),
                   ),
@@ -846,8 +779,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
             ),
           ),
           const SizedBox(width: 8),
-
-          // ── Send / Mic ────────────────────────────────────
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             transitionBuilder: (child, anim) =>
@@ -882,7 +813,7 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                     onTap: () {
                       ScaffoldMessenger.of(context).showSnackBar(
                         SnackBar(
-                          content: const Text('🎤 Voice recording coming soon'),
+                          content: Text('voice_note_soon'.tr),
                           backgroundColor: isDark
                               ? const Color(0xFF1E2130)
                               : const Color(0xFF374151),
@@ -893,7 +824,6 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
                         ),
                       );
                     },
-                    // ✅ light = plain icon; dark = circle bg
                     child: isDark
                         ? Container(
                             width: 42,
@@ -924,14 +854,12 @@ class _CustomerServiceScreenState extends State<CustomerServiceScreen>
   }
 }
 
-// ── Attachment option tile ─────────────────────────────────────
 class _AttachOption extends StatelessWidget {
   final IconData icon;
   final String label;
   final Color color;
   final Color labelColor;
   final VoidCallback onTap;
-
   const _AttachOption({
     required this.icon,
     required this.label,
@@ -963,6 +891,7 @@ class _AttachOption extends StatelessWidget {
               fontSize: 12,
               color: labelColor,
               fontWeight: FontWeight.w500,
+              height: 1.2,
             ),
           ),
         ],

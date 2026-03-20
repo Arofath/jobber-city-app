@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/utils/theme/app_theme_config.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
@@ -11,26 +12,27 @@ class HelpCenterScreen extends StatefulWidget {
 }
 
 class _HelpCenterScreenState extends State<HelpCenterScreen> {
-  int _selectedCategoryIndex = 0; // Track selected category index
+  int _selectedCategoryIndex = 0;
 
   @override
   Widget build(BuildContext context) {
+    // ✅ Localized Categories List
     final List<String> categories = [
-      'General',
-      'Account',
-      'Service',
-      'Application',
-      'Payment',
+      'cat_general',
+      'cat_account',
+      'cat_service',
+      'cat_app',
+      'cat_payment',
     ];
 
-    // final List<Map<String, dynamic>> contactUs = [
-    //   {'Title': 'Customer Service', 'Icon': AssetIcon.customerSupport},
-    //   {'Title': 'WhatsApp', 'Icon': AssetIcon.whatsapp},
-    //   {'Title': 'Website', 'Icon': AssetIcon.website},
-    //   {'Title': 'Facebook', 'Icon': AssetIcon.facebook},
-    //   {'Title': 'Twitter', 'Icon': AssetIcon.twitter},
-    //   {'Title': 'Instagram', 'Icon': AssetIcon.instagram},
-    // ];
+    // ✅ Localized FAQ Data
+    final List<Map<String, String>> faqItems = [
+      {'question': 'faq_q1'.tr, 'answer': 'faq_a1'.tr},
+      {'question': 'faq_q2'.tr, 'answer': 'faq_a2'.tr},
+      {'question': 'faq_q3'.tr, 'answer': 'faq_a3'.tr},
+      {'question': 'faq_q4'.tr, 'answer': 'faq_a4'.tr},
+      {'question': 'faq_q5'.tr, 'answer': 'faq_a5'.tr},
+    ];
 
     return DefaultTabController(
       length: 2,
@@ -49,11 +51,12 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             onPressed: () => Navigator.pop(context),
           ),
           title: Text(
-            'Help Center',
+            'help_center_title'.tr, // ✅ Localized
             style: TextStyle(
               color: Theme.of(context).textTheme.titleMedium?.color,
-              fontSize: 23,
+              fontSize: 22,
               fontWeight: FontWeight.w600,
+              height: 1.3, // Typography fix
             ),
           ),
           actions: [
@@ -62,7 +65,7 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
               color: Theme.of(context).iconTheme.color,
               size: 28,
             ),
-            SizedBox(width: 16),
+            const SizedBox(width: 16),
           ],
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(48),
@@ -77,13 +80,14 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                     labelStyle: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
+                      height: 1.4,
                     ),
                     indicator: const UnderlineTabIndicator(
                       borderSide: BorderSide(color: Colors.blue, width: 4),
                     ),
-                    tabs: const [
-                      Tab(text: 'FAQ'),
-                      Tab(text: 'Contact us'),
+                    tabs: [
+                      Tab(text: 'faq_tab'.tr), // ✅ Localized
+                      Tab(text: 'contact_us_tab'.tr), // ✅ Localized
                     ],
                   ),
                   Container(height: 1, color: Colors.grey.shade300),
@@ -124,36 +128,34 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(15),
-                        borderSide: BorderSide(color: Colors.blue, width: 1.5),
+                        borderSide: const BorderSide(
+                          color: Colors.blue,
+                          width: 1.5,
+                        ),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
                         vertical: 19,
                         horizontal: 20,
                       ),
-                      prefixIcon: const Padding(
-                        padding: EdgeInsets.only(left: 20, right: 12),
-                        child: Icon(Icons.search, color: Colors.grey, size: 24),
+                      prefixIcon: const Icon(
+                        Icons.search,
+                        color: Colors.grey,
+                        size: 24,
                       ),
-                      prefixIconConstraints: const BoxConstraints(
-                        minWidth: 0,
-                        minHeight: 0,
-                      ),
-                      hintText: 'Search',
+                      hintText: 'search_hint'.tr, // ✅ Localized
                       hintStyle: const TextStyle(
                         color: Colors.grey,
                         fontSize: 16,
+                        height: 1.4,
                       ),
-                      suffixIcon: Padding(
-                        padding: const EdgeInsets.only(right: 20),
-                        child: IconButton(
-                          icon: Image.asset(
-                            AssetIcon.filter,
-                            width: 18,
-                            height: 18,
-                            color: Colors.blueAccent,
-                          ),
-                          onPressed: () {},
+                      suffixIcon: IconButton(
+                        icon: Image.asset(
+                          AssetIcon.filter,
+                          width: 18,
+                          height: 18,
+                          color: Colors.blueAccent,
                         ),
+                        onPressed: () {},
                       ),
                     ),
                   ),
@@ -161,36 +163,8 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                 Expanded(
                   child: ListView.builder(
                     padding: const EdgeInsets.symmetric(horizontal: 16),
-                    itemCount: 5, // 5 FAQ items as shown in image
+                    itemCount: faqItems.length,
                     itemBuilder: (context, index) {
-                      final faqItems = [
-                        {
-                          'question': 'What is Jobee?',
-                          'answer':
-                              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-                        },
-                        {
-                          'question': 'How to apply a job?',
-                          'answer':
-                              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-                        },
-                        {
-                          'question': 'How do I complete my profile?',
-                          'answer':
-                              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-                        },
-                        {
-                          'question': 'How do I can delete my account?',
-                          'answer':
-                              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-                        },
-                        {
-                          'question': 'How do I exit the app?',
-                          'answer':
-                              'Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',
-                        },
-                      ];
-
                       return Container(
                         margin: const EdgeInsets.only(bottom: 16),
                         decoration: BoxDecoration(
@@ -198,38 +172,16 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                           borderRadius: BorderRadius.circular(18),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.grey.withOpacity(0.2),
-                              spreadRadius: 1,
+                              color: Colors.black.withOpacity(0.05),
                               blurRadius: 5,
-                              offset: Offset(
-                                0,
-                                3,
-                              ), // changes position of shadow
+                              offset: const Offset(0, 3),
                             ),
                           ],
                         ),
                         child: ExpansionTile(
-                          backgroundColor: Theme.of(
-                            context,
-                          ).backgroundCardColor,
-                          collapsedBackgroundColor: Theme.of(
-                            context,
-                          ).backgroundCardColor,
-
-                          tilePadding: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 8,
-                          ),
-
                           shape: const RoundedRectangleBorder(
                             borderRadius: BorderRadius.all(Radius.circular(18)),
-                            side: BorderSide.none,
                           ),
-                          collapsedShape: const RoundedRectangleBorder(
-                            borderRadius: BorderRadius.all(Radius.circular(18)),
-                            side: BorderSide.none,
-                          ),
-
                           title: Text(
                             faqItems[index]['question']!,
                             style: TextStyle(
@@ -238,34 +190,22 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
                               color: Theme.of(
                                 context,
                               ).textTheme.bodyLarge?.color,
+                              height: 1.4,
                             ),
                           ),
-
-                          iconColor: Colors.blue,
-                          collapsedIconColor: Colors.blue,
-
                           children: [
-                            // 🔥 CENTER DIVIDER LINE
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                              ),
-                              child: Divider(
-                                thickness: 1,
-                                color: Colors.grey.withOpacity(0.3),
-                              ),
-                            ),
-
+                            const Divider(indent: 16, endIndent: 16),
                             Padding(
                               padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
                               child: Text(
                                 faqItems[index]['answer']!,
                                 style: TextStyle(
-                                  color: Theme.of(context).textColor,
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.bodyMedium?.color,
                                   fontSize: 14,
                                   fontWeight: FontWeight.w400,
-
-                                  height: 1.4,
+                                  height: 1.5,
                                 ),
                               ),
                             ),
@@ -280,25 +220,28 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
             // Contact Us Tab
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 23),
-              child: Column(
-                spacing: 20,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.customerSevice);
-                    },
-                    child: _buildContactUs(
-                      'Customer Service',
+              child: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    _buildContactUs(
+                      'cust_service'.tr,
                       AssetIcon.customerSupport,
+                      () {
+                        Navigator.pushNamed(context, AppRoutes.customerSevice);
+                      },
                     ),
-                  ),
-                  _buildContactUs('WhatsApp', AssetIcon.whatsapp),
-                  _buildContactUs('Website', AssetIcon.website),
-                  _buildContactUs('Facebook', AssetIcon.facebook),
-                  _buildContactUs('Twitter', AssetIcon.twitter),
-                  _buildContactUs('Instagram', AssetIcon.instagram),
-                ],
+                    const SizedBox(height: 20),
+                    _buildContactUs('whatsapp'.tr, AssetIcon.whatsapp, () {}),
+                    const SizedBox(height: 20),
+                    _buildContactUs('website'.tr, AssetIcon.website, () {}),
+                    const SizedBox(height: 20),
+                    _buildContactUs('facebook'.tr, AssetIcon.facebook, () {}),
+                    const SizedBox(height: 20),
+                    _buildContactUs('twitter'.tr, AssetIcon.twitter, () {}),
+                    const SizedBox(height: 20),
+                    _buildContactUs('instagram'.tr, AssetIcon.instagram, () {}),
+                  ],
+                ),
               ),
             ),
           ],
@@ -307,30 +250,36 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
     );
   }
 
-  Widget _buildContactUs(String title, String icon) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-      decoration: BoxDecoration(
-        color: Theme.of(context).backgroundCardColor,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.grey.withOpacity(0.2),
-            spreadRadius: 1,
-            blurRadius: 5,
-            offset: Offset(0, 3), // changes position of shadow
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Image.asset(icon, width: 27, height: 27),
-          SizedBox(width: 18),
-          Text(
-            title,
-            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17),
-          ),
-        ],
+  Widget _buildContactUs(String title, String icon, VoidCallback onTap) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
+        decoration: BoxDecoration(
+          color: Theme.of(context).backgroundCardColor,
+          borderRadius: BorderRadius.circular(12),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(0.05),
+              blurRadius: 5,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Image.asset(icon, width: 27, height: 27),
+            const SizedBox(width: 18),
+            Text(
+              title,
+              style: const TextStyle(
+                fontWeight: FontWeight.bold,
+                fontSize: 17,
+                height: 1.4,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -346,32 +295,24 @@ class _HelpCenterScreenState extends State<HelpCenterScreen> {
         itemBuilder: (context, index) {
           final isSelected = _selectedCategoryIndex == index;
           return OutlinedButton(
-            onPressed: () {
-              setState(() {
-                _selectedCategoryIndex = index;
-              });
-            },
+            onPressed: () => setState(() => _selectedCategoryIndex = index),
             style: OutlinedButton.styleFrom(
               backgroundColor: isSelected
                   ? Colors.blue
                   : Theme.of(context).backgroundCardColor,
-              side: BorderSide(
-                color: isSelected ? Colors.blue : Colors.blue,
-                width: 2.2,
-              ),
+              side: const BorderSide(color: Colors.blue, width: 2),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(20),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              minimumSize: const Size(110, 40),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
             ),
             child: Text(
-              categories[index],
+              categories[index].tr, // ✅ Localized category name
               style: TextStyle(
                 color: isSelected ? Colors.white : Colors.blue,
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                height: 1.4,
               ),
             ),
           );

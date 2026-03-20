@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 import 'package:jobber_city_app/utils/theme/color_screen/awards_achievements_theme_helper.dart';
 
@@ -11,28 +12,16 @@ class AwardsAchievementsScreen extends StatefulWidget {
 }
 
 class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
-  String? selectedEducationalAttainment;
   final TextEditingController _courseController = TextEditingController();
   final TextEditingController _schoolController = TextEditingController();
   final TextEditingController _fromDateController = TextEditingController();
-  final TextEditingController _toDateController = TextEditingController();
-  final TextEditingController _gpaController = TextEditingController();
-  final TextEditingController _scaleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  String? selectedScale;
-  String? selectedAssociatedWith;
-
-  // ignore: unused_field
-  final bool _isGraduated = false;
 
   @override
   void dispose() {
     _courseController.dispose();
     _schoolController.dispose();
     _fromDateController.dispose();
-    _toDateController.dispose();
-    _gpaController.dispose();
-    _scaleController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -54,11 +43,12 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Awards & Achievements',
+          'awards_title'.tr, // ✅ Localized
           style: TextStyle(
             color: AwardsAchievementsThemeHelper.getTitleColor(isDark),
             fontSize: 22,
             fontWeight: FontWeight.w600,
+            height: 1.3, // Prevents Khmer subscripts clipping
           ),
         ),
         actions: [
@@ -77,9 +67,9 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTextField('Title', _courseController),
+                  _buildTextField('award_label_title'.tr, _courseController),
                   const SizedBox(height: 24),
-                  _buildTextField('Issuer', _schoolController),
+                  _buildTextField('award_label_issuer'.tr, _schoolController),
                   const SizedBox(height: 24),
                   _buildFromDateAndTo(),
                   const SizedBox(height: 32),
@@ -95,8 +85,6 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
   }
 
   Widget _buildButton() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return SizedBox(
       width: double.infinity,
       height: 55,
@@ -114,9 +102,13 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
         onPressed: () {
           // Save logic here
         },
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        child: Text(
+          "save_btn".tr, // ✅ Localized
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            height: 1.4,
+          ),
         ),
       ),
     );
@@ -129,11 +121,12 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Description (Optional)',
+          'award_label_desc'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 15,
             color: AwardsAchievementsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -143,17 +136,14 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
           decoration: InputDecoration(
             filled: true,
             fillColor: AwardsAchievementsThemeHelper.getCardBg(isDark),
-            hintText: 'Description...',
+            hintText: 'hint_desc'.tr, // ✅ Localized
             hintStyle: TextStyle(
               color: AwardsAchievementsThemeHelper.getHintColor(isDark),
               fontWeight: FontWeight.w400,
               fontSize: 15,
+              height: 1.4,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide.none,
             ),
@@ -173,6 +163,7 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
             fontSize: 16,
             fontWeight: FontWeight.w500,
             color: AwardsAchievementsThemeHelper.getBodyText(isDark),
+            height: 1.5,
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -180,10 +171,9 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
     );
   }
 
-  // ── From Date & To Date ─────────────────────────────────────────────────────
   Widget _buildFromDateAndTo() {
     return _buildDateInputField(
-      label: 'Date Awarded',
+      label: 'award_label_date'.tr,
       controller: _fromDateController,
       enabled: true,
     );
@@ -205,6 +195,7 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
             fontSize: 15,
             color: AwardsAchievementsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -218,36 +209,26 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: AwardsAchievementsThemeHelper.getCardBg(isDark),
-                hintText: enabled ? 'MM YYYY' : 'Present',
+                hintText: 'hint_date'.tr, // ✅ Localized
                 hintStyle: TextStyle(
                   color: AwardsAchievementsThemeHelper.getHintColor(isDark),
                   fontWeight: FontWeight.w400,
                   fontSize: 15,
+                  height: 1.4,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide.none,
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide(
-                    color: AwardsAchievementsThemeHelper.getAccentColor(),
-                    width: 1.5,
-                  ),
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
                 ),
                 suffixIcon: Icon(
                   Icons.keyboard_arrow_down_rounded,
                   color: controller.text.isEmpty
                       ? AwardsAchievementsThemeHelper.getHintColor(isDark)
                       : AwardsAchievementsThemeHelper.getBodyText(isDark),
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
                 ),
               ),
               style: TextStyle(
@@ -256,6 +237,7 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
                 color: enabled
                     ? AwardsAchievementsThemeHelper.getBodyText(isDark)
                     : AwardsAchievementsThemeHelper.getHintColor(isDark),
+                height: 1.4,
               ),
             ),
           ),
@@ -275,7 +257,7 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
       lastDate: DateTime(2030),
     );
 
-    if (picked != null && mounted) {
+    if (picked != null) {
       setState(() {
         controller.text = "${_monthName(picked.month)} ${picked.year}";
       });
@@ -300,7 +282,6 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
     return months[month - 1];
   }
 
-  // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -313,6 +294,7 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
             fontSize: 15,
             color: AwardsAchievementsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -323,21 +305,21 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
             fontSize: 15,
             fontWeight: FontWeight.w500,
             color: AwardsAchievementsThemeHelper.getBodyText(isDark),
+            height: 1.4,
           ),
           decoration: InputDecoration(
             filled: true,
             fillColor: AwardsAchievementsThemeHelper.getCardBg(isDark),
-            hintText: 'Enter $label',
+            hintText: 'hint_enter_field'.trParams({
+              'field': label,
+            }), // ✅ Dynamic Hint
             hintStyle: TextStyle(
               color: AwardsAchievementsThemeHelper.getHintColor(isDark),
               fontWeight: FontWeight.w400,
               fontSize: 15,
+              height: 1.4,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide.none,
             ),
@@ -359,18 +341,11 @@ class _AwardsAchievementsScreenState extends State<AwardsAchievementsScreen> {
     );
   }
 
-  // ================= CLEAR DATA FUNCTION =================
   void _clearAllData() {
     _courseController.clear();
     _schoolController.clear();
     _fromDateController.clear();
-    _toDateController.clear();
-    _gpaController.clear();
-    _scaleController.clear();
     _descriptionController.clear();
-    selectedEducationalAttainment = null;
-    selectedScale = null;
-    selectedAssociatedWith = null;
     setState(() {});
   }
 }

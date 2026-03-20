@@ -1,7 +1,5 @@
-// lib/screens/auth/login_screen.dart
-
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/auth_screen/widget/custom_text_field.dart';
@@ -99,21 +97,14 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
-    // ✅ FIX: Read isDark here — build() is called by Flutter's
-    // theme change mechanism (InheritedWidget), so this always
-    // reflects the current theme without needing Obx.
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: isDark ? const Color(0xFF0F1014) : Colors.white,
-      // ✅ FIX: Replaced outer Obx() with Obx only around the
-      // loading indicator. The main body no longer needs Obx —
-      // Flutter rebuilds the whole widget tree when theme changes.
       body: Stack(
         children: [
           _BackgroundDecor(isDark: isDark),
-
           SafeArea(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
@@ -147,7 +138,7 @@ class _LoginScreenState extends State<LoginScreen>
                     child: SlideTransition(
                       position: _field1Slide,
                       child: CustomTextField(
-                        hintText: 'Email',
+                        hintText: 'login_email_hint'.tr, // ✅ Localized
                         prefixIcon: AssetIcon.email,
                         controller: emailCtrl,
                       ),
@@ -161,7 +152,7 @@ class _LoginScreenState extends State<LoginScreen>
                     child: SlideTransition(
                       position: _field2Slide,
                       child: CustomTextField(
-                        hintText: 'Password',
+                        hintText: 'login_password_hint'.tr, // ✅ Localized
                         prefixIcon: AssetIcon.lock,
                         isPassword: true,
                         controller: passwordCtrl,
@@ -223,9 +214,6 @@ class _LoginScreenState extends State<LoginScreen>
               ),
             ),
           ),
-
-          // ✅ FIX: Obx only wraps the loading overlay — this is
-          // the only part that needs to react to GetX state.
           Obx(
             () => _authController.isLoading.value
                 ? const _LoadingOverlay()
@@ -271,23 +259,25 @@ class _LoginScreenState extends State<LoginScreen>
         GestureDetector(
           onTap: () => setState(() => _isRememberMe = !_isRememberMe),
           child: Text(
-            'Remember Me',
+            'login_remember_me'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 14,
               color: textColor,
               fontWeight: FontWeight.w500,
+              height: 1.4, // Typography fix
             ),
           ),
         ),
         const Spacer(),
         GestureDetector(
-          onTap: () {},
-          child: const Text(
-            'Forgot Password?',
-            style: TextStyle(
+          onTap: () {}, // TODO: Navigate to Forgot Password Screen
+          child: Text(
+            'login_forgot_password'.tr, // ✅ Localized
+            style: const TextStyle(
               fontSize: 14,
               color: Color(0xFF2E5BFF),
               fontWeight: FontWeight.w600,
+              height: 1.4, // Typography fix
             ),
           ),
         ),
@@ -296,7 +286,7 @@ class _LoginScreenState extends State<LoginScreen>
   }
 }
 
-// ─── Sub-widgets (unchanged) ──────────────────────────────────
+// ─── Sub-widgets ──────────────────────────────────
 
 class _BackgroundDecor extends StatelessWidget {
   final bool isDark;
@@ -376,21 +366,22 @@ class _TitleSection extends StatelessWidget {
     return Column(
       children: [
         Text(
-          'Welcome Back 👋',
+          'login_welcome_back'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            height: 1.1,
+            height: 1.3, // Typography fix
             letterSpacing: -0.6,
             color: isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F),
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          'Sign in to continue your journey',
+          'login_subtitle'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w400,
+            height: 1.4, // Typography fix
             color: isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A),
           ),
         ),
@@ -458,13 +449,14 @@ class _SignInButtonState extends State<_SignInButton>
               ),
             ],
           ),
-          child: const Center(
+          child: Center(
             child: Text(
-              'Sign In',
-              style: TextStyle(
+              'login_btn'.tr, // ✅ Localized
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
+                height: 1.4, // Typography fix
                 letterSpacing: 0.3,
               ),
             ),
@@ -496,11 +488,12 @@ class _OrDivider extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            'Or continue with',
+            'login_or_continue_with'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 14,
               color: text,
               fontWeight: FontWeight.w500,
+              height: 1.4, // Typography fix
             ),
           ),
         ),
@@ -529,21 +522,21 @@ class _SocialRow extends StatelessWidget {
       children: [
         _SocialButton(
           icon: AssetIcon.facebook,
-          label: 'Facebook',
+          label: 'social_facebook'.tr, // ✅ Localized
           onTap: () {},
           isDark: isDark,
         ),
         const SizedBox(width: 12),
         _SocialButton(
           icon: AssetIcon.google,
-          label: 'Google',
+          label: 'social_google'.tr, // ✅ Localized
           onTap: () => authController.loginWithGoogle(),
           isDark: isDark,
         ),
         const SizedBox(width: 12),
         _SocialButton(
           icon: AssetIcon.apple,
-          label: 'Apple',
+          label: 'social_apple'.tr, // ✅ Localized
           onTap: () {},
           isDark: isDark,
         ),
@@ -651,19 +644,24 @@ class _SignUpRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          "Don't have an account?",
+          'login_no_account'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 14,
+            height: 1.4, // Typography fix
             color: isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A),
           ),
         ),
+        const SizedBox(
+          width: 6,
+        ), // Replaced hardcoded spaces with proper padding
         GestureDetector(
           onTap: () => Get.toNamed(AppRoutes.RegisterScreen),
-          child: const Text(
-            '  Sign Up',
-            style: TextStyle(
+          child: Text(
+            'login_sign_up'.tr, // ✅ Localized
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
+              height: 1.4, // Typography fix
               color: Color(0xFF2E5BFF),
             ),
           ),

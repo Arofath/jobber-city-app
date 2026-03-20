@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // REQUIRED
 import 'package:jobber_city_app/utils/theme/languages_theme_helper.dart';
-
 import '../../utils/theme/asset_icon.dart';
 
 class LanguagesScreen extends StatefulWidget {
@@ -11,34 +11,32 @@ class LanguagesScreen extends StatefulWidget {
 }
 
 class _LanguagesScreenState extends State<LanguagesScreen> {
-  String? _selectedLanguage = 'English (US)'; // Pre-selected example
-  String? _selectedProficiency = 'Native or Bilingual Proficiency';
+  // We store the Translation KEY, not the hardcoded string
+  String? _selectedLanguage;
+  String? _selectedProficiency;
 
-  // Example list of languages (you can expand or use a real searchable list / API)
+  // Keys that map to AppTranslations
   final List<String> _languages = [
-    'Khmer',
-    'English (US)',
-
-    'English (UK)',
-    'Spanish',
-    'French',
-    'German',
-    'Chinese (Mandarin)',
-    'Arabic',
-    'Hindi',
-    'Portuguese',
-    'Russian',
-    'Japanese',
-    // Add more as needed
+    'lang_khmer',
+    'lang_english_us',
+    'lang_english_uk',
+    'lang_spanish',
+    'lang_french',
+    'lang_german',
+    'lang_chinese',
+    'lang_arabic',
+    'lang_hindi',
+    'lang_portuguese',
+    'lang_russian',
+    'lang_japanese',
   ];
 
-  // Standard LinkedIn proficiency levels (ILR scale based)
   final List<String> _proficiencyLevels = [
-    'Elementary Proficiency',
-    'Limited Working Proficiency',
-    'Professional Working Proficiency',
-    'Full Professional Proficiency',
-    'Native or Bilingual Proficiency',
+    'prof_elementary',
+    'prof_limited',
+    'prof_professional',
+    'prof_full',
+    'prof_native',
   ];
 
   @override
@@ -58,11 +56,12 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Languages',
+          'lang_screen_title'.tr,
           style: TextStyle(
             color: LanguagesThemeHelper.getTitleColor(isDark),
             fontSize: 20,
             fontWeight: FontWeight.w600,
+            height: 1.3, // Prevents Khmer clipping
           ),
         ),
         actions: [
@@ -78,44 +77,42 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 5),
           child: Column(
             children: [
-              SingleChildScrollView(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 20),
-                    // Language Dropdown
-                    _buildDropdownSection(
-                      label: 'Language',
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 20),
 
-                      value: _selectedLanguage,
-                      items: _languages,
-                      onChanged: (String? newValue) {
-                        setState(() {
-                          _selectedLanguage = newValue;
-                        });
-                      },
-                      hint: 'Select language',
-                    ),
-                    const SizedBox(height: 28),
+                      // Language Selection
+                      _buildDropdownSection(
+                        label: 'label_language'.tr,
+                        value: _selectedLanguage,
+                        items: _languages,
+                        onChanged: (val) =>
+                            setState(() => _selectedLanguage = val),
+                        hint: 'hint_select_lang'.tr,
+                      ),
 
-                    // Proficiency Dropdown
-                    _buildDropdownSection(
-                      label: 'Proficiency',
-                      value: _selectedProficiency,
-                      items: _proficiencyLevels,
-                      onChanged: (String? newValue) {
-                        setState(() {
-                          _selectedProficiency = newValue;
-                        });
-                      },
-                      hint: 'Select proficiency level',
-                    ),
-                    const SizedBox(height: 48),
-                  ],
+                      const SizedBox(height: 28),
+
+                      // Proficiency Selection
+                      _buildDropdownSection(
+                        label: 'label_proficiency'.tr,
+                        value: _selectedProficiency,
+                        items: _proficiencyLevels,
+                        onChanged: (val) =>
+                            setState(() => _selectedProficiency = val),
+                        hint: 'hint_select_prof'.tr,
+                      ),
+
+                      const SizedBox(height: 48),
+                    ],
+                  ),
                 ),
               ),
-              const Spacer(),
               _buildButton(),
+              const SizedBox(height: 20),
             ],
           ),
         ),
@@ -141,21 +138,23 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
             fontSize: 16,
             color: LanguagesThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 10),
         Container(
           decoration: BoxDecoration(
             color: LanguagesThemeHelper.getCardBg(isDark),
             borderRadius: BorderRadius.circular(12),
           ),
           child: DropdownButtonFormField<String>(
-            initialValue: value,
+            value: value,
             hint: Text(
               hint,
               style: TextStyle(
                 color: LanguagesThemeHelper.getHintColor(isDark),
                 fontSize: 15,
+                height: 1.4,
               ),
             ),
             isExpanded: true,
@@ -173,14 +172,16 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
                 vertical: 18,
               ),
             ),
-            items: items.map((String item) {
+            // Map keys to translated widgets
+            items: items.map((String key) {
               return DropdownMenuItem<String>(
-                value: item,
+                value: key,
                 child: Text(
-                  item,
+                  key.tr, // ✅ This will show localized text
                   style: TextStyle(
                     fontSize: 16,
                     color: LanguagesThemeHelper.getBodyText(isDark),
+                    height: 1.4,
                   ),
                 ),
               );
@@ -202,21 +203,27 @@ class _LanguagesScreenState extends State<LanguagesScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: LanguagesThemeHelper.getAccentColor(),
           foregroundColor: Colors.white,
-          shadowColor: LanguagesThemeHelper.getAccentColor().withValues(
-            alpha: 0.3,
-          ),
+          shadowColor: LanguagesThemeHelper.getAccentColor().withOpacity(0.3),
           elevation: 8,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
         ),
-        onPressed: () {},
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        onPressed: () {
+          // Save logic
+        },
+        child: Text(
+          "save_btn".tr,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            height: 1.4,
+          ),
         ),
       ),
     );
   }
 
-  // ================= CLEAR DATA FUNCTION =================
   void _clearAllData() {
     setState(() {
       _selectedLanguage = null;

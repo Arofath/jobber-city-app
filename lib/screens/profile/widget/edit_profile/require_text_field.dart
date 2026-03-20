@@ -19,10 +19,11 @@ class RequiredTextField extends StatelessWidget {
     this.icon,
   });
 
-  static const Color _ink = Color(0xFF1A1A1A);
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final inkColor = isDark ? const Color(0xFFEDF0FF) : const Color(0xFF1A1A1A);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -31,13 +32,17 @@ class RequiredTextField extends StatelessWidget {
         TextField(
           controller: controller,
           keyboardType: keyboardType,
-
-          style: const TextStyle(
+          cursorColor: const Color(0xFF2E5BFF),
+          style: TextStyle(
             fontSize: 14,
-            color: _ink,
+            color: inkColor,
             fontWeight: FontWeight.w500,
           ),
-          decoration: inputDeco(hint: hint, icon: icon),
+          decoration: inputDeco(
+            hint: hint,
+            icon: icon,
+            context: context, // ← passes context for dark mode fill/hint/icon
+          ),
         ),
       ],
     );

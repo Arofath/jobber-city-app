@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/controllers/cv_controller.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
 
@@ -10,7 +10,6 @@ class CvAndResumeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final cvCtrl = Get.put(CvController());
 
-    // ── Adaptive tokens ───────────────────────────────────
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
     final appBarBg = isDark ? const Color(0xFF0F1014) : Colors.white;
@@ -28,14 +27,14 @@ class CvAndResumeScreen extends StatelessWidget {
           onPressed: () => Get.back(),
         ),
         title: Text(
-          'CV/Resume',
+          'cv_screen_title'.tr, // ✅ Localized
           style: TextStyle(
             color: titleColor,
             fontSize: 22,
             fontWeight: FontWeight.w600,
+            height: 1.3,
           ),
         ),
-        // Hairline divider
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(0.5),
           child: Container(
@@ -68,7 +67,6 @@ class CvAndResumeScreen extends StatelessWidget {
     );
   }
 
-  // ── Upload zone ───────────────────────────────────────────
   Widget _buildFileUpload(CvController cvCtrl, bool isDark) {
     final labelColor = isDark ? const Color(0xFFEDF0FF) : Colors.black87;
     final scanningBg = isDark
@@ -86,11 +84,12 @@ class CvAndResumeScreen extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Upload CV/Resume',
+          'upload_cv_label'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 16,
             fontWeight: FontWeight.w500,
             color: labelColor,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 10),
@@ -108,8 +107,8 @@ class CvAndResumeScreen extends StatelessWidget {
                   CircularProgressIndicator(color: scanningText),
                   const SizedBox(height: 16),
                   Text(
-                    'AI is scanning your CV...',
-                    style: TextStyle(color: scanningText),
+                    'ai_scanning'.tr, // ✅ Localized
+                    style: TextStyle(color: scanningText, height: 1.4),
                   ),
                 ],
               ),
@@ -131,8 +130,12 @@ class CvAndResumeScreen extends StatelessWidget {
                   Icon(Icons.upload_file, size: 40, color: uploadIcon),
                   const SizedBox(height: 10),
                   Text(
-                    'Browse File',
-                    style: TextStyle(fontSize: 14, color: uploadText),
+                    'browse_file'.tr, // ✅ Localized
+                    style: TextStyle(
+                      fontSize: 14,
+                      color: uploadText,
+                      height: 1.4,
+                    ),
                   ),
                 ],
               ),
@@ -143,7 +146,6 @@ class CvAndResumeScreen extends StatelessWidget {
     );
   }
 
-  // ── Selected file (not yet saved) ────────────────────────
   Widget _buildSelectedFile(CvController cvCtrl, bool isDark) {
     final file = cvCtrl.selectedFile.value!;
     final cardBg = isDark ? const Color(0xFF1C1F2A) : const Color(0xFFF3EFEF);
@@ -169,6 +171,7 @@ class CvAndResumeScreen extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: nameColor,
+                    height: 1.2,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -189,7 +192,6 @@ class CvAndResumeScreen extends StatelessWidget {
     );
   }
 
-  // ── Previously saved file ─────────────────────────────────
   Widget _buildSavedFile(CvController cvCtrl, bool isDark) {
     final cardBg = isDark
         ? const Color(0xFF0E1535)
@@ -220,13 +222,18 @@ class CvAndResumeScreen extends StatelessWidget {
                   style: TextStyle(
                     fontWeight: FontWeight.w600,
                     color: nameColor,
+                    height: 1.2,
                   ),
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  "Saved CV",
-                  style: TextStyle(fontSize: 12, color: savedLabel),
+                  "saved_cv_tag".tr, // ✅ Localized
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: savedLabel,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
@@ -246,18 +253,20 @@ class CvAndResumeScreen extends StatelessWidget {
   void _showDeleteConfirmDialog(CvController cvCtrl, bool isDark) {
     Get.defaultDialog(
       backgroundColor: isDark ? const Color(0xFF16181E) : Colors.white,
-      title: "Delete CV",
+      title: "delete_cv_title".tr, // ✅ Localized
       titleStyle: TextStyle(
         fontWeight: FontWeight.bold,
         fontSize: 18,
         color: isDark ? const Color(0xFFEDF0FF) : Colors.black87,
+        height: 1.3,
       ),
-      middleText: "Are you sure you want to delete your saved CV?",
+      middleText: "delete_cv_msg".tr, // ✅ Localized
       middleTextStyle: TextStyle(
         color: isDark ? const Color(0xFF8B93B0) : Colors.black54,
+        height: 1.4,
       ),
-      textConfirm: "Delete",
-      textCancel: "Cancel",
+      textConfirm: "confirm_delete".tr,
+      textCancel: "cancel".tr,
       confirmTextColor: Colors.white,
       buttonColor: Colors.redAccent,
       cancelTextColor: isDark ? const Color(0xFFEDF0FF) : Colors.black87,
@@ -280,7 +289,6 @@ class CvAndResumeScreen extends StatelessWidget {
     );
   }
 
-  // ── Save button ───────────────────────────────────────────
   Widget _buildButton(CvController cvCtrl, bool isDark) {
     return Obx(() {
       final isScanning = cvCtrl.isScanning.value;
@@ -296,7 +304,6 @@ class CvAndResumeScreen extends StatelessWidget {
                 : AppColors.primaryColor,
             foregroundColor: Colors.white,
             elevation: isScanning ? 0 : 8,
-            shadowColor: Colors.blue.withOpacity(0.3),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(28),
             ),
@@ -306,8 +313,8 @@ class CvAndResumeScreen extends StatelessWidget {
               : () {
                   if (!hasFile) {
                     Get.snackbar(
-                      "No File Selected",
-                      "Please upload your CV first",
+                      "no_file_err_title".tr,
+                      "no_file_err_msg".tr,
                       backgroundColor: Colors.orange,
                       colorText: Colors.white,
                     );
@@ -316,10 +323,10 @@ class CvAndResumeScreen extends StatelessWidget {
                   }
                 },
           child: isScanning
-              ? const Row(
+              ? Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    SizedBox(
+                    const SizedBox(
                       width: 20,
                       height: 20,
                       child: CircularProgressIndicator(
@@ -327,19 +334,24 @@ class CvAndResumeScreen extends StatelessWidget {
                         strokeWidth: 2.5,
                       ),
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Text(
-                      "Scanning...",
-                      style: TextStyle(
+                      "scanning_btn".tr, // ✅ Localized
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
+                        height: 1.4,
                       ),
                     ),
                   ],
                 )
-              : const Text(
-                  "Save",
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              : Text(
+                  "save_btn".tr, // ✅ Localized
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    height: 1.4,
+                  ),
                 ),
         ),
       );

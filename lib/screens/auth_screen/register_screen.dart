@@ -112,8 +112,8 @@ class _RegisterScreenState extends State<RegisterScreen>
   void _submit() {
     if (!_isAgree) {
       Get.snackbar(
-        'Terms Required',
-        'Please agree to the Terms & Privacy Policy.',
+        'reg_terms_err_title'.tr, // ✅ Localized
+        'reg_terms_err_msg'.tr, // ✅ Localized
         backgroundColor: const Color(0xFFFFEBEE),
         colorText: const Color(0xFFE53935),
         snackPosition: SnackPosition.BOTTOM,
@@ -134,13 +134,11 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   @override
   Widget build(BuildContext context) {
-    // ✅ Read isDark here — Flutter rebuilds this on theme change
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
       backgroundColor: isDark ? const Color(0xFF0F1014) : Colors.white,
-      // ✅ Same fix as LoginScreen: Obx only wraps the loading overlay
       body: Stack(
         children: [
           _BackgroundDecor(isDark: isDark),
@@ -155,7 +153,6 @@ class _RegisterScreenState extends State<RegisterScreen>
                   children: [
                     const SizedBox(height: 24),
 
-                    // Logo
                     ScaleTransition(
                       scale: _logoScale,
                       child: FadeTransition(
@@ -166,7 +163,6 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 24),
 
-                    // Title
                     FadeTransition(
                       opacity: _titleFade,
                       child: SlideTransition(
@@ -177,7 +173,6 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 24),
 
-                    // Name row
                     FadeTransition(
                       opacity: _fieldFades[0],
                       child: SlideTransition(
@@ -186,7 +181,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                           children: [
                             Expanded(
                               child: CustomTextField(
-                                hintText: 'First Name',
+                                hintText: 'reg_fname_hint'.tr, // ✅ Localized
                                 prefixIcon: AssetIcon.user,
                                 controller: firstNameCtrl,
                                 validator: ValidatorHelper.validateName,
@@ -195,7 +190,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                             const SizedBox(width: 12),
                             Expanded(
                               child: CustomTextField(
-                                hintText: 'Last Name',
+                                hintText: 'reg_lname_hint'.tr, // ✅ Localized
                                 prefixIcon: AssetIcon.user,
                                 controller: lastNameCtrl,
                                 validator: ValidatorHelper.validateName,
@@ -208,13 +203,12 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 14),
 
-                    // Email
                     FadeTransition(
                       opacity: _fieldFades[1],
                       child: SlideTransition(
                         position: _fieldSlides[1],
                         child: CustomTextField(
-                          hintText: 'Email Address',
+                          hintText: 'reg_email_hint'.tr, // ✅ Localized
                           prefixIcon: AssetIcon.email,
                           controller: emailCtrl,
                           validator: ValidatorHelper.validateEmail,
@@ -224,13 +218,12 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 14),
 
-                    // Password
                     FadeTransition(
                       opacity: _fieldFades[2],
                       child: SlideTransition(
                         position: _fieldSlides[2],
                         child: CustomTextField(
-                          hintText: 'Password',
+                          hintText: 'reg_password_hint'.tr, // ✅ Localized
                           prefixIcon: AssetIcon.lock,
                           isPassword: true,
                           controller: passwordCtrl,
@@ -241,13 +234,13 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 14),
 
-                    // Confirm password
                     FadeTransition(
                       opacity: _fieldFades[3],
                       child: SlideTransition(
                         position: _fieldSlides[3],
                         child: CustomTextField(
-                          hintText: 'Confirm Password',
+                          hintText:
+                              'reg_confirm_password_hint'.tr, // ✅ Localized
                           prefixIcon: AssetIcon.lock,
                           isPassword: true,
                           controller: confirmPasswordCtrl,
@@ -262,7 +255,6 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 18),
 
-                    // Password strength
                     FadeTransition(
                       opacity: _fieldFades[4],
                       child: SlideTransition(
@@ -276,7 +268,6 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 18),
 
-                    // Agree row
                     FadeTransition(
                       opacity: _agreeFade,
                       child: _AgreeRow(
@@ -288,7 +279,6 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 24),
 
-                    // Sign Up button
                     FadeTransition(
                       opacity: _btnFade,
                       child: SlideTransition(
@@ -299,7 +289,6 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 26),
 
-                    // Or divider
                     FadeTransition(
                       opacity: _socialFade,
                       child: _OrDivider(isDark: isDark),
@@ -307,7 +296,6 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 22),
 
-                    // Social
                     FadeTransition(
                       opacity: _socialFade,
                       child: SlideTransition(
@@ -321,7 +309,6 @@ class _RegisterScreenState extends State<RegisterScreen>
 
                     const SizedBox(height: 24),
 
-                    // Sign in row
                     FadeTransition(
                       opacity: _bottomFade,
                       child: _SignInRow(isDark: isDark),
@@ -333,8 +320,6 @@ class _RegisterScreenState extends State<RegisterScreen>
               ),
             ),
           ),
-
-          // ✅ Obx only here — smallest possible reactive scope
           Obx(
             () => _authController.isLoading.value
                 ? const _LoadingOverlay()
@@ -385,7 +370,6 @@ class _BackgroundDecor extends StatelessWidget {
   }
 }
 
-// ── Logo ──────────────────────────────────────────────────────
 class _LogoWidget extends StatelessWidget {
   const _LogoWidget();
 
@@ -417,7 +401,6 @@ class _LogoWidget extends StatelessWidget {
   }
 }
 
-// ── Title ─────────────────────────────────────────────────────
 class _TitleWidget extends StatelessWidget {
   final bool isDark;
   const _TitleWidget({required this.isDark});
@@ -427,21 +410,22 @@ class _TitleWidget extends StatelessWidget {
     return Column(
       children: [
         Text(
-          'Create Account ✨',
+          'reg_title'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.6,
-            height: 1.1,
+            height: 1.3, // Typography fix
             color: isDark ? const Color(0xFFEDF0FF) : const Color(0xFF0F0F0F),
           ),
         ),
         const SizedBox(height: 6),
         Text(
-          'Fill in your details to get started',
+          'reg_subtitle'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w400,
+            height: 1.4, // Typography fix
             color: isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A),
           ),
         ),
@@ -450,7 +434,6 @@ class _TitleWidget extends StatelessWidget {
   }
 }
 
-// ── Password Strength Hint ────────────────────────────────────
 class _PasswordStrengthHint extends StatefulWidget {
   final TextEditingController controller;
   final bool isDark;
@@ -493,16 +476,16 @@ class _PasswordStrengthHintState extends State<_PasswordStrengthHint> {
     }
   }
 
-  String get _label {
+  String get _labelKey {
     switch (_strength) {
       case 1:
-        return 'Weak';
+        return 'reg_pwd_weak';
       case 2:
-        return 'Fair';
+        return 'reg_pwd_fair';
       case 3:
-        return 'Good';
+        return 'reg_pwd_good';
       case 4:
-        return 'Strong';
+        return 'reg_pwd_strong';
       default:
         return '';
     }
@@ -512,7 +495,6 @@ class _PasswordStrengthHintState extends State<_PasswordStrengthHint> {
   Widget build(BuildContext context) {
     if (widget.controller.text.isEmpty) return const SizedBox.shrink();
 
-    // Empty bar track adapts in dark mode
     final trackColor = widget.isDark
         ? const Color(0xFF252836)
         : const Color(0xFFEEEEEE);
@@ -536,17 +518,20 @@ class _PasswordStrengthHintState extends State<_PasswordStrengthHint> {
             );
           }),
         ),
-        if (_label.isNotEmpty) ...[
+        if (_labelKey.isNotEmpty) ...[
           const SizedBox(height: 5),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 200),
             child: Text(
-              'Password strength: $_label',
-              key: ValueKey(_label),
+              'reg_pwd_strength'.trParams({
+                'level': _labelKey.tr,
+              }), // ✅ Localized dynamic param
+              key: ValueKey(_labelKey),
               style: TextStyle(
                 fontSize: 11,
                 color: _color,
                 fontWeight: FontWeight.w600,
+                height: 1.4, // Typography fix
               ),
             ),
           ),
@@ -556,7 +541,6 @@ class _PasswordStrengthHintState extends State<_PasswordStrengthHint> {
   }
 }
 
-// ── Agree Row ─────────────────────────────────────────────────
 class _AgreeRow extends StatelessWidget {
   final bool value;
   final bool isDark;
@@ -600,19 +584,19 @@ class _AgreeRow extends StatelessWidget {
             child: RichText(
               text: TextSpan(
                 style: TextStyle(fontSize: 13, color: bodyCol, height: 1.4),
-                children: const [
-                  TextSpan(text: 'I agree to the '),
+                children: [
+                  TextSpan(text: 'reg_agree_1'.tr), // ✅ Localized
                   TextSpan(
-                    text: 'Terms of Service',
-                    style: TextStyle(
+                    text: 'reg_agree_2'.tr, // ✅ Localized
+                    style: const TextStyle(
                       color: Color(0xFF2E5BFF),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  TextSpan(text: ' and '),
+                  TextSpan(text: 'reg_agree_3'.tr), // ✅ Localized
                   TextSpan(
-                    text: 'Privacy Policy',
-                    style: TextStyle(
+                    text: 'reg_agree_4'.tr, // ✅ Localized
+                    style: const TextStyle(
                       color: Color(0xFF2E5BFF),
                       fontWeight: FontWeight.w600,
                     ),
@@ -627,7 +611,6 @@ class _AgreeRow extends StatelessWidget {
   }
 }
 
-// ── Sign Up button ────────────────────────────────────────────
 class _SignUpButton extends StatefulWidget {
   final VoidCallback onTap;
   const _SignUpButton({required this.onTap});
@@ -687,14 +670,15 @@ class _SignUpButtonState extends State<_SignUpButton>
               ),
             ],
           ),
-          child: const Center(
+          child: Center(
             child: Text(
-              'Create Account',
-              style: TextStyle(
+              'reg_btn'.tr, // ✅ Localized
+              style: const TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
                 letterSpacing: 0.3,
+                height: 1.4, // Typography fix
               ),
             ),
           ),
@@ -704,7 +688,6 @@ class _SignUpButtonState extends State<_SignUpButton>
   }
 }
 
-// ── Or divider ────────────────────────────────────────────────
 class _OrDivider extends StatelessWidget {
   final bool isDark;
   const _OrDivider({required this.isDark});
@@ -726,11 +709,12 @@ class _OrDivider extends StatelessWidget {
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
-            'Or continue with',
+            'login_or_continue_with'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 14,
               color: text,
               fontWeight: FontWeight.w500,
+              height: 1.4, // Typography fix
             ),
           ),
         ),
@@ -747,7 +731,6 @@ class _OrDivider extends StatelessWidget {
   }
 }
 
-// ── Social row ────────────────────────────────────────────────
 class _SocialRow extends StatelessWidget {
   final bool isDark;
   final dynamic authController;
@@ -760,21 +743,21 @@ class _SocialRow extends StatelessWidget {
       children: [
         _SocialButton(
           icon: AssetIcon.facebook,
-          label: 'Facebook',
+          label: 'social_facebook'.tr, // ✅ Localized
           onTap: () {},
           isDark: isDark,
         ),
         const SizedBox(width: 12),
         _SocialButton(
           icon: AssetIcon.google,
-          label: 'Google',
+          label: 'social_google'.tr, // ✅ Localized
           onTap: () => authController.loginWithGoogle(),
           isDark: isDark,
         ),
         const SizedBox(width: 12),
         _SocialButton(
           icon: AssetIcon.apple,
-          label: 'Apple',
+          label: 'social_apple'.tr, // ✅ Localized
           onTap: () {},
           isDark: isDark,
         ),
@@ -872,7 +855,6 @@ class _SocialButtonState extends State<_SocialButton>
   }
 }
 
-// ── Sign In row ───────────────────────────────────────────────
 class _SignInRow extends StatelessWidget {
   final bool isDark;
   const _SignInRow({required this.isDark});
@@ -883,19 +865,22 @@ class _SignInRow extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
-          'Already have an account?',
+          'reg_already_have_account'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 14,
+            height: 1.4, // Typography fix
             color: isDark ? const Color(0xFF8B93B0) : const Color(0xFF8A8A8A),
           ),
         ),
+        const SizedBox(width: 6), // Replaced spaces with SizedBox
         GestureDetector(
           onTap: () => Get.toNamed(AppRoutes.LoginScreen),
-          child: const Text(
-            '  Sign In',
-            style: TextStyle(
+          child: Text(
+            'reg_sign_in'.tr, // ✅ Localized
+            style: const TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
+              height: 1.4, // Typography fix
               color: Color(0xFF2E5BFF),
             ),
           ),
@@ -905,7 +890,6 @@ class _SignInRow extends StatelessWidget {
   }
 }
 
-// ── Loading overlay ───────────────────────────────────────────
 class _LoadingOverlay extends StatelessWidget {
   const _LoadingOverlay();
 

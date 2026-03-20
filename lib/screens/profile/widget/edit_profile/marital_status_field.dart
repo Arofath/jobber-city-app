@@ -12,6 +12,11 @@ class MaritalStatusField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final idleBg = isDark ? const Color(0xFF1C1F2A) : inputBg;
+    final idleText = isDark ? const Color(0xFF5A6285) : muted;
+    final idleBorder = isDark ? const Color(0xFF252836) : Colors.transparent;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -32,17 +37,18 @@ class MaritalStatusField extends StatelessWidget {
                     vertical: 9,
                   ),
                   decoration: BoxDecoration(
-                    color: selected
-                        ? accent
-                        : inputBg,
+                    color: selected ? accent : idleBg,
                     borderRadius: BorderRadius.circular(10),
+                    border: selected
+                        ? null
+                        : Border.all(color: idleBorder, width: 0.75),
                   ),
                   child: Text(
                     opt,
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: selected ? Colors.white : muted,
+                      color: selected ? Colors.white : idleText,
                     ),
                   ),
                 ),

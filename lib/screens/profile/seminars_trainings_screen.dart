@@ -1,5 +1,5 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 import 'package:jobber_city_app/utils/theme/color_screen/seminars_trainings_theme_helper.dart';
 
@@ -12,16 +12,11 @@ class SeminarsTrainingsScreen extends StatefulWidget {
 }
 
 class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
-  String? selectedEducationalAttainment;
   final TextEditingController _courseController = TextEditingController();
   final TextEditingController _schoolController = TextEditingController();
   final TextEditingController _fromDateController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
-  final TextEditingController _gpaController = TextEditingController();
-  final TextEditingController _scaleController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  String? selectedScale;
-  String? selectedAssociatedWith;
 
   bool _isGraduated = false;
 
@@ -31,8 +26,6 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
     _schoolController.dispose();
     _fromDateController.dispose();
     _toDateController.dispose();
-    _gpaController.dispose();
-    _scaleController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -45,6 +38,7 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
       backgroundColor: SeminarsTrainingsThemeHelper.getScaffoldBg(isDark),
       appBar: AppBar(
         elevation: 0,
+        scrolledUnderElevation: 0,
         backgroundColor: SeminarsTrainingsThemeHelper.getScaffoldBg(isDark),
         leading: IconButton(
           icon: Icon(
@@ -54,11 +48,12 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Seminars & Trainings',
+          'seminar_title_screen'.tr, // ✅ Localized
           style: TextStyle(
             color: SeminarsTrainingsThemeHelper.getTitleColor(isDark),
-            fontSize: 22,
+            fontSize: 20,
             fontWeight: FontWeight.w600,
+            height: 1.3,
           ),
         ),
         actions: [
@@ -77,9 +72,12 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTextField('Topic', _courseController),
+                  _buildTextField('seminar_label_topic'.tr, _courseController),
                   const SizedBox(height: 24),
-                  _buildTextField('Organizer', _schoolController),
+                  _buildTextField(
+                    'seminar_label_organizer'.tr,
+                    _schoolController,
+                  ),
                   const SizedBox(height: 24),
                   _buildFromDateAndTo(),
                   const SizedBox(height: 24),
@@ -97,8 +95,6 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
   }
 
   Widget _buildButton() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return SizedBox(
       width: double.infinity,
       height: 55,
@@ -113,12 +109,14 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
             borderRadius: BorderRadius.circular(28),
           ),
         ),
-        onPressed: () {
-          // Save logic here
-        },
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        onPressed: () {},
+        child: Text(
+          "save_btn".tr, // ✅ Localized
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            height: 1.4,
+          ),
         ),
       ),
     );
@@ -131,11 +129,12 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Description (Optional)',
+          'seminar_label_desc'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 15,
             color: SeminarsTrainingsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -145,17 +144,14 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
           decoration: InputDecoration(
             filled: true,
             fillColor: SeminarsTrainingsThemeHelper.getCardBg(isDark),
-            hintText: 'Description...',
+            hintText: 'hint_desc'.tr, // ✅ Localized
             hintStyle: TextStyle(
               color: SeminarsTrainingsThemeHelper.getHintColor(isDark),
               fontWeight: FontWeight.w400,
               fontSize: 15,
+              height: 1.4,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide.none,
             ),
@@ -175,6 +171,7 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
             fontSize: 16,
             fontWeight: FontWeight.w500,
             color: SeminarsTrainingsThemeHelper.getBodyText(isDark),
+            height: 1.5,
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -182,28 +179,26 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
     );
   }
 
-  // ── Graduated Switch ────────────────────────────────────────────────────────
   Widget _buildGraduatedSwitch() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Row(
       children: [
         Text(
-          'Current',
+          'seminar_label_current'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 16,
             color: SeminarsTrainingsThemeHelper.getBodyText(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(width: 16),
         Transform.scale(
           scale: 0.9,
-          child: CupertinoSwitch(
+          child: Switch(
             value: _isGraduated,
-            activeTrackColor: SeminarsTrainingsThemeHelper.getSwitchColor(
-              isDark,
-            ),
+            activeColor: SeminarsTrainingsThemeHelper.getAccentColor(),
             onChanged: (value) {
               setState(() {
                 _isGraduated = value;
@@ -218,13 +213,12 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
     );
   }
 
-  // ── From Date & To Date ─────────────────────────────────────────────────────
   Widget _buildFromDateAndTo() {
     return Row(
       children: [
         Expanded(
           child: _buildDateInputField(
-            label: 'From',
+            label: 'seminar_label_from'.tr,
             controller: _fromDateController,
             enabled: true,
           ),
@@ -232,7 +226,7 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
         const SizedBox(width: 12),
         Expanded(
           child: _buildDateInputField(
-            label: 'To',
+            label: 'seminar_label_to'.tr,
             controller: _toDateController,
             enabled: _isGraduated,
           ),
@@ -257,6 +251,7 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
             fontSize: 15,
             color: SeminarsTrainingsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -270,32 +265,27 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
               decoration: InputDecoration(
                 filled: true,
                 fillColor: SeminarsTrainingsThemeHelper.getCardBg(isDark),
-                hintText: enabled ? 'MM YYYY' : 'To',
+                hintText: 'hint_date'.tr, // ✅ Localized
                 hintStyle: TextStyle(
                   color: SeminarsTrainingsThemeHelper.getHintColor(isDark),
                   fontWeight: FontWeight.w400,
                   fontSize: 15,
+                  height: 1.4,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide.none,
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide(
-                    color: SeminarsTrainingsThemeHelper.getAccentColor(),
-                    width: 1.5,
-                  ),
+                suffixIcon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: enabled
+                      ? SeminarsTrainingsThemeHelper.getBodyText(isDark)
+                      : SeminarsTrainingsThemeHelper.getHintColor(isDark),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 16,
                 ),
-                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
               ),
               style: TextStyle(
                 fontSize: 16,
@@ -303,6 +293,7 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
                 color: enabled
                     ? SeminarsTrainingsThemeHelper.getBodyText(isDark)
                     : SeminarsTrainingsThemeHelper.getHintColor(isDark),
+                height: 1.4,
               ),
             ),
           ),
@@ -322,7 +313,7 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
       lastDate: DateTime(2030),
     );
 
-    if (picked != null && mounted) {
+    if (picked != null) {
       setState(() {
         controller.text = "${_monthName(picked.month)} ${picked.year}";
       });
@@ -347,7 +338,6 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
     return months[month - 1];
   }
 
-  // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -360,6 +350,7 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
             fontSize: 15,
             color: SeminarsTrainingsThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -370,21 +361,21 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
             fontSize: 15,
             fontWeight: FontWeight.w500,
             color: SeminarsTrainingsThemeHelper.getBodyText(isDark),
+            height: 1.4,
           ),
           decoration: InputDecoration(
             filled: true,
             fillColor: SeminarsTrainingsThemeHelper.getCardBg(isDark),
-            hintText: 'Enter $label',
+            hintText: 'hint_enter_field'.trParams({
+              'field': label,
+            }), // ✅ Localized Dynamic Hint
             hintStyle: TextStyle(
               color: SeminarsTrainingsThemeHelper.getHintColor(isDark),
               fontWeight: FontWeight.w400,
               fontSize: 15,
+              height: 1.4,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide.none,
             ),
@@ -406,18 +397,12 @@ class _SeminarsTrainingsScreenState extends State<SeminarsTrainingsScreen> {
     );
   }
 
-  // ================= CLEAR DATA FUNCTION =================
   void _clearAllData() {
     _courseController.clear();
     _schoolController.clear();
     _fromDateController.clear();
     _toDateController.clear();
-    _gpaController.clear();
-    _scaleController.clear();
     _descriptionController.clear();
-    selectedEducationalAttainment = null;
-    selectedScale = null;
-    selectedAssociatedWith = null;
     _isGraduated = false;
     setState(() {});
   }

@@ -10,7 +10,6 @@ import 'package:jobber_city_app/screens/profile/widget/edit_profile/gender_field
 import 'package:jobber_city_app/screens/profile/widget/edit_profile/marital_status_field.dart';
 import 'package:jobber_city_app/screens/profile/widget/edit_profile/optional_text_field.dart';
 import 'package:jobber_city_app/screens/profile/widget/edit_profile/require_text_field.dart';
-
 import '../../controllers/auth_controller.dart';
 import 'widget/edit_profile/address_field.dart';
 import 'widget/edit_profile/avatar_section.dart';
@@ -19,15 +18,14 @@ import 'widget/edit_profile/edit_profile_card.dart';
 class EditProfileScreen extends StatelessWidget {
   const EditProfileScreen({super.key});
 
-  // ── Design tokens ────────────────────────────────────────
-  static const Color _bg = Colors.white;
-  static const Color _muted = Color(0xFF8C8C8C);
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
     final controller = Get.put(EditProfileController());
+
     return Scaffold(
-      backgroundColor: _bg,
+      backgroundColor: scaffoldBg,
       appBar: BuildAppBar(),
       body: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 40),
@@ -39,7 +37,7 @@ class EditProfileScreen extends StatelessWidget {
             const SizedBox(height: 28),
 
             // ── Personal Info ──────────────────────────────
-            _SectionHeader(title: 'Personal Information'),
+            _SectionHeader(title: 'Personal Information', isDark: isDark),
             const SizedBox(height: 14),
             BuildCard(
               children: [
@@ -69,7 +67,7 @@ class EditProfileScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // ── Contact ────────────────────────────────────
-            _SectionHeader(title: 'Contact'),
+            _SectionHeader(title: 'Contact', isDark: isDark),
             const SizedBox(height: 14),
             BuildCard(
               children: [
@@ -93,8 +91,8 @@ class EditProfileScreen extends StatelessWidget {
 
             const SizedBox(height: 24),
 
-            // ── Contact ────────────────────────────────────
-            _SectionHeader(title: 'Current Position'),
+            // ── Current Position ───────────────────────────
+            _SectionHeader(title: 'Current Position', isDark: isDark),
             const SizedBox(height: 14),
             BuildCard(
               children: [
@@ -110,7 +108,7 @@ class EditProfileScreen extends StatelessWidget {
             const SizedBox(height: 24),
 
             // ── Address ────────────────────────────────────
-            _SectionHeader(title: 'Address'),
+            _SectionHeader(title: 'Address', isDark: isDark),
             const SizedBox(height: 14),
             BuildCard(
               children: [
@@ -142,7 +140,7 @@ class EditProfileScreen extends StatelessWidget {
             const SizedBox(height: 32),
 
             // ── Save Button ────────────────────────────────
-            _SaveButton(controller: controller),
+            _SaveButton(controller: controller, isDark: isDark),
           ],
         ),
       ),
@@ -153,18 +151,20 @@ class EditProfileScreen extends StatelessWidget {
 // ── Section Header ────────────────────────────────────────────
 class _SectionHeader extends StatelessWidget {
   final String title;
-  const _SectionHeader({required this.title});
+  final bool isDark;
+  const _SectionHeader({required this.title, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
+    final color = isDark ? const Color(0xFF5A6285) : const Color(0xFF8C8C8C);
     return Padding(
       padding: const EdgeInsets.only(left: 2),
       child: Text(
         title.toUpperCase(),
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 11,
           fontWeight: FontWeight.w700,
-          color: EditProfileScreen._muted,
+          color: color,
           letterSpacing: 1.2,
         ),
       ),
@@ -175,24 +175,21 @@ class _SectionHeader extends StatelessWidget {
 // ── Save Button ───────────────────────────────────────────────
 class _SaveButton extends StatelessWidget {
   final EditProfileController controller;
-  const _SaveButton({required this.controller});
-
-  bool _validate() {
-    final c = controller;
-    return c.firstNameController.text.trim().isNotEmpty &&
-        c.lastNameController.text.trim().isNotEmpty &&
-        c.dateOfBirth.value != null &&
-        c.nationality.value.isNotEmpty &&
-        c.province.value != null &&
-        c.district.value != null &&
-        c.commune.value != null &&
-        c.gender.value.isNotEmpty &&
-        c.maritalStatus.value.isNotEmpty;
-  }
+  final bool isDark;
+  const _SaveButton({required this.controller, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
     final authController = Get.find<AuthController>();
+
+    // Disabled gradient adapts in dark mode
+    final disabledGrad = isDark
+        ? [const Color(0xFF1C1F2A), const Color(0xFF252836)]
+        : [const Color(0xFFCCCCCC), const Color(0xFFDDDDDD)];
+    final disabledText = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFBBBBBB);
+
     return Obx(() {
       final bool valid = controller.isFormValid.value;
       final bool isLoading = authController.isLoading.value;
@@ -206,7 +203,7 @@ class _SaveButton extends StatelessWidget {
             gradient: LinearGradient(
               colors: valid
                   ? const [Color(0xFF2E5BFF), Color(0xFF5B7FFF)]
-                  : const [Color(0xFFCCCCCC), Color(0xFFDDDDDD)],
+                  : disabledGrad,
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
@@ -214,7 +211,9 @@ class _SaveButton extends StatelessWidget {
             boxShadow: valid
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF2E5BFF).withOpacity(0.35),
+                      color: const Color(
+                        0xFF2E5BFF,
+                      ).withOpacity(isDark ? 0.45 : 0.35),
                       blurRadius: 16,
                       offset: const Offset(0, 6),
                     ),
@@ -222,7 +221,6 @@ class _SaveButton extends StatelessWidget {
                 : [],
           ),
           child: Center(
-            // បង្ហាញ Loading Spinner បើកំពុង Save
             child: isLoading
                 ? const SizedBox(
                     height: 24,
@@ -237,7 +235,7 @@ class _SaveButton extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: valid ? Colors.white : const Color(0xFFBBBBBB),
+                      color: valid ? Colors.white : disabledText,
                       letterSpacing: 0.1,
                     ),
                   ),

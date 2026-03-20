@@ -9,10 +9,17 @@ class AvatarSection extends StatelessWidget {
   final EditProfileController controller;
   const AvatarSection({super.key, required this.controller});
 
-   static const Color _accent = Color(0xFF2E5BFF);
+  static const Color _accent = Color(0xFF2E5BFF);
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final avatarBg = isDark ? const Color(0xFF1C1F2A) : const Color(0xFFEEEEEE);
+    final iconColor = isDark
+        ? const Color(0xFF3A3F55)
+        : const Color(0xFFBBBBBB);
+    final camBorder = isDark ? const Color(0xFF0F1014) : Colors.white;
+
     return Center(
       child: Stack(
         children: [
@@ -23,10 +30,10 @@ class AvatarSection extends StatelessWidget {
               height: 110,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFEEEEEE),
+                color: avatarBg,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: Colors.black.withOpacity(isDark ? 0.35 : 0.1),
                     blurRadius: 20,
                     offset: const Offset(0, 6),
                   ),
@@ -41,14 +48,12 @@ class AvatarSection extends StatelessWidget {
                     : null,
               ),
               child: file == null
-                  ? const Icon(
-                      Icons.person_rounded,
-                      size: 52,
-                      color: Color(0xFFBBBBBB),
-                    )
+                  ? Icon(Icons.person_rounded, size: 52, color: iconColor)
                   : null,
             );
           }),
+
+          // Camera button
           Positioned(
             bottom: 2,
             right: 2,
@@ -60,7 +65,7 @@ class AvatarSection extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: _accent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2.5),
+                  border: Border.all(color: camBorder, width: 2.5),
                   boxShadow: [
                     BoxShadow(
                       color: _accent.withOpacity(0.4),

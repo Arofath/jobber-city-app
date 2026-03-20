@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/controllers/filter_controller.dart';
 import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import '../../controllers/city_controller.dart';
@@ -36,8 +36,12 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
           icon: Icon(Icons.close, color: closeColor),
         ),
         title: Text(
-          'Filter Options',
-          style: TextStyle(color: titleColor, fontWeight: FontWeight.bold),
+          'filter_options_title'.tr, // ✅ Localized
+          style: TextStyle(
+            color: titleColor,
+            fontWeight: FontWeight.bold,
+            height: 1.3,
+          ),
         ),
         elevation: 0,
         backgroundColor: appBarBg,
@@ -54,37 +58,37 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
             _buildSalarySection(context, controller, isDark),
             const SizedBox(height: 12),
             _buildDynamicSection(
-              'Work Type',
+              'work_type_title'.tr, // ✅ Localized
               ['All', 'Onsite', 'Remote'],
               controller,
               isDark,
             ),
             _buildDynamicSection(
-              'Job Level',
+              'job_level_title'.tr, // ✅ Localized
               controller.dynamicJobLevels,
               controller,
               isDark,
             ),
             _buildDynamicSection(
-              'Employment Type',
+              'emp_type_title'.tr, // ✅ Localized
               controller.dynamicEmploymentTypes,
               controller,
               isDark,
             ),
             _buildDynamicSection(
-              'Experience',
+              'experience_title'.tr, // ✅ Localized
               controller.dynamicJobExperiences,
               controller,
               isDark,
             ),
             _buildDynamicSection(
-              'Education',
+              'education_title'.tr, // ✅ Localized
               controller.dynamicEducations,
               controller,
               isDark,
             ),
             _buildDynamicSection(
-              'Job Function',
+              'job_function_title'.tr, // ✅ Localized
               controller.dynamicJobFunctions,
               controller,
               isDark,
@@ -135,6 +139,7 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
                 fontWeight: FontWeight.bold,
                 fontSize: 18,
                 color: titleCol,
+                height: 1.3,
               ),
             ),
             children: options.map((option) {
@@ -144,8 +149,14 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
                   activeColor: _accent,
                   checkColor: Colors.white,
                   title: Text(
-                    option,
-                    style: TextStyle(fontSize: 16, color: optionCol),
+                    option
+                        .toString()
+                        .tr, // ✅ Fix applied: Safe translation for dynamics
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: optionCol,
+                      height: 1.4,
+                    ),
                   ),
                   value: controller.selectedIds.contains(option),
                   onChanged: (_) => controller.toggleSelection(option),
@@ -187,11 +198,12 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
           iconColor: iconCol,
           collapsedIconColor: iconCol,
           title: Text(
-            'Location & Salary',
+            'loc_salary_title'.tr, // ✅ Localized
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 18,
               color: titleCol,
+              height: 1.3,
             ),
           ),
           childrenPadding: const EdgeInsets.symmetric(horizontal: 16),
@@ -203,10 +215,16 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
               return Obx(
                 () => RadioListTile<String>(
                   title: Text(
-                    option['label'],
-                    style: TextStyle(fontSize: 16, color: optionCol),
+                    option['label']
+                        .toString()
+                        .tr, // ✅ Fix applied: Safe translation for map items
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: optionCol,
+                      height: 1.4,
+                    ),
                   ),
-                  value: option['label'],
+                  value: option['label']!,
                   groupValue: controller.selectedSalaryOption.value,
                   activeColor: _accent,
                   onChanged: (val) =>
@@ -253,8 +271,12 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
               ),
               onPressed: controller.resetFilters,
               child: Text(
-                'Reset',
-                style: TextStyle(color: resetText, fontWeight: FontWeight.w600),
+                'reset_btn'.tr, // ✅ Localized
+                style: TextStyle(
+                  color: resetText,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                ),
               ),
             ),
           ),
@@ -278,11 +300,12 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
                 ),
                 elevation: 0,
               ),
-              child: const Text(
-                'Apply',
-                style: TextStyle(
+              child: Text(
+                'apply_btn'.tr, // ✅ Localized
+                style: const TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.w600,
+                  height: 1.4,
                 ),
               ),
             ),
@@ -317,8 +340,15 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
             const SizedBox(width: 10),
             Obx(
               () => Text(
-                controller.currentLocation.value,
-                style: TextStyle(color: textCol, fontWeight: FontWeight.w500),
+                controller
+                    .currentLocation
+                    .value
+                    .tr, // ✅ Localized dynamic location
+                style: TextStyle(
+                  color: textCol,
+                  fontWeight: FontWeight.w500,
+                  height: 1.4,
+                ),
               ),
             ),
             const Spacer(),
@@ -355,11 +385,12 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
           child: Column(
             children: [
               Text(
-                'Select Province',
+                'select_province_title'.tr, // ✅ Localized
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: headingCol,
+                  height: 1.3,
                 ),
               ),
               Divider(color: dividerCol),
@@ -378,12 +409,15 @@ class _FilterOptionScreenState extends State<FilterOptionScreen> {
                           color: isSelected ? _accent : inactiveIcon,
                         ),
                         title: Text(
-                          provinceName,
+                          provinceName
+                              .toString()
+                              .tr, // ✅ Fix applied: Safe translation for dynamic provinces
                           style: TextStyle(
                             color: isSelected ? _accent : inactiveText,
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.normal,
+                            height: 1.4,
                           ),
                         ),
                         onTap: () {

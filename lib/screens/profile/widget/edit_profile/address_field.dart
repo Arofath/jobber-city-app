@@ -6,6 +6,8 @@ import 'package:jobber_city_app/screens/profile/widget/edit_profile/build_field.
 import '../../../../data/cambodia_location_data.dart';
 import 'build_drop_down.dart';
 
+// ── Nationality Field ─────────────────────────────────────────
+// Dark mode is handled by FieldLabel + DropdownTile — no changes here.
 class NationalityField extends StatelessWidget {
   const NationalityField({super.key});
 

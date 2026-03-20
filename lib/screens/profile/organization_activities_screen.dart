@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 import 'package:jobber_city_app/utils/theme/color_screen/organization_activities_theme_helper.dart';
 
@@ -16,13 +17,7 @@ class _OrganizationActivitiesScreenState
   final TextEditingController _organizationController = TextEditingController();
   final TextEditingController _fromDateController = TextEditingController();
   final TextEditingController _toDateController = TextEditingController();
-  final TextEditingController _credentialIdController = TextEditingController();
   final TextEditingController _descriptionController = TextEditingController();
-  final TextEditingController _credentialUrlController =
-      TextEditingController();
-  final TextEditingController _expiryDateController = TextEditingController();
-  // ignore: unused_field
-  final bool _isGraduated = false;
   bool _doesNotExpire = false;
 
   @override
@@ -31,9 +26,6 @@ class _OrganizationActivitiesScreenState
     _organizationController.dispose();
     _fromDateController.dispose();
     _toDateController.dispose();
-    _credentialIdController.dispose();
-    _credentialUrlController.dispose();
-    _expiryDateController.dispose();
     _descriptionController.dispose();
     super.dispose();
   }
@@ -57,11 +49,12 @@ class _OrganizationActivitiesScreenState
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Organization Activities',
+          'org_act_title'.tr, // ✅ Localized
           style: TextStyle(
             color: OrganizationActivitiesThemeHelper.getTitleColor(isDark),
             fontSize: 22,
             fontWeight: FontWeight.w600,
+            height: 1.3, // Typography fix
           ),
         ),
         actions: [
@@ -80,9 +73,9 @@ class _OrganizationActivitiesScreenState
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  _buildTextField('Organization', _titleController),
+                  _buildTextField('org_label'.tr, _titleController),
                   const SizedBox(height: 20),
-                  _buildTextField('Role', _organizationController),
+                  _buildTextField('role_label'.tr, _organizationController),
                   const SizedBox(height: 20),
                   _buildFromDateAndTo(),
                   const SizedBox(height: 24),
@@ -106,11 +99,12 @@ class _OrganizationActivitiesScreenState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Description (Optional)',
+          'description_label'.tr, // ✅ Localized
           style: TextStyle(
             fontSize: 15,
             color: OrganizationActivitiesThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -120,17 +114,14 @@ class _OrganizationActivitiesScreenState
           decoration: InputDecoration(
             filled: true,
             fillColor: OrganizationActivitiesThemeHelper.getCardBg(isDark),
-            hintText: 'Description...',
+            hintText: 'hint_desc'.tr, // ✅ Localized
             hintStyle: TextStyle(
               color: OrganizationActivitiesThemeHelper.getHintColor(isDark),
               fontWeight: FontWeight.w400,
               fontSize: 15,
+              height: 1.4,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide.none,
             ),
@@ -150,6 +141,7 @@ class _OrganizationActivitiesScreenState
             fontSize: 16,
             fontWeight: FontWeight.w500,
             color: OrganizationActivitiesThemeHelper.getBodyText(isDark),
+            height: 1.4,
           ),
           onChanged: (_) => setState(() {}),
         ),
@@ -158,8 +150,6 @@ class _OrganizationActivitiesScreenState
   }
 
   Widget _buildButton() {
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-
     return SizedBox(
       width: double.infinity,
       height: 55,
@@ -174,19 +164,19 @@ class _OrganizationActivitiesScreenState
             borderRadius: BorderRadius.circular(28),
           ),
         ),
-        onPressed: () {
-          // Save logic here
-        },
-        child: const Text(
-          "Save",
-          style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+        onPressed: () {},
+        child: Text(
+          "save_btn".tr, // ✅ Localized
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            height: 1.4,
+          ),
         ),
       ),
     );
   }
 
-  // ── Graduated Switch ────────────────────────────────────────────────────────
-  // Use this instead of the switch version
   Widget _buildDoesNotExpireCheckbox() {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -202,22 +192,19 @@ class _OrganizationActivitiesScreenState
           onChanged: (bool? value) {
             setState(() {
               _doesNotExpire = value ?? false;
-              if (!_doesNotExpire) {
-                _expiryDateController.clear();
-              } else {
-                _expiryDateController.text = '';
-              }
+              if (_doesNotExpire) _toDateController.clear();
             });
           },
         ),
         const SizedBox(width: 2),
         Expanded(
           child: Text(
-            'Still a member',
+            'still_member_label'.tr, // ✅ Localized
             style: TextStyle(
               fontSize: 16,
               color: OrganizationActivitiesThemeHelper.getBodyText(isDark),
               fontWeight: FontWeight.w500,
+              height: 1.4,
             ),
           ),
         ),
@@ -225,13 +212,12 @@ class _OrganizationActivitiesScreenState
     );
   }
 
-  // ── From Date & To Date ─────────────────────────────────────────────────────
   Widget _buildFromDateAndTo() {
     return Row(
       children: [
         Expanded(
           child: _buildDateInputField(
-            label: 'Date of Issue',
+            label: 'date_issue_label'.tr,
             controller: _fromDateController,
             enabled: true,
           ),
@@ -239,7 +225,7 @@ class _OrganizationActivitiesScreenState
         const SizedBox(width: 12),
         Expanded(
           child: _buildDateInputField(
-            label: 'Expiration Date',
+            label: 'date_expiry_label'.tr,
             controller: _toDateController,
             enabled: !_doesNotExpire,
           ),
@@ -264,6 +250,7 @@ class _OrganizationActivitiesScreenState
             fontSize: 15,
             color: OrganizationActivitiesThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -277,32 +264,26 @@ class _OrganizationActivitiesScreenState
               decoration: InputDecoration(
                 filled: true,
                 fillColor: OrganizationActivitiesThemeHelper.getCardBg(isDark),
-                hintText: enabled ? 'MM YYYY' : 'To',
+                hintText: 'hint_date'.tr, // ✅ Localized
                 hintStyle: TextStyle(
                   color: OrganizationActivitiesThemeHelper.getHintColor(isDark),
-                  fontWeight: FontWeight.w400,
                   fontSize: 15,
+                  height: 1.4,
                 ),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(18),
                   borderSide: BorderSide.none,
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide.none,
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(18),
-                  borderSide: BorderSide(
-                    color: OrganizationActivitiesThemeHelper.getAccentColor(),
-                    width: 1.5,
-                  ),
+                suffixIcon: Icon(
+                  Icons.keyboard_arrow_down_rounded,
+                  color: enabled
+                      ? OrganizationActivitiesThemeHelper.getBodyText(isDark)
+                      : OrganizationActivitiesThemeHelper.getHintColor(isDark),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   horizontal: 20,
                   vertical: 16,
                 ),
-                suffixIcon: const Icon(Icons.keyboard_arrow_down_rounded),
               ),
               style: TextStyle(
                 fontSize: 16,
@@ -310,6 +291,7 @@ class _OrganizationActivitiesScreenState
                 color: enabled
                     ? OrganizationActivitiesThemeHelper.getBodyText(isDark)
                     : OrganizationActivitiesThemeHelper.getHintColor(isDark),
+                height: 1.4,
               ),
             ),
           ),
@@ -329,7 +311,7 @@ class _OrganizationActivitiesScreenState
       lastDate: DateTime(2030),
     );
 
-    if (picked != null && mounted) {
+    if (picked != null) {
       setState(() {
         controller.text = "${_monthName(picked.month)} ${picked.year}";
       });
@@ -354,7 +336,6 @@ class _OrganizationActivitiesScreenState
     return months[month - 1];
   }
 
-  // ── Generic Text Field ──────────────────────────────────────────────────────
   Widget _buildTextField(String label, TextEditingController controller) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -367,6 +348,7 @@ class _OrganizationActivitiesScreenState
             fontSize: 15,
             color: OrganizationActivitiesThemeHelper.getSubtitleColor(isDark),
             fontWeight: FontWeight.w600,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
@@ -377,21 +359,21 @@ class _OrganizationActivitiesScreenState
             fontSize: 15,
             fontWeight: FontWeight.w500,
             color: OrganizationActivitiesThemeHelper.getBodyText(isDark),
+            height: 1.4,
           ),
           decoration: InputDecoration(
             filled: true,
             fillColor: OrganizationActivitiesThemeHelper.getCardBg(isDark),
-            hintText: 'Enter $label',
+            hintText: 'hint_enter_field'.trParams({
+              'field': label,
+            }), // ✅ Dynamic Localized Hint
             hintStyle: TextStyle(
               color: OrganizationActivitiesThemeHelper.getHintColor(isDark),
               fontWeight: FontWeight.w400,
               fontSize: 15,
+              height: 1.4,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(18),
-              borderSide: BorderSide.none,
-            ),
-            enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(18),
               borderSide: BorderSide.none,
             ),
@@ -413,23 +395,14 @@ class _OrganizationActivitiesScreenState
     );
   }
 
-  // ================= CLEAR DATA FUNCTION =================
   void _clearAllData() {
-    _titleController.clear();
-    _organizationController.clear();
-    _fromDateController.clear();
-    _toDateController.clear();
-    _credentialIdController.clear();
-    _credentialUrlController.clear();
-    _expiryDateController.clear();
-    _descriptionController.clear();
-    _doesNotExpire = false;
-    setState(() {});
+    setState(() {
+      _titleController.clear();
+      _organizationController.clear();
+      _fromDateController.clear();
+      _toDateController.clear();
+      _descriptionController.clear();
+      _doesNotExpire = false;
+    });
   }
-
-  // Optional: implement later when you want to save the data
-  // void _saveEducation() {
-  //   // Validate & save logic here
-  //   // e.g. call Provider, Repository, or Navigator.pop with result
-  // }
 }

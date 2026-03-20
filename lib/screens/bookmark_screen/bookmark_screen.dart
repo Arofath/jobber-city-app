@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
+import 'package:get/get.dart'; // ✅ Required for .tr
 import 'package:jobber_city_app/controllers/bookmark_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
@@ -24,7 +24,6 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
     final width = MediaQuery.of(context).size.width;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
-    // ── Adaptive tokens ───────────────────────────────────
     final scaffoldBg = isDark ? const Color(0xFF0F1014) : Colors.white;
     final appBarBg = isDark ? const Color(0xFF0F1014) : Colors.white;
     final titleColor = isDark ? const Color(0xFFEDF0FF) : Colors.black;
@@ -36,7 +35,6 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
         ? const Color(0xFF1E2130)
         : const Color(0xFFEBEDF5);
 
-    // Search bar
     final searchFill = isDark
         ? const Color(0xFF16181E)
         : AppColors.textfieldfillcolor;
@@ -52,8 +50,12 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         title: Text(
-          'Saved Jobs',
-          style: TextStyle(fontWeight: FontWeight.bold, color: titleColor),
+          'saved_jobs_title'.tr, // ✅ Localized
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            color: titleColor,
+            height: 1.3,
+          ), // ✅ Typography fix
         ),
         automaticallyImplyLeading: false,
         actions: [
@@ -68,7 +70,6 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
             child: Icon(Icons.more_horiz, color: actionIcon),
           ),
         ],
-        // Hairline divider
         bottom: PreferredSize(
           preferredSize: const Size.fromHeight(0.5),
           child: Container(height: 0.5, color: dividerCol),
@@ -101,8 +102,12 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
                   child: Padding(
                     padding: const EdgeInsets.only(top: 60),
                     child: Text(
-                      'No saved jobs yet',
-                      style: TextStyle(color: emptyText),
+                      'no_saved_jobs'.tr, // ✅ Localized
+                      style: TextStyle(
+                        color: emptyText,
+                        fontSize: 16,
+                        height: 1.4,
+                      ), // ✅ Typography fix
                     ),
                   ),
                 );
@@ -146,7 +151,6 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
     );
   }
 
-  // ── Search bar ────────────────────────────────────────────
   Widget _buildSearchBar({
     required bool isDark,
     required Color searchFill,
@@ -161,11 +165,12 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
       onChanged: onChanged,
       style: TextStyle(
         color: isDark ? const Color(0xFFEDF0FF) : Colors.black87,
+        height: 1.4, // ✅ Typography fix
       ),
       keyboardType: TextInputType.webSearch,
       decoration: InputDecoration(
-        hintText: 'Search for jobs or companies',
-        hintStyle: TextStyle(color: hintColor),
+        hintText: 'search_jobs_hint'.tr, // ✅ Localized
+        hintStyle: TextStyle(color: hintColor, height: 1.4), // ✅ Typography fix
         prefixIcon: Padding(
           padding: const EdgeInsets.all(8.0),
           child: Image.asset(
@@ -185,7 +190,9 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
                   onTap: () {
                     Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => FilterOptionScreen()),
+                      MaterialPageRoute(
+                        builder: (_) => const FilterOptionScreen(),
+                      ),
                     );
                   },
                   child: Image.asset(
@@ -223,7 +230,6 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
     );
   }
 
-  // ── Remove confirmation dialog ────────────────────────────
   void _showRemoveConfirmation(
     BuildContext context,
     JobModel job,
@@ -240,24 +246,30 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
               : BorderSide.none,
         ),
         title: Text(
-          'Remove Bookmark?',
+          'remove_bookmark_title'.tr, // ✅ Localized
           style: TextStyle(
             color: isDark ? const Color(0xFFEDF0FF) : Colors.black87,
+            height: 1.3,
+            fontWeight: FontWeight.bold,
           ),
         ),
         content: Text(
-          "Are you sure you want to remove '${job.jobTitle}' from your saved jobs?",
+          'remove_bookmark_msg'.trParams({
+            'jobTitle': job.jobTitle,
+          }), // ✅ Localized with dynamic parameter
           style: TextStyle(
             color: isDark ? const Color(0xFF8B93B0) : Colors.black54,
+            height: 1.4,
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Get.back(),
             child: Text(
-              'Cancel',
+              'cancel'.tr, // ✅ Localized
               style: TextStyle(
                 color: isDark ? const Color(0xFF5A6285) : Colors.grey,
+                fontWeight: FontWeight.bold,
               ),
             ),
           ),
@@ -266,7 +278,13 @@ class _BookmarkScreenState extends State<BookmarkScreen> {
               controller.toggleBookmark(job.id.toString());
               Get.back();
             },
-            child: const Text('Remove', style: TextStyle(color: Colors.red)),
+            child: Text(
+              'remove'.tr,
+              style: const TextStyle(
+                color: Colors.red,
+                fontWeight: FontWeight.bold,
+              ),
+            ), // ✅ Localized
           ),
         ],
       ),
