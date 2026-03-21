@@ -48,7 +48,7 @@ import 'package:jobber_city_app/screens/setting/invite_friends_screen.dart';
 import 'package:jobber_city_app/screens/setting/job_seeking_status_screem.dart';
 import 'package:jobber_city_app/screens/setting/language_screen.dart';
 import 'package:jobber_city_app/screens/setting/linked_account_screen.dart';
-import 'package:jobber_city_app/screens/setting/notification_screen.dart';
+import 'package:jobber_city_app/screens/setting/notification_setting_screen.dart';
 import 'package:jobber_city_app/screens/setting/personal_information_screen.dart';
 import 'package:jobber_city_app/screens/setting/privacy_policy_screen.dart';
 import 'package:jobber_city_app/screens/setting/rate_us_screen.dart';

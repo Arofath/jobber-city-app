@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 import 'package:jobber_city_app/utils/theme/theme_provider.dart';

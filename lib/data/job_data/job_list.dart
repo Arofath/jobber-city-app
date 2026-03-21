@@ -597,8 +597,8 @@ List<Map<String, dynamic>> jobList = [
     "company": "DFDL",
     "logo": "assets/logos/DFDL.png",
     "location": "Toul Kork, Phnom Penh",
-    "salaryMin": 300, // មិនមានបញ្ជាក់ក្នុងអត្ថបទ
-    "salaryMax": 500, // មិនមានបញ្ជាក់ក្នុងអត្ថបទ
+    "salaryMin": 300,
+    "salaryMax": 500,
     "salaryPeriod": "per month",
     "timeType": "Full Time",
     "workMode": "Onsite",

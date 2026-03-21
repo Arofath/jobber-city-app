@@ -6,12 +6,10 @@ class NotificationSettingScreen extends StatefulWidget {
   const NotificationSettingScreen({super.key});
 
   @override
-  State<NotificationSettingScreen> createState() =>
-      _NotificationSettingScreenState();
+  State<NotificationSettingScreen> createState() => _NotificationScreenState();
 }
 
-class _NotificationSettingScreenState extends State<NotificationSettingScreen> {
-  // Use translation keys as titles
+class _NotificationScreenState extends State<NotificationSettingScreen> {
   final List<Map<String, dynamic>> notifications = [
     {'title': 'gen_noti', 'isEnabled': true},
     {'title': 'sound', 'isEnabled': true},

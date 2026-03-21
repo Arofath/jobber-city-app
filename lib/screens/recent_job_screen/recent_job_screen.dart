@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart'; // ✅ Required for .tr
-import 'package:jobber_city_app/data/job_data/job_list.dart';
+import 'package:get/get.dart';
+import 'package:jobber_city_app/controllers/bookmark_controller.dart';
+import 'package:jobber_city_app/controllers/home_filter_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_card_widget.dart';
@@ -15,23 +16,38 @@ class RecentJobScreen extends StatefulWidget {
 }
 
 class _RecentJobScreenState extends State<RecentJobScreen> {
-  late List<JobModel> allJobs;
-  String selectedCategory = 'All';
+  final BookmarkController bookmarkController = Get.put(BookmarkController());
+  final filterController = Get.put(HomeFilterController());
 
-  @override
-  void initState() {
-    super.initState();
-    allJobs = jobList.map((job) => JobModel.fromMap(job)).toList();
-  }
+  var selectedCategory = "All".obs;
 
+  // Category Logic ដែលអ្នកចង់រក្សាទុកក្នុង Screen ដដែល
   List<JobModel> get filteredJobs {
-    if (selectedCategory == 'All') return allJobs;
-    return allJobs.where((job) => job.category == selectedCategory).toList();
+    if (selectedCategory.value == "All") return filterController.allJobs;
+    return filterController.allJobs
+        .where((job) => job.category == selectedCategory.value)
+        .toList();
   }
 
   List<String> get categories {
-    final distinctCategories = allJobs.map((j) => j.category).toSet().toList();
-    return ['All', ...distinctCategories];
+    final distinctCategories = filterController.allJobs
+        .map((j) {
+          // ១. កាត់ការដកឃ្លាចេញសងខាង
+          String cat = j.category.trim();
+          // ២. ធ្វើឱ្យអក្សរដំបូងជាអក្សរធំ (Title Case) ដើម្បីកុំឱ្យ "tech" និង "Tech" ក្លាយជា ២ ផ្សេងគ្នា
+          if (cat.isNotEmpty) {
+            cat = '${cat[0].toUpperCase()}${cat.substring(1)}';
+          }
+          return cat;
+        })
+        .where((c) => c.isNotEmpty) // ការពារកុំឱ្យមាន Category ទទេ
+        .toSet() // ៣. toSet() នឹងលុបឈ្មោះដែលជាន់គ្នាចោលដោយស្វ័យប្រវត្តិ
+        .toList();
+
+    // តម្រៀបតាមអក្ខរក្រម (A-Z) ដើម្បីងាយស្រួលរក
+    distinctCategories.sort();
+
+    return ["All", ...distinctCategories];
   }
 
   @override
@@ -133,32 +149,33 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
         scrollDirection: Axis.horizontal,
         itemCount: categories.length,
         itemBuilder: (context, index) {
-          final category = categories[index];
-          final isSelected = selectedCategory == category;
+          String category = categories[index];
 
           return GestureDetector(
-            onTap: () => setState(() => selectedCategory = category),
-            child: Container(
-              margin: const EdgeInsets.only(right: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.primaryColor : inactiveBg,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(
-                  color: isSelected ? AppColors.primaryColor : inactiveBorder,
+            onTap: () => selectedCategory.value = category,
+            // យើងដាក់ Obx តែត្រង់នេះ ដើម្បី Rebuild តែ Item ដែលមានការផ្លាស់ប្តូរ
+            child: Obx(() {
+              final isSelected = selectedCategory.value == category;
+
+              return Container(
+                margin: const EdgeInsets.only(right: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: BoxDecoration(
+                  color: isSelected ? AppColors.primaryColor : Colors.white,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.primaryColor),
                 ),
-              ),
-              child: Center(
-                child: Text(
-                  category.tr, // ✅ Localized dynamic category
-                  style: TextStyle(
-                    color: isSelected ? Colors.white : inactiveText,
-                    fontWeight: FontWeight.bold,
-                    height: 1.3, // Typography fix
+                child: Center(
+                  child: Text(
+                    category,
+                    style: TextStyle(
+                      color: isSelected ? Colors.white : AppColors.primaryColor,
+                      fontWeight: FontWeight.bold,
+                    ),
                   ),
                 ),
-              ),
-            ),
+              );
+            }),
           );
         },
       ),

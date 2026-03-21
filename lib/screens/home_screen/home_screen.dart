@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart'; // ✅ REQUIRED for .tr
 import 'package:google_fonts/google_fonts.dart';
@@ -423,7 +424,13 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         GestureDetector(
-          onTap: () {},
+          onTap: () {
+            // but profile in inner navigator to avoid bottom nav bar
+            Navigator.of(
+              context,
+              rootNavigator: true,
+            ).pushNamed(AppRoutes.ProfileScreen);
+          },
           child: Stack(
             clipBehavior: Clip.none,
             children: [

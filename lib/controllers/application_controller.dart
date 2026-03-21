@@ -1,64 +1,99 @@
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:jobber_city_app/controllers/auth_controller.dart';
-import 'package:jobber_city_app/controllers/cv_controller.dart';
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
-import 'package:jobber_city_app/data/ds/applications.dart'; // កន្លែងផ្ទុក applicationData ចាស់
+import 'package:jobber_city_app/data/ds/applications.dart';
+// 🌟 បានបើក Import DbHelper មកវិញ
 import 'package:jobber_city_app/helper/database_helper.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 
 class ApplicationController extends GetxController {
-  // ប្រកាស List ជាលក្ខណៈ Reactive (.obs)
+  // ប្រកាស List ជាលក្ខណៈ Reactive (.obs) សម្រាប់បង្ហាញលើ UI
   var appliedJobsList = <Applicationslist>[].obs;
 
   @override
   void onInit() {
     super.onInit();
-    // ទាញទិន្នន័យ applicationData ចាស់មកបញ្ចូលក្នុង List ពេលផ្ដើមដំបូង
-    appliedJobsList.assignAll(
-      applicationData.map((e) => Applicationslist.fromMap(e)).toList(),
-    );
+    // ពេល Controller ដើរដំបូង ត្រូវទាញ Static Data មកបង្ហាញមុនគេ
+    _loadStaticData();
   }
 
+  // អនុគមន៍សម្រាប់ Load ទិន្នន័យចាស់ (Static) មកបង្ហាញ
+  void _loadStaticData() {
+    // បំប្លែង Map ពី applicationData ទៅជា Object របស់ Model
+    var parsedData = applicationData
+        .map((e) => Applicationslist.fromMap(e))
+        .toList();
+    appliedJobsList.assignAll(parsedData);
+  }
+
+  // ១. ឆែកមើលថាបានដាក់ពាក្យឬនៅ (ការពារកុំឱ្យដាក់ពាក្យជាន់គ្នាលើ Job តែមួយ)
   bool hasApplied(String jobId) {
-    // ឆែកមើលថាតើក្នុង List មានការងារដែលមាន ID នេះឬទេ
-    return appliedJobsList.any((app) => app.jobId.toString() == jobId);
+    return appliedJobsList.any((app) => app.jobId == jobId);
   }
 
-  // អនុគមន៍សម្រាប់បញ្ជូនទិន្នន័យពី DetailScreen
-  Future<void> applyJob(JobModel job) async {
+  // ២. អនុគមន៍ដាក់ពាក្យស្នូល (រួមបញ្ចូលទាំង UI និង Database)
+  Future<void> applyJob(
+    JobModel job,
+    String cvPath,
+    String currentUserId,
+  ) async {
+    String formattedSalary =
+        "\$${job.salaryMin.toInt()} - \$${job.salaryMax.toInt()} /month";
+
+    // =========================================================
+    // គោលដៅទី ១៖ Apply Static Data (សម្រាប់បង្ហាញលើ UI ភ្លាមៗ)
+    // =========================================================
+    Map<String, dynamic> localStaticData = {
+      "jobId": job.id.toString(),
+      "title": job.jobTitle,
+      "company": job.companyName,
+      "location": job.location,
+      "salary": formattedSalary,
+      "jobType": job.timeType.toLowerCase(),
+      "workStyle": job.workMode,
+      "status": "Pending",
+      "logo": job.logoUrl,
+      // រក្សាទុកកូដសមាជិករបស់អ្នកនៅដដែល
+      "statusColor": const Color(0xff6799fd),
+      "bgColor": const Color(0xffb4ccfe),
+      "width": 40.0,
+      "height": 40.0,
+    };
+
+    final newApplication = Applicationslist.fromMap(localStaticData);
+
+    // 🌟 បញ្ចូលការងារថ្មីទៅខាងលើគេបង្អស់ (Index 0)
+    appliedJobsList.insert(0, newApplication);
+
+    // =========================================================
+    // គោលដៅទី ២៖ Apply Dynamic Data (បញ្ជូនទៅ Database ឱ្យ Company)
+    // =========================================================
     try {
-      // ១. ទាញយក ID អ្នកដាក់ពាក្យ (Seeker ID) និង CV ដែលគាត់រើស
-      final seekerId = Get.find<AuthController>().authData.value?.id;
-      final cvPath = Get.find<CvController>().savedCvPath.value;
-
-      if (seekerId == null) return; // បញ្ឈប់បើអត់មាន Account
-
-      // ២. រៀបចំទិន្នន័យដើម្បី Save ចូល SQLite ក្នុង Table 'applications'
       Map<String, dynamic> dbData = {
         'job_id': job.id,
-        'seeker_id': seekerId,
-        'employer_id':
-            job.user_id, // 🌟 សំខាន់ណាស់! នេះជា ID របស់ថៅកែដែល Post ការងារនេះ
+        'seeker_id': currentUserId, // អ្នកសុំការងារ
+        'employer_id': job.user_id, // ថៅកែ (យកចេញពី JobModel)
         'status': 'Pending',
         'applied_at': DateTime.now().toIso8601String(),
         'cv_path': cvPath,
       };
 
-      // ៣. បញ្ជូនទៅកាន់ SQLite
+      // 🌟 កូដ Database ត្រូវបានបើកដំណើរការ (Uncommented)
       await DbHelper.instance.insertApplication(dbData);
 
-      // ៤. Update UI របស់ Seeker (កូដចាស់របស់អ្នក)
-      String formattedSalary =
-          "\$${job.salaryMin.toInt()} - \$${job.salaryMax.toInt()} /month";
-      Map<String, dynamic> newApplicationMap = {
-        "jobId": job.id.toString(),
-        "title": job.jobTitle,
-        // ... (កូដ Map ផ្សេងទៀតរក្សាដដែល)
-      };
-      final newApplication = Applicationslist.fromMap(newApplicationMap);
-      appliedJobsList.insert(0, newApplication);
+      print("✅ ការដាក់ពាក្យជោគជ័យ៖ បានបង្ហាញលើ UI និងរក្សាទុកក្នុង Database!");
     } catch (e) {
-      print("Apply Job Error: $e");
+      // 🌟 ដោះស្រាយបញ្ហា (Rollback)
+      // បើ Database មានបញ្ហា ត្រូវដកការងារដែលទើបបញ្ចូលនោះចេញពី UI វិញកុំឱ្យ User យល់ច្រឡំ
+      print("❌ បរាជ័យក្នុងការរក្សាទុកទៅ Database: $e");
+      appliedJobsList.removeWhere((app) => app.jobId == job.id.toString());
+
+      Get.snackbar(
+        "Application Failed",
+        "មានបញ្ហាក្នុងការភ្ជាប់ទិន្នន័យ។ សូមសាកល្បងម្តងទៀត។",
+        backgroundColor: Colors.redAccent,
+        colorText: Colors.white,
+      );
     }
   }
 }
