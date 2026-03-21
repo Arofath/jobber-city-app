@@ -45,7 +45,7 @@ class _SettingScreenState extends State<SettingScreen> {
 
     return Scaffold(
       backgroundColor: _Tok.scaffoldBg(isDark),
-
+      extendBodyBehindAppBar: false,
       // ── AppBar — matches ProfileScreen top-bar style ───────
       appBar: AppBar(
         backgroundColor: _Tok.scaffoldBg(isDark),
