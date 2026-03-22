@@ -23,29 +23,38 @@ class FieldLabel extends StatelessWidget {
   final bool required;
   const FieldLabel({super.key, required this.label, this.required = false});
 
-  static const Color _required = Color(0xFFE53935);
-  static const Color _muted = Color(0xFF8C8C8C);
-
   @override
   Widget build(BuildContext context) {
+    // 🌟 ឆែកមើលថាតើ App កំពុងប្រើប្រាស់ Dark Mode ឬអត់
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // 🌟 កំណត់ពណ៌ឱ្យប្រែប្រួលតាម Theme
+    final mutedColor = isDark
+        ? const Color(0xFF757575)
+        : const Color(0xFF8C8C8C);
+    // ប្រើពណ៌ក្រហមឱ្យភ្លឺជាងមុនបន្តិចពេល Dark Mode ដើម្បិឱ្យងាយស្រួលមើល
+    final requiredColor = isDark
+        ? const Color(0xFFEF5350)
+        : const Color(0xFFE53935);
+
     return Row(
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: _muted,
+            color: mutedColor,
             letterSpacing: 0.2,
           ),
         ),
         if (required) ...[
           const SizedBox(width: 3),
-          const Text(
+          Text(
             '*',
             style: TextStyle(
               fontSize: 12,
-              color: _required,
+              color: requiredColor,
               fontWeight: FontWeight.bold,
             ),
           ),

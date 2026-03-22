@@ -6,6 +6,25 @@ import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
+// ── Adaptive Tokens (Pure Dark Mode) ──────────────────────────
+class _Tok {
+  static Color scaffoldBg(bool d) => d ? const Color(0xFF121212) : Colors.white;
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+  static Color surfaceEl(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFF7F8FC);
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFEBEDF5);
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF0F0F0F);
+  static Color sub(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFF4A4A4A);
+  static Color muted(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFF8A8A8A);
+  static Color accent(bool d) =>
+      d ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+  static Color accentLt(bool d) =>
+      d ? const Color(0xFF8AABFF) : const Color(0xFF5B7FFF);
+}
+
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
 
@@ -14,15 +33,6 @@ class ProfileScreen extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ProfileScreen> {
-  // ── Design tokens ──────────────────────────────────────────
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _accentLt = Color(0xFF5B7FFF);
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _sub = Color(0xFF4A4A4A);
-  static const Color _muted = Color(0xFF8A8A8A);
-  static const Color _surface = Color(0xFFF7F8FC);
-  static const Color _border = Color(0xFFEBEDF5);
-
   String _firstName = 'Andrew';
   String _middleName = '';
   String _lastName = 'Ainsley';
@@ -54,19 +64,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   ImageProvider? _getAvatarImage(String? path) {
     if (path == null || path.trim().isEmpty) return null;
-    if (path.startsWith('http') || path.startsWith('https'))
+    if (path.startsWith('http') || path.startsWith('https')) {
       return NetworkImage(path);
+    }
     return FileImage(File(path));
   }
 
-  Widget _buildAssetIcon(String path, double size) {
+  Widget _buildAssetIcon(String path, double size, bool isDark) {
     return Image(
       image: AssetImage(path),
       width: size,
       height: size,
-      color: _accent,
-      errorBuilder: (_, __, ___) =>
-          Icon(Icons.image_not_supported_outlined, size: size, color: _accent),
+      color: _Tok.accent(isDark),
+      errorBuilder: (_, __, ___) => Icon(
+        Icons.image_not_supported_outlined,
+        size: size,
+        color: _Tok.accent(isDark),
+      ),
     );
   }
 
@@ -179,13 +193,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _Tok.scaffoldBg(isDark),
       body: Obx(() {
         final profile = _authController.profileData.value;
         if (profile == null) {
-          return const Center(
-            child: CircularProgressIndicator(color: Color(0xFF2E5BFF)),
+          return Center(
+            child: CircularProgressIndicator(color: _Tok.accent(isDark)),
           );
         }
 
@@ -207,12 +223,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 padding: const EdgeInsets.fromLTRB(20, 14, 8, 0),
                 child: Row(
                   children: [
-                    const Text(
+                    Text(
                       'Profile',
                       style: TextStyle(
                         fontSize: 22,
                         fontWeight: FontWeight.w800,
-                        color: _ink,
+                        color: _Tok.ink(isDark),
                         letterSpacing: -0.5,
                       ),
                     ),
@@ -258,27 +274,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           child: Container(
                             height: 52,
                             decoration: BoxDecoration(
-                              color: _accent.withOpacity(0.06),
+                              color: _Tok.accent(
+                                isDark,
+                              ).withOpacity(isDark ? 0.12 : 0.06),
                               borderRadius: BorderRadius.circular(14),
                               border: Border.all(
-                                color: _accent.withOpacity(0.18),
+                                color: _Tok.accent(
+                                  isDark,
+                                ).withOpacity(isDark ? 0.3 : 0.18),
                               ),
                             ),
-                            child: const Row(
+                            child: Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Icon(
                                   Icons.add_circle_outline_rounded,
                                   size: 18,
-                                  color: _accent,
+                                  color: _Tok.accent(isDark),
                                 ),
-                                SizedBox(width: 8),
+                                const SizedBox(width: 8),
                                 Text(
                                   'Add Custom Section',
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
-                                    color: _accent,
+                                    color: _Tok.accent(isDark),
                                   ),
                                 ),
                               ],
@@ -320,13 +340,6 @@ class _ProfileHeader extends StatelessWidget {
   final String? position;
   final VoidCallback onEditTap;
 
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _accentLt = Color(0xFF5B7FFF);
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _muted = Color(0xFF8A8A8A);
-  static const Color _surface = Color(0xFFF7F8FC);
-  static const Color _border = Color(0xFFEBEDF5);
-
   const _ProfileHeader({
     required this.fullName,
     required this.initial,
@@ -339,15 +352,21 @@ class _ProfileHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.only(bottom: 20),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _Tok.surface(isDark),
         borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: isDark ? const Color(0xFF252836) : Colors.transparent,
+          width: 0.75,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.055),
+            color: Colors.black.withOpacity(isDark ? 0.25 : 0.055),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -368,14 +387,16 @@ class _ProfileHeader extends StatelessWidget {
                     height: 76,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      gradient: const LinearGradient(
-                        colors: [_accent, _accentLt],
+                      gradient: LinearGradient(
+                        colors: [_Tok.accent(isDark), _Tok.accentLt(isDark)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
                       boxShadow: [
                         BoxShadow(
-                          color: _accent.withOpacity(0.28),
+                          color: _Tok.accent(
+                            isDark,
+                          ).withOpacity(isDark ? 0.15 : 0.28),
                           blurRadius: 14,
                           offset: const Offset(0, 5),
                         ),
@@ -391,7 +412,9 @@ class _ProfileHeader extends StatelessWidget {
                       height: 70,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: const Color(0xFFEAEEFF),
+                        color: isDark
+                            ? const Color(0xFF2C2C2C)
+                            : const Color(0xFFEAEEFF),
                         image: hasAvatar
                             ? DecorationImage(image: avatar!, fit: BoxFit.cover)
                             : null,
@@ -400,10 +423,10 @@ class _ProfileHeader extends StatelessWidget {
                           ? Center(
                               child: Text(
                                 initial,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 26,
                                   fontWeight: FontWeight.w800,
-                                  color: _accent,
+                                  color: _Tok.accent(isDark),
                                   letterSpacing: -0.5,
                                 ),
                               ),
@@ -426,10 +449,10 @@ class _ProfileHeader extends StatelessWidget {
                       fullName,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 19,
                         fontWeight: FontWeight.w800,
-                        color: _ink,
+                        color: _Tok.ink(isDark),
                         letterSpacing: -0.4,
                         height: 1.2,
                       ),
@@ -440,10 +463,10 @@ class _ProfileHeader extends StatelessWidget {
                     if (hasPosition)
                       Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.work_outline_rounded,
                             size: 13,
-                            color: _muted,
+                            color: _Tok.muted(isDark),
                           ),
                           const SizedBox(width: 5),
                           Expanded(
@@ -451,9 +474,9 @@ class _ProfileHeader extends StatelessWidget {
                               position!,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 13,
-                                color: _muted,
+                                color: _Tok.muted(isDark),
                                 height: 1.4,
                               ),
                             ),
@@ -472,26 +495,34 @@ class _ProfileHeader extends StatelessWidget {
                             vertical: 5,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF7E6),
+                            color: isDark
+                                ? const Color(0xFF2D1F08)
+                                : const Color(0xFFFFF7E6),
                             borderRadius: BorderRadius.circular(8),
                             border: Border.all(
-                              color: const Color(0xFFFFB020).withOpacity(0.35),
+                              color: isDark
+                                  ? const Color(0xFF5C3A0F)
+                                  : const Color(0xFFFFB020).withOpacity(0.35),
                             ),
                           ),
-                          child: const Row(
+                          child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Icon(
                                 Icons.info_outline_rounded,
                                 size: 12,
-                                color: Color(0xFFB45309),
+                                color: isDark
+                                    ? const Color(0xFFFFB020)
+                                    : const Color(0xFFB45309),
                               ),
-                              SizedBox(width: 5),
+                              const SizedBox(width: 5),
                               Text(
                                 'No position added — tap to fill',
                                 style: TextStyle(
                                   fontSize: 11.5,
-                                  color: Color(0xFFB45309),
+                                  color: isDark
+                                      ? const Color(0xFFFFB020)
+                                      : const Color(0xFFB45309),
                                   fontWeight: FontWeight.w500,
                                 ),
                               ),
@@ -514,24 +545,26 @@ class _ProfileHeader extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
               decoration: BoxDecoration(
-                color: _accent.withOpacity(0.05),
+                color: _Tok.accent(isDark).withOpacity(isDark ? 0.1 : 0.05),
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: _accent.withOpacity(0.12)),
+                border: Border.all(
+                  color: _Tok.accent(isDark).withOpacity(isDark ? 0.2 : 0.12),
+                ),
               ),
               child: Row(
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.tips_and_updates_rounded,
                     size: 16,
-                    color: _accent,
+                    color: _Tok.accent(isDark),
                   ),
                   const SizedBox(width: 10),
-                  const Expanded(
+                  Expanded(
                     child: Text(
                       'Complete your profile to stand out to employers.',
                       style: TextStyle(
                         fontSize: 12.5,
-                        color: _accent,
+                        color: _Tok.accent(isDark),
                         height: 1.4,
                       ),
                     ),
@@ -544,7 +577,7 @@ class _ProfileHeader extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: _accent,
+                        color: _Tok.accent(isDark),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Text(
@@ -575,12 +608,7 @@ class _ProfileItem extends StatelessWidget {
   final double iconSize;
   final String title;
   final String route;
-  final Widget Function(String, double) iconBuilder;
-
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _surface = Color(0xFFF7F8FC);
-  static const Color _border = Color(0xFFEBEDF5);
+  final Widget Function(String, double, bool) iconBuilder;
 
   const _ProfileItem({
     required this.iconPath,
@@ -592,18 +620,20 @@ class _ProfileItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: () => Navigator.of(context, rootNavigator: true).pushNamed(route),
       child: Container(
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: _Tok.surface(isDark),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: _border),
+          border: Border.all(color: _Tok.border(isDark)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.032),
+              color: Colors.black.withOpacity(isDark ? 0.15 : 0.032),
               blurRadius: 8,
               offset: const Offset(0, 2),
             ),
@@ -616,10 +646,10 @@ class _ProfileItem extends StatelessWidget {
               width: 40,
               height: 40,
               decoration: BoxDecoration(
-                color: _accent.withOpacity(0.08),
+                color: _Tok.accent(isDark).withOpacity(isDark ? 0.15 : 0.08),
                 borderRadius: BorderRadius.circular(11),
               ),
-              child: Center(child: iconBuilder(iconPath, iconSize)),
+              child: Center(child: iconBuilder(iconPath, iconSize, isDark)),
             ),
 
             const SizedBox(width: 14),
@@ -628,10 +658,10 @@ class _ProfileItem extends StatelessWidget {
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 14.5,
                   fontWeight: FontWeight.w600,
-                  color: _ink,
+                  color: _Tok.ink(isDark),
                   letterSpacing: -0.1,
                 ),
               ),
@@ -642,10 +672,14 @@ class _ProfileItem extends StatelessWidget {
               width: 32,
               height: 32,
               decoration: BoxDecoration(
-                color: _accent.withOpacity(0.08),
+                color: _Tok.accent(isDark).withOpacity(isDark ? 0.15 : 0.08),
                 borderRadius: BorderRadius.circular(9),
               ),
-              child: const Icon(Icons.add_rounded, size: 18, color: _accent),
+              child: Icon(
+                Icons.add_rounded,
+                size: 18,
+                color: _Tok.accent(isDark),
+              ),
             ),
           ],
         ),
@@ -662,25 +696,23 @@ class _IconBtn extends StatelessWidget {
   final VoidCallback onTap;
   final double size;
 
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _surface = Color(0xFFF7F8FC);
-  static const Color _border = Color(0xFFEBEDF5);
-
   const _IconBtn({required this.icon, required this.onTap, this.size = 42});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: size,
         height: size,
         decoration: BoxDecoration(
-          color: _surface,
+          color: _Tok.surfaceEl(isDark),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _border),
+          border: Border.all(color: _Tok.border(isDark)),
         ),
-        child: Icon(icon, size: 18, color: _accent),
+        child: Icon(icon, size: 18, color: _Tok.ink(isDark)),
       ),
     );
   }

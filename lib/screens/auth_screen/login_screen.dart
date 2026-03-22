@@ -7,6 +7,25 @@ import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/auth_screen/widget/custom_text_field.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
+// ── Adaptive Tokens (Pure Dark Mode) ──────────────────────────
+class _Tok {
+  static Color scaffoldBg(bool d) => d ? const Color(0xFF121212) : Colors.white;
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFEEEEEE);
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF0F0F0F);
+  static Color sub(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFF8A8A8A);
+  static Color muted(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFF555555);
+  static Color accent(bool d) =>
+      d ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+  static Color accentLt(bool d) =>
+      d ? const Color(0xFF8AABFF) : const Color(0xFF5B7FFF);
+  static Color divider(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFDDDDDD);
+}
+
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -116,9 +135,12 @@ class _LoginScreenState extends State<LoginScreen>
 
   @override
   Widget build(BuildContext context) {
+    // 🌟 ឆែក Theme បច្ចុប្បន្ន
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _Tok.scaffoldBg(isDark), // 🌟 ពណ៌ Background ទូទៅ
       body: Obx(() {
         return Stack(
           children: [
@@ -156,7 +178,7 @@ class _LoginScreenState extends State<LoginScreen>
 
                     const SizedBox(height: 28),
 
-                    // Email field
+                    // Email field (CustomTextField ត្រូវតែ update isDark រួចហើយ)
                     FadeTransition(
                       opacity: _field1Fade,
                       child: SlideTransition(
@@ -190,7 +212,7 @@ class _LoginScreenState extends State<LoginScreen>
                     // Remember me
                     FadeTransition(
                       opacity: _rememberFade,
-                      child: _buildRememberMe(),
+                      child: _buildRememberMe(isDark),
                     ),
 
                     const SizedBox(height: 28),
@@ -244,7 +266,7 @@ class _LoginScreenState extends State<LoginScreen>
     );
   }
 
-  Widget _buildRememberMe() {
+  Widget _buildRememberMe(bool isDark) {
     return Row(
       children: [
         GestureDetector(
@@ -254,14 +276,12 @@ class _LoginScreenState extends State<LoginScreen>
             width: 22,
             height: 22,
             decoration: BoxDecoration(
-              color: _isRememberMe
-                  ? const Color(0xFF2E5BFF)
-                  : Colors.transparent,
+              color: _isRememberMe ? _Tok.accent(isDark) : Colors.transparent,
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: _isRememberMe
-                    ? const Color(0xFF2E5BFF)
-                    : const Color(0xFFCCCCCC),
+                    ? _Tok.accent(isDark)
+                    : _Tok.sub(isDark), // 🌟 ពណ៌គែមពេលមិនទាន់គ្រីស
                 width: 1.8,
               ),
             ),
@@ -273,11 +293,11 @@ class _LoginScreenState extends State<LoginScreen>
         const SizedBox(width: 10),
         GestureDetector(
           onTap: () => setState(() => _isRememberMe = !_isRememberMe),
-          child: const Text(
+          child: Text(
             'Remember Me',
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF555555),
+              color: _Tok.muted(isDark), // 🌟 ពណ៌អក្សរ
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -285,11 +305,11 @@ class _LoginScreenState extends State<LoginScreen>
         const Spacer(),
         GestureDetector(
           onTap: () {},
-          child: const Text(
+          child: Text(
             'Forgot Password?',
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF2E5BFF),
+              color: _Tok.accent(isDark), // 🌟 ពណ៌ខៀវ
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -303,6 +323,11 @@ class _LoginScreenState extends State<LoginScreen>
 class _BackgroundDecor extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final blobColor = _Tok.accent(
+      isDark,
+    ).withOpacity(isDark ? 0.03 : 0.06); // កាត់បន្ថយពន្លឺ Blob បន្តិចពេល Dark
+
     return Stack(
       children: [
         // Top-right blob
@@ -312,10 +337,7 @@ class _BackgroundDecor extends StatelessWidget {
           child: Container(
             width: 200,
             height: 200,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF2E5BFF).withOpacity(0.06),
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: blobColor),
           ),
         ),
         // Bottom-left blob
@@ -325,10 +347,7 @@ class _BackgroundDecor extends StatelessWidget {
           child: Container(
             width: 160,
             height: 160,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF2E5BFF).withOpacity(0.05),
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: blobColor),
           ),
         ),
       ],
@@ -340,6 +359,8 @@ class _BackgroundDecor extends StatelessWidget {
 class _LogoSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       children: [
         Container(
@@ -347,17 +368,22 @@ class _LogoSection extends StatelessWidget {
           height: 120,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            gradient: const LinearGradient(
-              colors: [
-                Color.fromARGB(255, 232, 233, 236),
-                Color.fromARGB(255, 255, 255, 255),
-              ],
+            gradient: LinearGradient(
+              colors: isDark
+                  ? [
+                      const Color(0xFF2C2C2C),
+                      const Color(0xFF1E1E1E),
+                    ] // 🌟 Gradient សម្រាប់ Dark Mode
+                  : [
+                      const Color.fromARGB(255, 232, 233, 236),
+                      const Color.fromARGB(255, 255, 255, 255),
+                    ],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF2E5BFF).withOpacity(0.35),
+                color: _Tok.accent(isDark).withOpacity(isDark ? 0.15 : 0.35),
                 blurRadius: 24,
                 offset: const Offset(0, 10),
               ),
@@ -377,14 +403,16 @@ class _LogoSection extends StatelessWidget {
 class _TitleSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       children: [
-        const Text(
+        Text(
           'Welcome Back 👋',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF0F0F0F),
+            color: _Tok.ink(isDark), // 🌟 ពណ៌ចំណងជើង
             letterSpacing: -0.6,
             height: 1.1,
           ),
@@ -394,7 +422,7 @@ class _TitleSection extends StatelessWidget {
           'Sign in to continue your journey',
           style: TextStyle(
             fontSize: 14,
-            color: const Color(0xFF8A8A8A),
+            color: _Tok.sub(isDark), // 🌟 ពណ៌ Subtitle
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -437,6 +465,8 @@ class _SignInButtonState extends State<_SignInButton>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       onTapDown: (_) => _pressCtrl.forward(),
       onTapUp: (_) {
@@ -449,15 +479,20 @@ class _SignInButtonState extends State<_SignInButton>
         child: Container(
           height: 56,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
+            gradient: LinearGradient(
+              colors: [
+                _Tok.accent(isDark),
+                _Tok.accentLt(isDark),
+              ], // 🌟 ពណ៌ Gradient
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF2E5BFF).withOpacity(0.38),
+                color: _Tok.accent(isDark).withOpacity(
+                  isDark ? 0.25 : 0.38,
+                ), // ដំឡើងស្រមោលបន្តិចពេល Dark
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
@@ -469,7 +504,7 @@ class _SignInButtonState extends State<_SignInButton>
               style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: Colors.white, // រក្សាពណ៌ស
                 letterSpacing: 0.3,
               ),
             ),
@@ -484,6 +519,8 @@ class _SignInButtonState extends State<_SignInButton>
 class _OrDivider extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
         Expanded(
@@ -491,7 +528,10 @@ class _OrDivider extends StatelessWidget {
             height: 1,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Colors.transparent, const Color(0xFFDDDDDD)],
+                colors: [
+                  Colors.transparent,
+                  _Tok.divider(isDark),
+                ], // 🌟 ពណ៌បន្ទាត់
               ),
             ),
           ),
@@ -502,7 +542,7 @@ class _OrDivider extends StatelessWidget {
             'Or continue with',
             style: TextStyle(
               fontSize: 14,
-              color: const Color(0xFFAAAAAA),
+              color: _Tok.sub(isDark), // 🌟 ពណ៌អក្សរ
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -512,7 +552,10 @@ class _OrDivider extends StatelessWidget {
             height: 1,
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [const Color(0xFFDDDDDD), Colors.transparent],
+                colors: [
+                  _Tok.divider(isDark),
+                  Colors.transparent,
+                ], // 🌟 ពណ៌បន្ទាត់
               ),
             ),
           ),
@@ -589,6 +632,8 @@ class _SocialButtonState extends State<_SocialButton>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return GestureDetector(
       onTapDown: (_) => _ctrl.forward(),
       onTapUp: (_) {
@@ -602,12 +647,15 @@ class _SocialButtonState extends State<_SocialButton>
           width: 90,
           padding: const EdgeInsets.symmetric(vertical: 13),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: _Tok.surface(isDark), // 🌟 ពណ៌ផ្ទៃ
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFEEEEEE), width: 1.2),
+            border: Border.all(
+              color: _Tok.border(isDark),
+              width: 1.2,
+            ), // 🌟 ពណ៌គែម
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withOpacity(isDark ? 0.25 : 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -616,14 +664,20 @@ class _SocialButtonState extends State<_SocialButton>
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(widget.icon, height: 24, width: 24),
+              Image.asset(
+                widget.icon,
+                height: 24,
+                width: 24,
+                // បើសិន Icon ផ្លែប៉ោមពណ៌ខ្មៅ ហើយអ្នកចង់អោយប្រែពណ៌ពេល Dark Mode អាចប្រើកូដខាងក្រោម:
+                // color: isDark && widget.label == 'Apple' ? Colors.white : null,
+              ),
               const SizedBox(height: 5),
               Text(
                 widget.label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF555555),
+                  color: _Tok.ink(isDark), // 🌟 ពណ៌អក្សរប្រែប្រួលតាម Theme
                 ),
               ),
             ],
@@ -638,21 +692,26 @@ class _SocialButtonState extends State<_SocialButton>
 class _SignUpRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         Text(
           "Don't have an account?",
-          style: TextStyle(fontSize: 14, color: const Color(0xFF8A8A8A)),
+          style: TextStyle(
+            fontSize: 14,
+            color: _Tok.sub(isDark),
+          ), // 🌟 ពណ៌អក្សរ
         ),
         GestureDetector(
           onTap: () => Get.toNamed(AppRoutes.RegisterScreen),
-          child: const Text(
+          child: Text(
             '  Sign Up',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF2E5BFF),
+              color: _Tok.accent(isDark), // 🌟 ពណ៌ខៀវ
             ),
           ),
         ),
@@ -665,26 +724,30 @@ class _SignUpRow extends StatelessWidget {
 class _LoadingOverlay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
-      color: Colors.black.withOpacity(0.25),
+      color: Colors.black.withOpacity(
+        isDark ? 0.5 : 0.25,
+      ), // 🌟 ងងឹតជាងមុនបន្តិចពេល Dark
       child: Center(
         child: Container(
           width: 72,
           height: 72,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: _Tok.surface(isDark), // 🌟 ផ្ទៃ Loading Card
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withOpacity(isDark ? 0.4 : 0.12),
                 blurRadius: 20,
                 offset: const Offset(0, 6),
               ),
             ],
           ),
-          child: const Center(
+          child: Center(
             child: CircularProgressIndicator(
-              color: Color(0xFF2E5BFF),
+              color: _Tok.accent(isDark), // 🌟 ពណ៌ Loading Indicator
               strokeWidth: 2.5,
             ),
           ),

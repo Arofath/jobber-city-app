@@ -140,15 +140,23 @@ class _SlideCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final gradColors = _gradients[index % _gradients.length];
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark; // 🌟 ឆែកមើល Dark Mode
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       child: Container(
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(22),
+          border: isDark
+              ? Border.all(color: Colors.white10)
+              : null, // 🌟 បន្ថែមបន្ទាត់ព្រាលៗជុំវិញកាតពេល Dark Mode
           boxShadow: [
             BoxShadow(
-              color: gradColors[0].withOpacity(0.28),
+              // 🌟 ប្តូរពណ៌ស្រមោលកាតឱ្យស៊ីគ្នានឹង Dark Mode
+              color: isDark
+                  ? Colors.black.withOpacity(0.4)
+                  : gradColors[0].withOpacity(0.28),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -180,7 +188,9 @@ class _SlideCard extends StatelessWidget {
                       end: Alignment.bottomCenter,
                       colors: [
                         Colors.transparent,
-                        Colors.black.withOpacity(0.45),
+                        Colors.black.withOpacity(
+                          isDark ? 0.6 : 0.45,
+                        ), // 🌟 ដំឡើងពណ៌ខ្មៅបន្តិចពេល Dark Mode ដើម្បីឱ្យអក្សរងាយអាន
                       ],
                     ),
                   ),
@@ -209,6 +219,8 @@ class _PlaceholderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (emoji, title, sub) = _labels[index % _labels.length];
+
+    // 🌟 កន្លែងនេះមិនចាំបាច់ដូរពណ៌ទេ ព្រោះអក្សរពណ៌ស និង Gradient នេះត្រូវនឹង Dark Mode ស្រាប់
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -289,6 +301,11 @@ class _DotIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark; // 🌟
+    final primaryColor = Theme.of(
+      context,
+    ).primaryColor; // 🌟 ទាញយកពណ៌ចេញពី Theme
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(count, (i) {
@@ -300,7 +317,10 @@ class _DotIndicator extends StatelessWidget {
           width: active ? 24 : 8,
           height: 8,
           decoration: BoxDecoration(
-            color: active ? const Color(0xFF2E5BFF) : const Color(0xFFDDDDDD),
+            // 🌟 ប្រើប្រាស់ពណ៌ពី Theme និងផ្លាស់ប្តូរពណ៌ Dot ដែលមិន Active តាម Light/Dark Mode
+            color: active
+                ? primaryColor
+                : (isDark ? Colors.white24 : const Color(0xFFDDDDDD)),
             borderRadius: BorderRadius.circular(4),
           ),
         );

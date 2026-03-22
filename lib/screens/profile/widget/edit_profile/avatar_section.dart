@@ -9,10 +9,17 @@ class AvatarSection extends StatelessWidget {
   final EditProfileController controller;
   const AvatarSection({super.key, required this.controller});
 
-   static const Color _accent = Color(0xFF2E5BFF);
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = isDark ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+    final bg = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFEEEEEE);
+    final iconColor = isDark
+        ? const Color(0xFF757575)
+        : const Color(0xFFBBBBBB);
+    final borderColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final shadowColor = Colors.black.withOpacity(isDark ? 0.3 : 0.1);
+
     return Center(
       child: Stack(
         children: [
@@ -23,10 +30,10 @@ class AvatarSection extends StatelessWidget {
               height: 110,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: const Color(0xFFEEEEEE),
+                color: bg,
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
+                    color: shadowColor,
                     blurRadius: 20,
                     offset: const Offset(0, 6),
                   ),
@@ -41,11 +48,7 @@ class AvatarSection extends StatelessWidget {
                     : null,
               ),
               child: file == null
-                  ? const Icon(
-                      Icons.person_rounded,
-                      size: 52,
-                      color: Color(0xFFBBBBBB),
-                    )
+                  ? Icon(Icons.person_rounded, size: 52, color: iconColor)
                   : null,
             );
           }),
@@ -58,12 +61,12 @@ class AvatarSection extends StatelessWidget {
                 width: 34,
                 height: 34,
                 decoration: BoxDecoration(
-                  color: _accent,
+                  color: accent,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2.5),
+                  border: Border.all(color: borderColor, width: 2.5),
                   boxShadow: [
                     BoxShadow(
-                      color: _accent.withOpacity(0.4),
+                      color: accent.withOpacity(0.4),
                       blurRadius: 10,
                       offset: const Offset(0, 3),
                     ),

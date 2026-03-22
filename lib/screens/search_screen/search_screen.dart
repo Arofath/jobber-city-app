@@ -1,3 +1,5 @@
+// lib/screens/search_screen.dart
+
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/data/job_data/job_list.dart';
 import 'package:jobber_city_app/models/job_model.dart';
@@ -54,25 +56,46 @@ class _SearchScreenState extends State<SearchScreen> {
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    // 🌟 ឆែកមើលពន្លឺ (Brightness) ថាជា Dark Mode ឬ Light Mode
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: Theme.of(
+        context,
+      ).scaffoldBackgroundColor, // 🌟 ប្តូរពណ៌ Background តាម Theme
       body: SafeArea(
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             children: [
+              const SizedBox(height: 10), // បន្ថែមគម្លាតពីលើបន្តិច
               Row(
                 children: [
                   InkWell(
                     onTap: () {
                       Navigator.of(context).pop();
                     },
-                    child: Icon(Icons.arrow_back),
+                    child: Padding(
+                      padding: const EdgeInsets.only(
+                        right: 8.0,
+                        top: 8.0,
+                        bottom: 8.0,
+                      ),
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        color: Theme.of(
+                          context,
+                        ).iconTheme.color, // 🌟 ប្តូរពណ៌ Icon តាម Theme
+                        size: 20,
+                      ),
+                    ),
                   ),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 5),
                   Expanded(
                     child: _buildSearchBar(
                       controller: searchCtrl,
                       onChanged: _onSearchChanged,
+                      isDark: isDark, // 🌟 បោះ isDark ទៅឲ្យ SearchBar
                       onClear: () {
                         searchCtrl.clear();
                         _onSearchChanged('');
@@ -91,13 +114,18 @@ class _SearchScreenState extends State<SearchScreen> {
                       style: TextStyle(
                         fontSize: AppTextStyles.sizeTitle,
                         fontWeight: FontWeight.bold,
+                        color: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.color, // 🌟 ប្តូរពណ៌អក្សរ
                       ),
                     ),
-                    _buildTransfer(),
+                    _buildTransfer(isDark), // 🌟 បោះ isDark ទៅឲ្យ Filter Menu
                   ],
                 ),
               const SizedBox(height: 10),
-              Expanded(child: _buildBody(width)),
+              Expanded(
+                child: _buildBody(width, isDark),
+              ), // 🌟 បោះ isDark ទៅទីនេះដែរ
             ],
           ),
         ),
@@ -105,51 +133,66 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  PopupMenuButton<String> _buildTransfer() {
+  PopupMenuButton<String> _buildTransfer(bool isDark) {
     return PopupMenuButton<String>(
       icon: Image.asset(
         AssetIcon.transfer,
         height: 20,
-        color: AppColors.primaryColor,
+        color: isDark
+            ? Colors.blue[300]
+            : Theme.of(context).primaryColor, // 🌟 សម្រួលពណ៌ Icon
       ),
-      color: Color(0xFFFFFFFF),
+      color: Theme.of(context).cardColor, // 🌟 ប្តូរពណ៌ផ្ទៃ PopupMenu
+      surfaceTintColor: Colors.transparent, // ដកពណ៌ស្រមោលរំខានរបស់ Material 3
       onSelected: (String value) {
         setState(() {
           selectedSort = value;
           // បញ្ជាក់៖ អ្នកអាចហៅ API ដើម្បី Sort ទិន្នន័យនៅទីនេះ
         });
       },
-      // រចនាប័ទ្មប្រអប់ទម្លាក់ (Shape & Color)
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: isDark
+            ? const BorderSide(color: Colors.white10)
+            : BorderSide.none, // 🌟 បន្ថែមបន្ទាត់ស៊ុមពេល Dark Mode
+      ),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
-        _buildPopupItem("Alphabetical (A to Z)"),
-        const PopupMenuDivider(), // បន្ទាត់ខណ្ឌ
-        _buildPopupItem("Most Relevant"),
+        _buildPopupItem("Alphabetical (A to Z)", isDark),
         const PopupMenuDivider(),
-        _buildPopupItem("Highest Salary"),
+        _buildPopupItem("Most Relevant", isDark),
         const PopupMenuDivider(),
-        _buildPopupItem("Newly Posted"),
+        _buildPopupItem("Highest Salary", isDark),
         const PopupMenuDivider(),
-        _buildPopupItem("Ending Soon"),
+        _buildPopupItem("Newly Posted", isDark),
+        const PopupMenuDivider(),
+        _buildPopupItem("Ending Soon", isDark),
       ],
     );
   }
 
-  PopupMenuItem<String> _buildPopupItem(String title) {
+  PopupMenuItem<String> _buildPopupItem(String title, bool isDark) {
+    final isSelected = selectedSort == title;
+
     return PopupMenuItem<String>(
       value: title,
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.w500,
-          color: Colors.black,
+          fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+          color: isSelected
+              ? (isDark
+                    ? Colors.blue[300]
+                    : Theme.of(context).primaryColor) // បន្លិចអក្សរដែលបានរើស
+              : Theme.of(
+                  context,
+                ).textTheme.bodyMedium?.color, // 🌟 ប្តូរពណ៌អក្សរធម្មតា
         ),
       ),
     );
   }
 
-  Widget _buildBody(double width) {
+  Widget _buildBody(double width, bool isDark) {
     if (isLoading) {
       return Center(
         child: Lottie.asset('assets/lotties/Circle-Load.json', height: 100),
@@ -160,22 +203,39 @@ class _SearchScreenState extends State<SearchScreen> {
       return Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.search_off, size: 80, color: Colors.grey[400]),
-          const SizedBox(height: 10),
-          const Text(
-            "Not Found",
-            style: TextStyle(fontSize: 20, color: Colors.grey),
+          Icon(
+            Icons.search_off_rounded,
+            size: 80,
+            color: Theme.of(context).hintColor.withOpacity(0.3), // 🌟
           ),
+          const SizedBox(height: 16),
+          Text(
+            "Not Found",
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.bold,
+              color: Theme.of(context).textTheme.titleLarge?.color, // 🌟
+            ),
+          ),
+          const SizedBox(height: 8),
           Text(
             "Sorry, we couldn't find any jobs for '$searchQuery'",
             textAlign: TextAlign.center,
+            style: TextStyle(
+              color: Theme.of(context).hintColor, // 🌟
+            ),
           ),
         ],
       );
     }
 
     if (searchQuery.isEmpty) {
-      return const Center(child: Text("Type something to search jobs"));
+      return Center(
+        child: Text(
+          "Type something to search jobs",
+          style: TextStyle(color: Theme.of(context).hintColor), // 🌟
+        ),
+      );
     }
 
     return ListView.builder(
@@ -202,39 +262,59 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget _buildSearchBar({
     required TextEditingController controller,
     required Function(String) onChanged,
+    required bool isDark, // 🌟 ទទួលយកអថេរ isDark
     VoidCallback? onClear,
   }) {
     return TextField(
       controller: controller,
       onChanged: onChanged,
       keyboardType: TextInputType.webSearch,
+      style: TextStyle(
+        color: Theme.of(
+          context,
+        ).textTheme.bodyLarge?.color, // 🌟 ប្តូរពណ៌អក្សរវាយបញ្ចូល
+      ),
       decoration: InputDecoration(
         hintText: 'Search for jobs or companies',
-        hintStyle: TextStyle(color: AppColors.textSecondary),
+        hintStyle: TextStyle(
+          color: Theme.of(context).hintColor.withOpacity(0.6),
+        ), // 🌟
         prefixIcon: Padding(
-          padding: const EdgeInsets.all(8.0),
-          child: Image.asset(AssetIcon.search, height: 20),
+          padding: const EdgeInsets.all(12.0),
+          child: Image.asset(
+            AssetIcon.search,
+            height: 20,
+            color: Theme.of(context).hintColor, // 🌟 ប្តូរពណ៌ Icon Search
+          ),
         ),
         suffixIcon: controller.text.isNotEmpty
             ? IconButton(
-                icon: Icon(Icons.clear, color: AppColors.primaryColor),
+                icon: Icon(
+                  Icons.clear_rounded,
+                  color: isDark
+                      ? Colors.blue[300]
+                      : Theme.of(context).primaryColor, // 🌟
+                  size: 20,
+                ),
                 onPressed: onClear,
               )
             : Padding(
-                padding: const EdgeInsets.all(10.0),
+                padding: const EdgeInsets.all(12.0),
                 child: InkWell(
                   onTap: () {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => FilterOptionScreen(),
+                        builder: (context) => const FilterOptionScreen(),
                       ),
                     );
                   },
                   child: Image.asset(
                     AssetIcon.filter,
                     height: 20,
-                    color: AppColors.primaryColor,
+                    color: isDark
+                        ? Colors.blue[300]
+                        : Theme.of(context).primaryColor, // 🌟
                   ),
                 ),
               ),
@@ -243,8 +323,11 @@ class _SearchScreenState extends State<SearchScreen> {
           borderSide: BorderSide.none,
         ),
         filled: true,
-        fillColor: AppColors.textfieldfillcolor,
-        focusColor: AppColors.primaryColor,
+        // 🌟 ប្តូរពណ៌ Background ប្រអប់ Search ពេល Dark Mode ឲ្យដូចនឹង Screen ផ្សេង
+        fillColor: isDark
+            ? Theme.of(context).dividerColor.withOpacity(0.05)
+            : AppColors.textfieldfillcolor,
+        contentPadding: const EdgeInsets.symmetric(vertical: 0),
       ),
     );
   }

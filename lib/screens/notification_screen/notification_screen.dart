@@ -1,7 +1,6 @@
 // lib/screens/notification_screen.dart
 
 import 'package:flutter/material.dart';
-import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
 // ── Data Model ─────────────────────────────────────────────────
@@ -25,6 +24,7 @@ class _NotifItem {
   });
 }
 
+// 🌟 ពណ៌ផ្ទៃ Background របស់ Icon ខ្ញុំទុកដដែលព្រោះវាជាពណ៌ស្រាលៗ (Pastel) ស្រាប់
 const _generalNotifications = [
   _NotifItem(
     title: 'Security Updates!',
@@ -101,17 +101,35 @@ class _NotificationScreenState extends State<NotificationScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark; // 🌟 ឆែក Dark Mode
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(
+        context,
+      ).scaffoldBackgroundColor, // 🌟 ប្តូរទៅពណ៌ Theme
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(
+          context,
+        ).scaffoldBackgroundColor, // 🌟 ប្តូរទៅពណ៌ Theme
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-
-        title: const Text(
+        leading: GestureDetector(
+          onTap: () => Navigator.of(context).pop(),
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 16,
+            color: Theme.of(
+              context,
+            ).iconTheme.color, // 🌟 ប្តូរពណ៌ Icon ត្រឡប់ក្រោយ
+          ),
+        ),
+        title: Text(
           'Notification',
           style: TextStyle(
-            color: Color(0xFF0F0F0F),
+            color: Theme.of(
+              context,
+            ).textTheme.titleLarge?.color, // 🌟 ដូរពណ៌អក្សរតាមពន្លឺ
             fontWeight: FontWeight.w700,
             letterSpacing: -0.3,
           ),
@@ -124,12 +142,17 @@ class _NotificationScreenState extends State<NotificationScreen>
             height: 38,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              border: Border.all(color: const Color(0xFFDDDDDD), width: 1.5),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white24
+                    : const Color(0xFFDDDDDD), // 🌟 បន្ទាត់ Border
+                width: 1.5,
+              ),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.more_horiz_rounded,
               size: 18,
-              color: Color(0xFF0F0F0F),
+              color: Theme.of(context).iconTheme.color, // 🌟 ពណ៌ចំណុចបី
             ),
           ),
         ],
@@ -138,12 +161,14 @@ class _NotificationScreenState extends State<NotificationScreen>
           child: TabBar(
             controller: _tabController,
             padding: const EdgeInsets.symmetric(horizontal: 20),
-            labelColor: AppColors.primaryColor,
-            unselectedLabelColor: const Color(0xFF9E9E9E),
-            indicatorColor: AppColors.primaryColor,
+            labelColor: Theme.of(context).primaryColor, // 🌟
+            unselectedLabelColor: Theme.of(context).hintColor, // 🌟
+            indicatorColor: Theme.of(context).primaryColor, // 🌟
             indicatorWeight: 2.5,
             indicatorSize: TabBarIndicatorSize.tab,
-            dividerColor: const Color(0xFFEEEEEE),
+            dividerColor: Theme.of(
+              context,
+            ).dividerColor.withOpacity(isDark ? 0.1 : 0.5), // 🌟
             labelStyle: const TextStyle(
               fontWeight: FontWeight.w600,
               fontSize: 14,
@@ -167,24 +192,29 @@ class _NotificationScreenState extends State<NotificationScreen>
   }
 
   Widget _buildEmptyState() {
+    final isDark = Theme.of(context).brightness == Brightness.dark; // 🌟
+
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Image.asset(AssetIcon.placeholder, height: 240, width: 240),
           const SizedBox(height: 20),
-          const Text(
+          Text(
             'No Notifications',
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF0F0F0F),
+              color: Theme.of(context).textTheme.titleLarge?.color, // 🌟
             ),
           ),
           const SizedBox(height: 6),
           Text(
             "You don't have any notifications at this time",
-            style: TextStyle(fontSize: 13, color: Colors.grey[500]),
+            style: TextStyle(
+              fontSize: 13,
+              color: isDark ? Colors.white54 : Colors.grey[500], // 🌟
+            ),
           ),
         ],
       ),
@@ -249,6 +279,10 @@ class _NotifCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final showNew = item.isNew && !isRead;
+    final isDark =
+        Theme.of(context).brightness ==
+        Brightness.dark; // 🌟 ឆែក Dark Mode នៅក្នុងកាត
+    final primaryColor = Theme.of(context).primaryColor;
 
     return GestureDetector(
       onTap: onTap,
@@ -257,17 +291,25 @@ class _NotifCard extends StatelessWidget {
         curve: Curves.easeInOut,
         margin: const EdgeInsets.symmetric(vertical: 4),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(
+            context,
+          ).cardColor, // 🌟 ប្តូរពណ៌ Card ទៅពណ៌ខ្មៅពេល Dark Mode
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isExpanded
-                ? const Color(0xFF2E5BFF).withOpacity(0.2)
-                : const Color(0xFFEEEEEE),
+                ? primaryColor.withOpacity(
+                    isDark ? 0.4 : 0.2,
+                  ) // 🌟 បញ្ជាក់បន្ទាត់ពេលចុចទម្លាក់ចុះ
+                : (isDark
+                      ? Colors.white10
+                      : const Color(0xFFEEEEEE)), // 🌟 បន្ទាត់ស្តើងធម្មតា
             width: 1.2,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isExpanded ? 0.07 : 0.04),
+              color: Colors.black.withOpacity(
+                isExpanded ? (isDark ? 0.3 : 0.07) : (isDark ? 0.2 : 0.04),
+              ), // 🌟
               blurRadius: isExpanded ? 16 : 8,
               offset: const Offset(0, 3),
             ),
@@ -287,7 +329,10 @@ class _NotifCard extends StatelessWidget {
                     width: 46,
                     height: 46,
                     decoration: BoxDecoration(
-                      color: item.iconBg,
+                      // 🌟 បើ Dark Mode បន្ថយពន្លឺ Background បន្តិចកុំឲ្យចាំងពេក
+                      color: isDark
+                          ? item.iconBg.withOpacity(0.1)
+                          : item.iconBg,
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: Icon(item.icon, color: item.iconColor, size: 22),
@@ -303,10 +348,12 @@ class _NotifCard extends StatelessWidget {
                             Expanded(
                               child: Text(
                                 item.title,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 14.5,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF0F0F0F),
+                                  color: Theme.of(
+                                    context,
+                                  ).textTheme.titleMedium?.color, // 🌟
                                   letterSpacing: -0.2,
                                 ),
                               ),
@@ -320,9 +367,11 @@ class _NotifCard extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           item.date,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11.5,
-                            color: Color(0xFFAAAAAA),
+                            color: Theme.of(
+                              context,
+                            ).hintColor.withOpacity(0.5), // 🌟
                             fontWeight: FontWeight.w400,
                           ),
                         ),
@@ -338,8 +387,8 @@ class _NotifCard extends StatelessWidget {
                       Icons.keyboard_arrow_down_rounded,
                       size: 20,
                       color: isExpanded
-                          ? const Color(0xFF2E5BFF)
-                          : const Color(0xFFCCCCCC),
+                          ? primaryColor // 🌟
+                          : Theme.of(context).hintColor.withOpacity(0.3), // 🌟
                     ),
                   ),
                 ],
@@ -357,14 +406,18 @@ class _NotifCard extends StatelessWidget {
                   children: [
                     Container(
                       height: 1,
-                      color: const Color(0xFFF0F0F0),
+                      color: Theme.of(
+                        context,
+                      ).dividerColor.withOpacity(0.1), // 🌟
                       margin: const EdgeInsets.only(bottom: 12),
                     ),
                     Text(
                       item.message,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: Color(0xFF555555),
+                        color: Theme.of(
+                          context,
+                        ).textTheme.bodyMedium?.color, // 🌟
                         height: 1.6,
                       ),
                     ),
@@ -385,9 +438,9 @@ class _NotifCard extends StatelessWidget {
                   item.message,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: Color(0xFFAAAAAA),
+                    color: Theme.of(context).hintColor, // 🌟
                     height: 1.4,
                   ),
                 ),
@@ -406,7 +459,7 @@ class _NewBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFF2E5BFF),
+        color: Theme.of(context).primaryColor, // 🌟
         borderRadius: BorderRadius.circular(20),
       ),
       child: const Text(

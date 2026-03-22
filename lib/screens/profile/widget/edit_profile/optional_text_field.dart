@@ -8,6 +8,7 @@ class OptionalTextField extends StatelessWidget {
   final String hint;
   final TextInputType? keyboardType;
   final IconData? icon;
+
   const OptionalTextField({
     super.key,
     required this.label,
@@ -17,24 +18,32 @@ class OptionalTextField extends StatelessWidget {
     this.icon,
   });
 
-  static const Color _ink = Color(0xFF1A1A1A);
-
   @override
   Widget build(BuildContext context) {
+    // 🌟 ឆែក Theme
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = isDark ? Colors.white : const Color(0xFF1A1A1A);
+    // ពណ៌ Cursor
+    final cursorColor = isDark
+        ? const Color(0xFF8AABFF)
+        : const Color(0xFF2E5BFF);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FieldLabel(label: label),
+        FieldLabel(label: label), // FieldLabel នេះកែ Dark Mode រួចហើយ
         const SizedBox(height: 6),
         TextField(
           controller: controller,
           keyboardType: keyboardType,
-          style: const TextStyle(
+          cursorColor: cursorColor, // ប្តូរពណ៌ Cursor កុំឱ្យបាត់ក្នុង Dark Mode
+          style: TextStyle(
             fontSize: 14,
-            color: _ink,
+            color: ink,
             fontWeight: FontWeight.w500,
           ),
-          decoration: inputDeco(hint: hint, icon: icon),
+          // 🌟 បន្ថែម isDark បញ្ជូនទៅកាន់ inputDeco
+          decoration: inputDeco(hint: hint, icon: icon, isDark: isDark),
         ),
       ],
     );

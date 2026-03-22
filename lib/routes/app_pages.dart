@@ -50,6 +50,7 @@ import 'package:jobber_city_app/screens/setting/notification_setting_screen.dart
 import 'package:jobber_city_app/screens/setting/personal_information_screen.dart';
 import 'package:jobber_city_app/screens/setting/security_screen.dart';
 import 'package:jobber_city_app/screens/setting/setting_screen.dart';
+import 'package:jobber_city_app/screens/setting/theme_mode_screen.dart';
 import 'package:jobber_city_app/screens/splash_screen/splash_screen.dart';
 
 class AppPages {
@@ -81,12 +82,13 @@ class AppPages {
     AppRoutes.setting: (context) => const SettingScreen(),
     AppRoutes.jobSeekingStatus: (context) => const JobSeekingStatusScreem(),
     AppRoutes.personalInfo: (context) => const PersonalInformationScreen(),
-    AppRoutes.notificationSetting: (context) =>
+    AppRoutes.notificationSettingScreen: (context) =>
         const NotificationSettingScreen(),
     AppRoutes.security: (context) => const SecurityScreen(),
     AppRoutes.helpCenter: (context) => const HelpCenterScreen(),
     AppRoutes.inviteFriends: (context) => const InviteFriendsScreen(),
     AppRoutes.deactivateAccount: (context) => DeactivateAccountScreen(),
+    AppRoutes.themeMode: (context) => const ThemeModeScreen(),
     AppRoutes.customerSevice: (context) => const CustomerServiceScreen(),
     AppRoutes.linkededAccount: (context) => const LinkedAccountScreen(),
     AppRoutes.aboutUs: (context) => const AboutUsScreen(),

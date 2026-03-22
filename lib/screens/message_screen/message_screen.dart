@@ -5,8 +5,6 @@ import 'package:flutter_chat_types/flutter_chat_types.dart' as types;
 import 'package:flutter_chat_ui/flutter_chat_ui.dart';
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/chat_controller.dart';
-// កុំភ្លេច Import ChatController របស់អ្នកមកទីនេះផង
-// import 'package:jobber_city_app/controllers/chat_controller.dart';
 
 class MessageScreen extends StatefulWidget {
   const MessageScreen({super.key});
@@ -16,54 +14,72 @@ class MessageScreen extends StatefulWidget {
 }
 
 class _MessageScreenState extends State<MessageScreen> {
-  // ហៅ Controller មកប្រើប្រាស់
   final ChatController chatController = Get.put(ChatController());
 
   // ── Design tokens ────────────
-  static const Color _ink = Color(0xFF0F0F0F);
   static const Color _sentBg = Color(0xFF2E5BFF);
-  static const Color _receivedBg = Color(0xFFF2F4FF);
 
   @override
   Widget build(BuildContext context) {
+    // 🌟 ទាញយកពន្លឺ និងពណ៌ពី Theme បច្ចុប្បន្ន
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor;
+    final scaffoldBg = Theme.of(context).scaffoldBackgroundColor;
+    final cardColor = Theme.of(context).cardColor;
+    final textColor =
+        Theme.of(context).textTheme.bodyLarge?.color ?? Colors.black;
+
     return Scaffold(
-      backgroundColor: Colors.white,
-      appBar: _buildAppBar(context),
-      // រុំ Chat ជាមួយ Obx ដើម្បីឱ្យវា Update ពេលមានសារថ្មី
+      backgroundColor: scaffoldBg, // 🌟
+      appBar: _buildAppBar(
+        context,
+        isDark,
+        primaryColor,
+      ), // 🌟 បញ្ជូនអថេរទៅ AppBar
       body: Obx(() {
         return Chat(
-          messages: chatController.messages.toList(), // ទាញ List ពី Controller
+          messages: chatController.messages.toList(),
           onSendPressed: (types.PartialText message) {
-            chatController.sendMessage(message.text); // បញ្ជូនទៅ Controller
+            chatController.sendMessage(message.text);
           },
-          user: chatController.userProfile, // ទាញ User ពី Controller
+          user: chatController.userProfile,
           showUserAvatars: true,
           showUserNames: false,
-          avatarBuilder: _buildAvatar,
+          avatarBuilder: (user) => _buildAvatar(
+            context,
+            user,
+            isDark,
+            primaryColor,
+          ), // 🌟 បញ្ជូន context និង theme
           typingIndicatorOptions: TypingIndicatorOptions(
             typingUsers: chatController.isTyping.value
                 ? [chatController.aiProfile]
                 : [],
           ),
+          // 🌟 ប្រើប្រាស់ការត្រួតពិនិត្យ isDark ដើម្បីផ្លាស់ប្តូរពណ៌ Theme របស់ Chat ទាំងមូល
           theme: DefaultChatTheme(
-            backgroundColor: const Color(0xFFF8F9FF),
-            primaryColor: _sentBg,
-            secondaryColor: _receivedBg,
+            backgroundColor: isDark ? scaffoldBg : const Color(0xFFF8F9FF),
+            primaryColor: _sentBg, // ពណ៌សារដែលយើងផ្ញើ (រក្សាពណ៌ខៀវដដែល)
+            secondaryColor: isDark
+                ? cardColor
+                : const Color(0xFFF2F4FF), // ពណ៌សារដែល AI ផ្ញើមក
             sentMessageBodyTextStyle: const TextStyle(
               color: Colors.white,
               fontSize: 14,
               height: 1.45,
             ),
-            receivedMessageBodyTextStyle: const TextStyle(
-              color: Color(0xFF1A1A1A),
+            receivedMessageBodyTextStyle: TextStyle(
+              color: textColor, // 🌟 ដូរពណ៌អក្សរ AI តាម Theme
               fontSize: 14,
               height: 1.45,
             ),
             messageBorderRadius: 18,
             messageInsetsHorizontal: 14,
             messageInsetsVertical: 10,
-            inputBackgroundColor: Colors.white,
-            inputTextColor: _ink,
+            inputBackgroundColor: isDark
+                ? cardColor
+                : Colors.white, // 🌟 ពណ៌ប្រអប់វាយអក្សរ
+            inputTextColor: textColor, // 🌟
             inputTextStyle: const TextStyle(fontSize: 14, height: 1.4),
             inputPadding: const EdgeInsets.symmetric(
               horizontal: 20,
@@ -72,11 +88,16 @@ class _MessageScreenState extends State<MessageScreen> {
             inputMargin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
             inputBorderRadius: const BorderRadius.all(Radius.circular(20)),
             inputContainerDecoration: BoxDecoration(
-              color: Colors.white,
+              color: isDark ? cardColor : Colors.white, // 🌟
               borderRadius: BorderRadius.circular(20),
+              border: isDark
+                  ? Border.all(color: Colors.white10)
+                  : null, // 🌟 បន្ថែមបន្ទាត់ពេល Dark Mode
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withOpacity(0.07),
+                  color: Colors.black.withOpacity(
+                    isDark ? 0.3 : 0.07,
+                  ), // 🌟 សម្រួលស្រមោល
                   blurRadius: 16,
                   offset: const Offset(0, 4),
                 ),
@@ -105,18 +126,18 @@ class _MessageScreenState extends State<MessageScreen> {
               ),
             ),
             typingIndicatorTheme: TypingIndicatorTheme(
-              animatedCirclesColor: const Color(
-                0xFF2E5BFF,
-              ), // ពណ៌ចំណុចលោតៗ (ពណ៌ខៀវ)
+              animatedCirclesColor: primaryColor, // 🌟
               animatedCircleSize: 5.0,
               bubbleBorder: const BorderRadius.all(Radius.circular(27.0)),
-              bubbleColor: const Color(0xFFF2F4FF), // ពណ៌ផ្ទៃខាងក្រោយរបស់វា
-              countAvatarColor: const Color(0xFF2E5BFF),
+              bubbleColor: isDark
+                  ? cardColor
+                  : const Color(0xFFF2F4FF), // 🌟 ពណ៌ប្រអប់ពេលកំពុងវាយ
+              countAvatarColor: primaryColor,
               countTextColor: Colors.white,
-              multipleUserTextStyle: const TextStyle(
+              multipleUserTextStyle: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w500,
-                color: Color(0xFF1A1A1A),
+                color: textColor, // 🌟
               ),
             ),
           ),
@@ -125,34 +146,50 @@ class _MessageScreenState extends State<MessageScreen> {
     );
   }
 
-  Widget _buildAvatar(types.User author) {
-    if (author.id != chatController.aiProfile.id)
+  // 🌟 បន្ថែម Parameters ដើម្បីងាយស្រួលគ្រប់គ្រងពណ៌
+  Widget _buildAvatar(
+    BuildContext context,
+    types.User author,
+    bool isDark,
+    Color primaryColor,
+  ) {
+    if (author.id != chatController.aiProfile.id) {
       return const SizedBox.shrink();
+    }
 
-    return const Padding(
-      padding: EdgeInsets.only(right: 8),
+    return Padding(
+      padding: const EdgeInsets.only(right: 8),
       child: CircleAvatar(
         radius: 16,
-        backgroundColor: Color(0xFFEEF2FF),
+        backgroundColor: isDark
+            ? primaryColor.withOpacity(0.15)
+            : const Color(0xFFEEF2FF), // 🌟
         child: Icon(
           Icons.smart_toy_rounded,
           size: 20,
-          color: Color(0xFF2E5BFF),
+          color: isDark ? Colors.blue[300] : const Color(0xFF2E5BFF), // 🌟
         ),
       ),
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  PreferredSizeWidget _buildAppBar(
+    BuildContext context,
+    bool isDark,
+    Color primaryColor,
+  ) {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor, // 🌟
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
       titleSpacing: 0,
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(height: 1, color: const Color(0xFFEEEEEE)),
+        child: Container(
+          height: 1,
+          color: Theme.of(context).dividerColor.withOpacity(0.1), // 🌟
+        ),
       ),
       title: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -160,12 +197,16 @@ class _MessageScreenState extends State<MessageScreen> {
           children: [
             Stack(
               children: [
-                const CircleAvatar(
+                CircleAvatar(
                   radius: 20,
-                  backgroundColor: Color(0xFFEEF2FF),
+                  backgroundColor: isDark
+                      ? primaryColor.withOpacity(0.15)
+                      : const Color(0xFFEEF2FF), // 🌟
                   child: Icon(
                     Icons.auto_awesome,
-                    color: Color(0xFF2E5BFF),
+                    color: isDark
+                        ? Colors.blue[300]
+                        : const Color(0xFF2E5BFF), // 🌟
                     size: 22,
                   ),
                 ),
@@ -178,14 +219,19 @@ class _MessageScreenState extends State<MessageScreen> {
                     decoration: BoxDecoration(
                       color: const Color(0xFF22C55E),
                       shape: BoxShape.circle,
-                      border: Border.all(color: Colors.white, width: 2),
+                      border: Border.all(
+                        color: Theme.of(
+                          context,
+                        ).scaffoldBackgroundColor, // 🌟 យកពណ៌ Background មកធ្វើជា Border របស់ចំនុច Online
+                        width: 2,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
             const SizedBox(width: 12),
-            const Expanded(
+            Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -194,12 +240,14 @@ class _MessageScreenState extends State<MessageScreen> {
                     style: TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF0F0F0F),
+                      color: Theme.of(
+                        context,
+                      ).textTheme.titleLarge?.color, // 🌟
                       letterSpacing: -0.2,
                     ),
                   ),
-                  SizedBox(height: 2),
-                  Text(
+                  const SizedBox(height: 2),
+                  const Text(
                     'Always here to help',
                     style: TextStyle(
                       fontSize: 12,
@@ -212,7 +260,8 @@ class _MessageScreenState extends State<MessageScreen> {
             ),
             _AppBarAction(
               icon: Icons.cleaning_services_rounded,
-              // ហៅ Clear Chat ពី Controller
+              isDark: isDark, // 🌟 បញ្ជូនទៅប៊ូតុង
+              primaryColor: primaryColor, // 🌟
               onTap: () => chatController.clearChat(),
             ),
             const SizedBox(width: 8),
@@ -226,8 +275,15 @@ class _MessageScreenState extends State<MessageScreen> {
 class _AppBarAction extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
+  final bool isDark;
+  final Color primaryColor;
 
-  const _AppBarAction({required this.icon, required this.onTap});
+  const _AppBarAction({
+    required this.icon,
+    required this.onTap,
+    required this.isDark,
+    required this.primaryColor,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -237,10 +293,19 @@ class _AppBarAction extends StatelessWidget {
         width: 38,
         height: 38,
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F5),
+          color: isDark
+              ? Theme.of(context).dividerColor.withOpacity(0.05)
+              : const Color(0xFFF5F5F5), // 🌟 ដូរ Background ប៊ូតុង Clean Chat
           borderRadius: BorderRadius.circular(12),
+          border: isDark
+              ? Border.all(color: Colors.white10)
+              : null, // 🌟 បន្ថែមបន្ទាត់ស្តើងពេល Dark Mode
         ),
-        child: Icon(icon, size: 18, color: const Color(0xFF2E5BFF)),
+        child: Icon(
+          icon,
+          size: 18,
+          color: isDark ? Colors.blue[300] : const Color(0xFF2E5BFF), // 🌟
+        ),
       ),
     );
   }

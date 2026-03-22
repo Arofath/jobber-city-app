@@ -185,13 +185,17 @@ class _SplashScreenState extends State<SplashScreen>
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark; // 🌟 ឆែក Dark Mode
 
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(
+        context,
+      ).scaffoldBackgroundColor, // 🌟 ប្រើប្រាស់ពណ៌ពី Theme
       body: Stack(
         children: [
           // ── Background blobs ─────────────────────────
-          _buildBlobs(size),
+          _buildBlobs(size, isDark),
 
           // ── Main content ─────────────────────────────
           SafeArea(
@@ -200,17 +204,18 @@ class _SplashScreenState extends State<SplashScreen>
                 const Spacer(flex: 3),
 
                 // Logo
-                _buildLogo(),
+                _buildLogo(isDark),
 
-                const SizedBox(height: 32),
-
+                const Spacer(
+                  flex: 2,
+                ), // 🌟 បន្ថែម Spacer ដើម្បីរុញ Logo ឱ្យនៅកណ្តាលបន្តិច
                 // App name + tagline
-                _buildTagline(),
+                _buildTagline(isDark),
 
                 const Spacer(flex: 4),
 
                 // Loader bar + status
-                _buildLoader(size),
+                _buildLoader(size, isDark),
 
                 const SizedBox(height: 48),
               ],
@@ -222,7 +227,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   // ── Background Blobs ────────────────────────────────────────
-  Widget _buildBlobs(Size size) {
+  Widget _buildBlobs(Size size, bool isDark) {
     return Stack(
       children: [
         // Top-right blob
@@ -240,7 +245,8 @@ class _SplashScreenState extends State<SplashScreen>
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      const Color(0xFF2E5BFF).withOpacity(0.12),
+                      // 🌟 បើ Dark Mode ឱ្យពណ៌ Blob ស្រាលបន្តិច
+                      const Color(0xFF2E5BFF).withOpacity(isDark ? 0.08 : 0.12),
                       const Color(0xFF2E5BFF).withOpacity(0.0),
                     ],
                   ),
@@ -265,7 +271,8 @@ class _SplashScreenState extends State<SplashScreen>
                   shape: BoxShape.circle,
                   gradient: RadialGradient(
                     colors: [
-                      const Color(0xFF5B7FFF).withOpacity(0.10),
+                      // 🌟 ដូចគ្នា សម្រួលពណ៌ពេល Dark Mode
+                      const Color(0xFF5B7FFF).withOpacity(isDark ? 0.06 : 0.10),
                       const Color(0xFF5B7FFF).withOpacity(0.0),
                     ],
                   ),
@@ -278,7 +285,9 @@ class _SplashScreenState extends State<SplashScreen>
         // Center subtle dot grid texture
         Positioned.fill(
           child: Opacity(
-            opacity: 0.025,
+            opacity: isDark
+                ? 0.015
+                : 0.025, // 🌟 បន្ថយភាពចាំងនៃ Dot ពេល Dark Mode
             child: CustomPaint(painter: _DotGridPainter()),
           ),
         ),
@@ -287,7 +296,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   // ── Logo ────────────────────────────────────────────────────
-  Widget _buildLogo() {
+  Widget _buildLogo(bool isDark) {
     return AnimatedBuilder(
       animation: _logoCtrl,
       builder: (_, child) {
@@ -308,7 +317,9 @@ class _SplashScreenState extends State<SplashScreen>
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF2E5BFF).withOpacity(0.20),
+                          color: const Color(
+                            0xFF2E5BFF,
+                          ).withOpacity(isDark ? 0.15 : 0.20), // 🌟
                           blurRadius: 40,
                           spreadRadius: 10,
                         ),
@@ -322,25 +333,37 @@ class _SplashScreenState extends State<SplashScreen>
                   width: 120,
                   height: 120,
                   decoration: BoxDecoration(
-                    gradient: const LinearGradient(
-                      colors: [
-                        Color.fromARGB(255, 232, 233, 236),
-                        Color.fromARGB(255, 255, 255, 255),
-                      ],
+                    // 🌟 ពណ៌ Background Logo កែឱ្យទៅជា Dark Color បើវាស្ថិតក្នុង Dark Mode
+                    gradient: LinearGradient(
+                      colors: isDark
+                          ? [
+                              const Color(0xFF16181E), // ពណ៌ខ្មៅស្រាល
+                              const Color(0xFF1C1E26), // ពណ៌ខ្មៅដិតបន្តិច
+                            ]
+                          : [
+                              const Color.fromARGB(255, 232, 233, 236),
+                              const Color.fromARGB(255, 255, 255, 255),
+                            ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(32),
-                    boxShadow: [
-                      BoxShadow(
-                        color: const Color(0xFF2E5BFF).withOpacity(0.40),
-                        blurRadius: 28,
-                        offset: const Offset(0, 12),
-                      ),
-                    ],
+                    // 🌟 បន្ថែមស៊ុមស្តើងៗ ពេល Dark Mode ជំនួស Shadow ដើម្បីឱ្យលេច Logo
+                    border: isDark ? Border.all(color: Colors.white10) : null,
+                    boxShadow: isDark
+                        ? [] // ដក Shadow ចេញពេល Dark Mode ព្រោះវាអាចធ្វើឱ្យមើលទៅកខ្វក់
+                        : [
+                            BoxShadow(
+                              color: const Color(0xFF2E5BFF).withOpacity(0.40),
+                              blurRadius: 28,
+                              offset: const Offset(0, 12),
+                            ),
+                          ],
                   ),
                   child: Padding(
                     padding: const EdgeInsets.all(22),
+                    // 🌟 ជម្រើស: បើមានរូប Logo ពណ៌ស សម្រាប់ Dark Mode អាចប្តូរទីនេះបាន
+                    // Image.asset(isDark ? AssetIcon.logoDark : AssetIcon.logo, fit: BoxFit.contain)
                     child: Image.asset(AssetIcon.logo, fit: BoxFit.contain),
                   ),
                 ),
@@ -362,7 +385,9 @@ class _SplashScreenState extends State<SplashScreen>
                               end: Alignment(-0.5 + sweep * 3.5, 0.5),
                               colors: [
                                 Colors.white.withOpacity(0.0),
-                                Colors.white.withOpacity(0.18),
+                                Colors.white.withOpacity(
+                                  isDark ? 0.08 : 0.18,
+                                ), // 🌟
                                 Colors.white.withOpacity(0.0),
                               ],
                             ).createShader(rect);
@@ -383,7 +408,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   // ── Tagline ──────────────────────────────────────────────────
-  Widget _buildTagline() {
+  Widget _buildTagline(bool isDark) {
     return Column(
       children: [
         // App name
@@ -391,12 +416,13 @@ class _SplashScreenState extends State<SplashScreen>
           opacity: _taglineFade,
           child: SlideTransition(
             position: _taglineSlide,
-            child: const Text(
+            child: Text(
               'Jobber City',
               style: TextStyle(
                 fontSize: 32,
                 fontWeight: FontWeight.w900,
-                color: Color(0xFF0F0F0F),
+                // 🌟 ប្តូរពណ៌ទៅជាពណ៌សនៅពេល Dark Mode
+                color: Theme.of(context).textTheme.titleLarge?.color,
                 letterSpacing: -1.0,
                 height: 1.0,
               ),
@@ -409,11 +435,12 @@ class _SplashScreenState extends State<SplashScreen>
         // Subtitle
         FadeTransition(
           opacity: _subtitleFade,
-          child: const Text(
+          child: Text(
             'Your Career Starts Here',
             style: TextStyle(
               fontSize: 15,
-              color: Color(0xFF8A8A8A),
+              // 🌟 ប្តូរពណ៌តាម Theme
+              color: Theme.of(context).hintColor,
               fontWeight: FontWeight.w400,
               letterSpacing: 0.2,
             ),
@@ -424,7 +451,7 @@ class _SplashScreenState extends State<SplashScreen>
   }
 
   // ── Loader ───────────────────────────────────────────────────
-  Widget _buildLoader(Size size) {
+  Widget _buildLoader(Size size, bool isDark) {
     return FadeTransition(
       opacity: _loaderFade,
       child: Padding(
@@ -436,7 +463,8 @@ class _SplashScreenState extends State<SplashScreen>
               height: 4,
               width: double.infinity,
               decoration: BoxDecoration(
-                color: const Color(0xFFEEEEEE),
+                // 🌟 ពណ៌ Background របស់ Loading Track
+                color: isDark ? Colors.white12 : const Color(0xFFEEEEEE),
                 borderRadius: BorderRadius.circular(2),
               ),
               child: AnimatedBuilder(
@@ -482,9 +510,10 @@ class _SplashScreenState extends State<SplashScreen>
                   child: Text(
                     status,
                     key: ValueKey(status),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
-                      color: Color(0xFFAAAAAA),
+                      // 🌟
+                      color: Theme.of(context).hintColor.withOpacity(0.6),
                       fontWeight: FontWeight.w500,
                       letterSpacing: 0.2,
                     ),

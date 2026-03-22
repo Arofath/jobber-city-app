@@ -6,6 +6,25 @@ import 'package:jobber_city_app/controllers/auth_controller.dart';
 import 'package:jobber_city_app/controllers/category_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// ── Adaptive Tokens (Pure Dark Mode) ──────────────────────────
+class _Tok {
+  static Color scaffoldBg(bool d) => d ? const Color(0xFF121212) : Colors.white;
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+  static Color surfaceEl(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFF5F5F5);
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFEEEEEE);
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF0F0F0F);
+  static Color sub(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFF333333);
+  static Color muted(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFF8A8A8A);
+  static Color accent(bool d) =>
+      d ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+  static Color accentLt(bool d) =>
+      d ? const Color(0xFF8AABFF) : const Color(0xFF5B7FFF);
+}
+
 class SelectExpertiseScreen extends StatefulWidget {
   const SelectExpertiseScreen({super.key});
 
@@ -16,11 +35,6 @@ class SelectExpertiseScreen extends StatefulWidget {
 class _SelectExpertiseScreenState extends State<SelectExpertiseScreen>
     with SingleTickerProviderStateMixin {
   final controller = Get.put(CategoryController());
-
-  // ── Design tokens ─────────────────────────────────────────
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _muted = Color(0xFF8A8A8A);
 
   late AnimationController _animCtrl;
   late Animation<double> _headerFade;
@@ -80,8 +94,10 @@ class _SelectExpertiseScreenState extends State<SelectExpertiseScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _Tok.scaffoldBg(isDark),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,6 +135,8 @@ class _SelectExpertiseScreenState extends State<SelectExpertiseScreen>
 class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
       child: Column(
@@ -133,13 +151,13 @@ class _Header extends StatelessWidget {
                   width: 40,
                   height: 40,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF5F5F5),
+                    color: _Tok.surfaceEl(isDark),
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.arrow_back_ios_new_rounded,
                     size: 16,
-                    color: Color(0xFF0F0F0F),
+                    color: _Tok.ink(isDark),
                   ),
                 ),
               ),
@@ -151,24 +169,24 @@ class _Header extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
-              color: const Color(0xFF2E5BFF).withOpacity(0.08),
+              color: _Tok.accent(isDark).withOpacity(isDark ? 0.15 : 0.08),
               borderRadius: BorderRadius.circular(20),
             ),
-            child: const Row(
+            child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.workspace_premium_rounded,
                   size: 14,
-                  color: Color(0xFF2E5BFF),
+                  color: _Tok.accent(isDark),
                 ),
-                SizedBox(width: 6),
+                const SizedBox(width: 6),
                 Text(
                   'Step 2 of 2',
                   style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w600,
-                    color: Color(0xFF2E5BFF),
+                    color: _Tok.accent(isDark),
                   ),
                 ),
               ],
@@ -176,22 +194,22 @@ class _Header extends StatelessWidget {
           ),
           const SizedBox(height: 14),
 
-          const Text(
+          Text(
             'Your Expertise',
             style: TextStyle(
               fontSize: 26,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0F0F0F),
+              color: _Tok.ink(isDark),
               letterSpacing: -0.6,
               height: 1.1,
             ),
           ),
           const SizedBox(height: 6),
-          const Text(
+          Text(
             'Select up to 5 fields that match your skills',
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFF8A8A8A),
+              color: _Tok.muted(isDark),
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -285,6 +303,9 @@ class _ExpertiseTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final accent = _Tok.accent(isDark);
+
     return GestureDetector(
       onTap: disabled ? null : onTap,
       child: AnimatedContainer(
@@ -293,21 +314,23 @@ class _ExpertiseTile extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF2E5BFF).withOpacity(0.06)
+              ? accent.withOpacity(isDark ? 0.15 : 0.06)
               : disabled
-              ? const Color(0xFFFAFAFA)
-              : Colors.white,
+              ? (isDark ? const Color(0xFF1A1A1A) : const Color(0xFFFAFAFA))
+              : _Tok.surface(isDark),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF2E5BFF).withOpacity(0.35)
-                : const Color(0xFFEEEEEE),
+                ? accent.withOpacity(isDark ? 0.5 : 0.35)
+                : disabled
+                ? (isDark ? const Color(0xFF2C2C2C) : const Color(0xFFEEEEEE))
+                : _Tok.border(isDark),
             width: isSelected ? 1.5 : 1.0,
           ),
           boxShadow: isSelected
               ? [
                   BoxShadow(
-                    color: const Color(0xFF2E5BFF).withOpacity(0.08),
+                    color: accent.withOpacity(isDark ? 0.2 : 0.08),
                     blurRadius: 12,
                     offset: const Offset(0, 3),
                   ),
@@ -323,10 +346,12 @@ class _ExpertiseTile extends StatelessWidget {
               height: 42,
               decoration: BoxDecoration(
                 color: isSelected
-                    ? const Color(0xFF2E5BFF)
+                    ? accent
                     : disabled
-                    ? const Color(0xFFF0F0F0)
-                    : const Color(0xFFF5F5F5),
+                    ? (isDark
+                          ? const Color(0xFF252525)
+                          : const Color(0xFFF0F0F0))
+                    : _Tok.surfaceEl(isDark),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(
@@ -335,8 +360,10 @@ class _ExpertiseTile extends StatelessWidget {
                 color: isSelected
                     ? Colors.white
                     : disabled
-                    ? const Color(0xFFCCCCCC)
-                    : const Color(0xFF8A8A8A),
+                    ? (isDark
+                          ? const Color(0xFF555555)
+                          : const Color(0xFFCCCCCC))
+                    : _Tok.muted(isDark),
               ),
             ),
             const SizedBox(width: 14),
@@ -349,10 +376,12 @@ class _ExpertiseTile extends StatelessWidget {
                   fontSize: 15,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w400,
                   color: disabled
-                      ? const Color(0xFFCCCCCC)
+                      ? (isDark
+                            ? const Color(0xFF555555)
+                            : const Color(0xFFCCCCCC))
                       : isSelected
-                      ? const Color(0xFF0F0F0F)
-                      : const Color(0xFF333333),
+                      ? _Tok.ink(isDark)
+                      : _Tok.sub(isDark),
                 ),
               ),
             ),
@@ -366,7 +395,7 @@ class _ExpertiseTile extends StatelessWidget {
                       width: 24,
                       height: 24,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF2E5BFF),
+                        color: accent,
                         shape: BoxShape.circle,
                       ),
                       child: const Icon(
@@ -383,8 +412,12 @@ class _ExpertiseTile extends StatelessWidget {
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: disabled
-                              ? const Color(0xFFEEEEEE)
-                              : const Color(0xFFCCCCCC),
+                              ? (isDark
+                                    ? const Color(0xFF2C2C2C)
+                                    : const Color(0xFFEEEEEE))
+                              : (isDark
+                                    ? const Color(0xFF555555)
+                                    : const Color(0xFFCCCCCC)),
                           width: 1.5,
                         ),
                       ),
@@ -431,6 +464,8 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Obx(() {
       final count = widget.controller.selectedExpertise.length;
       final hasSelection = count > 0;
@@ -462,19 +497,26 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
                   height: 56,
                   decoration: BoxDecoration(
                     gradient: hasSelection
-                        ? const LinearGradient(
-                            colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
+                        ? LinearGradient(
+                            colors: [
+                              _Tok.accent(isDark),
+                              _Tok.accentLt(isDark),
+                            ],
                             begin: Alignment.centerLeft,
                             end: Alignment.centerRight,
                           )
-                        : const LinearGradient(
-                            colors: [Color(0xFFCCCCCC), Color(0xFFDDDDDD)],
+                        : LinearGradient(
+                            colors: isDark
+                                ? const [Color(0xFF2C2C2C), Color(0xFF383838)]
+                                : const [Color(0xFFCCCCCC), Color(0xFFDDDDDD)],
                           ),
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: hasSelection
                         ? [
                             BoxShadow(
-                              color: const Color(0xFF2E5BFF).withOpacity(0.38),
+                              color: _Tok.accent(
+                                isDark,
+                              ).withOpacity(isDark ? 0.2 : 0.38),
                               blurRadius: 18,
                               offset: const Offset(0, 8),
                             ),
@@ -492,7 +534,9 @@ class _FooterState extends State<_Footer> with SingleTickerProviderStateMixin {
                             fontWeight: FontWeight.w700,
                             color: hasSelection
                                 ? Colors.white
-                                : const Color(0xFFAAAAAA),
+                                : (isDark
+                                      ? const Color(0xFF757575)
+                                      : const Color(0xFFAAAAAA)),
                             letterSpacing: 0.2,
                           ),
                         ),
@@ -524,6 +568,8 @@ class _SelectionCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -535,7 +581,7 @@ class _SelectionCounter extends StatelessWidget {
             width: filled ? 28 : 10,
             height: 8,
             decoration: BoxDecoration(
-              color: filled ? const Color(0xFF2E5BFF) : const Color(0xFFEEEEEE),
+              color: filled ? _Tok.accent(isDark) : _Tok.border(isDark),
               borderRadius: BorderRadius.circular(4),
             ),
           );
@@ -543,10 +589,10 @@ class _SelectionCounter extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           '$count / 5 selected',
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w600,
-            color: Color(0xFF2E5BFF),
+            color: _Tok.accent(isDark),
           ),
         ),
       ],

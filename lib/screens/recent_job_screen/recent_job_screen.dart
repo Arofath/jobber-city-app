@@ -1,3 +1,5 @@
+// lib/screens/recent_job_screen.dart
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:jobber_city_app/controllers/bookmark_controller.dart';
@@ -5,7 +7,6 @@ import 'package:jobber_city_app/controllers/home_filter_controller.dart';
 import 'package:jobber_city_app/models/job_model.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/home_screen/widget/job_card_widget.dart';
-import 'package:jobber_city_app/utils/theme/app_colors.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
 class RecentJobScreen extends StatefulWidget {
@@ -21,7 +22,6 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
 
   var selectedCategory = "All".obs;
 
-  // Category Logic ដែលអ្នកចង់រក្សាទុកក្នុង Screen ដដែល
   List<JobModel> get filteredJobs {
     if (selectedCategory.value == "All") return filterController.allJobs;
     return filterController.allJobs
@@ -32,34 +32,53 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
   List<String> get categories {
     final distinctCategories = filterController.allJobs
         .map((j) {
-          // ១. កាត់ការដកឃ្លាចេញសងខាង
           String cat = j.category.trim();
-          // ២. ធ្វើឱ្យអក្សរដំបូងជាអក្សរធំ (Title Case) ដើម្បីកុំឱ្យ "tech" និង "Tech" ក្លាយជា ២ ផ្សេងគ្នា
           if (cat.isNotEmpty) {
             cat = '${cat[0].toUpperCase()}${cat.substring(1)}';
           }
           return cat;
         })
-        .where((c) => c.isNotEmpty) // ការពារកុំឱ្យមាន Category ទទេ
-        .toSet() // ៣. toSet() នឹងលុបឈ្មោះដែលជាន់គ្នាចោលដោយស្វ័យប្រវត្តិ
+        .where((c) => c.isNotEmpty)
+        .toSet()
         .toList();
 
-    // តម្រៀបតាមអក្ខរក្រម (A-Z) ដើម្បីងាយស្រួលរក
     distinctCategories.sort();
-
     return ["All", ...distinctCategories];
   }
 
   @override
   Widget build(BuildContext context) {
     var width = MediaQuery.of(context).size.width;
+    final isDark =
+        Theme.of(context).brightness == Brightness.dark; // 🌟 ឆែកមើល Dark Mode
+
     return Scaffold(
+      backgroundColor: Theme.of(
+        context,
+      ).scaffoldBackgroundColor, // 🌟 ប្តូរពណ៌ Background ទៅតាម Theme
       appBar: AppBar(
         scrolledUnderElevation: 0,
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(
+          context,
+        ).scaffoldBackgroundColor, // 🌟 ប្តូរពណ៌ AppBar Background
+        leading: GestureDetector(
+          onTap: () => Navigator.of(context).pop(),
+          child: Icon(
+            Icons.arrow_back_ios_new_rounded,
+            size: 18,
+            color: Theme.of(
+              context,
+            ).iconTheme.color, // 🌟 ប្តូរពណ៌ Icon ត្រឡប់ក្រោយ
+          ),
+        ),
         title: Text(
           'Recent Jobs',
-          style: TextStyle(fontWeight: FontWeight.w700),
+          style: TextStyle(
+            fontWeight: FontWeight.w700,
+            color: Theme.of(
+              context,
+            ).textTheme.titleLarge?.color, // 🌟 ប្តូរពណ៌អក្សរចំណងជើង
+          ),
         ),
         actions: [
           Padding(
@@ -68,17 +87,22 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
               onTap: () {
                 Navigator.pushNamed(context, AppRoutes.SearchScreen);
               },
-              child: Image.asset(AssetIcon.search),
+              child: Image.asset(
+                AssetIcon.search,
+                color: Theme.of(
+                  context,
+                ).iconTheme.color, // 🌟 ដូរពណ៌ Icon Search ទៅតាម Theme
+              ),
             ),
           ),
         ],
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsets.symmetric(horizontal: 16),
         child: Column(
           children: [
-            SizedBox(height: 20),
-            _buildCategory(),
+            const SizedBox(height: 20),
+            _buildCategory(isDark), // 🌟 បោះ isDark ទៅឱ្យ Category
             const SizedBox(height: 20),
             _buildRecentJobs(width),
           ],
@@ -90,7 +114,7 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
   ListView _buildRecentJobs(double width) {
     return ListView.builder(
       shrinkWrap: true,
-      physics: NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: filteredJobs.length,
       itemBuilder: (context, index) {
         var job = filteredJobs[index];
@@ -110,7 +134,11 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
     );
   }
 
-  SizedBox _buildCategory() {
+  SizedBox _buildCategory(bool isDark) {
+    final primaryColor = Theme.of(
+      context,
+    ).primaryColor; // 🌟 ទាញយកពណ៌ Primary ពី Theme
+
     return SizedBox(
       height: 40,
       child: ListView.builder(
@@ -121,7 +149,6 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
 
           return GestureDetector(
             onTap: () => selectedCategory.value = category,
-            // យើងដាក់ Obx តែត្រង់នេះ ដើម្បី Rebuild តែ Item ដែលមានការផ្លាស់ប្តូរ
             child: Obx(() {
               final isSelected = selectedCategory.value == category;
 
@@ -129,15 +156,26 @@ class _RecentJobScreenState extends State<RecentJobScreen> {
                 margin: const EdgeInsets.only(right: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primaryColor : Colors.white,
+                  // 🌟 ប្តូរពណ៌ Background របស់ Category
+                  color: isSelected
+                      ? primaryColor
+                      : (isDark ? Theme.of(context).cardColor : Colors.white),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.primaryColor),
+                  // 🌟 ប្តូរពណ៌ Border
+                  border: Border.all(
+                    color: isSelected
+                        ? primaryColor
+                        : (isDark ? Colors.white24 : primaryColor),
+                  ),
                 ),
                 child: Center(
                   child: Text(
                     category,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.primaryColor,
+                      // 🌟 ប្តូរពណ៌អក្សរនៅខាងក្នុង Category
+                      color: isSelected
+                          ? Colors.white
+                          : (isDark ? Colors.white70 : primaryColor),
                       fontWeight: FontWeight.bold,
                     ),
                   ),

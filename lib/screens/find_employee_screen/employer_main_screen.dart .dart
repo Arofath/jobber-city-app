@@ -17,11 +17,6 @@ class _EmployerMainScreenState extends State<EmployerMainScreen>
     with SingleTickerProviderStateMixin {
   int _currentIndex = 0;
 
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _muted = Color(0xFF8A8A8A);
-  static const Color _bg = Color(0xFFF8F8F8);
-
   final List<Widget> _screens = const [
     ApplicantsScreen(),
     RecruitScreen(),
@@ -48,8 +43,14 @@ class _EmployerMainScreenState extends State<EmployerMainScreen>
 
   @override
   Widget build(BuildContext context) {
+    // ឆែកមើលថាតើជា Dark Mode ឬទេ
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: _bg,
+      // ប្តូរពណ៌ Background តាម Mode
+      backgroundColor: isDark
+          ? const Color(0xFF121212)
+          : const Color(0xFFF8F8F8),
       body: IndexedStack(index: _currentIndex, children: _screens),
       bottomNavigationBar: _BottomNav(
         currentIndex: _currentIndex,
@@ -85,25 +86,39 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color accentColor = const Color(0xFF2E5BFF);
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        // ប្តូរពណ៌របារខាងក្រោម
+        color: isDark ? const Color(0xFF1E1E1E) : Colors.white,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.08),
+            color: isDark
+                ? Colors.black.withOpacity(0.3)
+                : Colors.black.withOpacity(0.06),
             blurRadius: 20,
             offset: const Offset(0, -4),
           ),
         ],
+        // បន្ថែម Border តិចៗនៅខាងលើសម្រាប់ Dark Mode ដើម្បីឱ្យដាច់ពី Content
+        border: Border(
+          top: BorderSide(
+            color: isDark ? Colors.white.withOpacity(0.05) : Colors.transparent,
+            width: 1,
+          ),
+        ),
       ),
       child: SafeArea(
         top: false,
         child: SizedBox(
-          height: 64,
+          height: 68, // បង្កើនកម្ពស់បន្តិចដើម្បីឱ្យមើលទៅស្រឡះ
           child: Row(
             children: List.generate(items.length, (i) {
               final item = items[i];
               final active = i == currentIndex;
+
               return Expanded(
                 child: GestureDetector(
                   onTap: () => onTap(i),
@@ -112,36 +127,41 @@ class _BottomNav extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
+                        duration: const Duration(milliseconds: 250),
+                        curve: Curves.easeInOut,
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
+                          horizontal: 18,
                           vertical: 6,
                         ),
                         decoration: BoxDecoration(
                           color: active
-                              ? const Color(0xFF2E5BFF).withOpacity(0.10)
+                              ? accentColor.withOpacity(isDark ? 0.15 : 0.10)
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(20),
+                          borderRadius: BorderRadius.circular(16),
                         ),
                         child: Icon(
                           active ? item.activeIcon : item.icon,
-                          size: 22,
+                          size: 24,
                           color: active
-                              ? const Color(0xFF2E5BFF)
-                              : const Color(0xFF8A8A8A),
+                              ? accentColor
+                              : (isDark
+                                    ? Colors.white54
+                                    : const Color(0xFF8A8A8A)),
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       AnimatedDefaultTextStyle(
                         duration: const Duration(milliseconds: 200),
                         style: TextStyle(
-                          fontSize: 10,
+                          fontSize: 11,
                           fontWeight: active
-                              ? FontWeight.w700
-                              : FontWeight.w400,
+                              ? FontWeight.bold
+                              : FontWeight.w500,
                           color: active
-                              ? const Color(0xFF2E5BFF)
-                              : const Color(0xFF8A8A8A),
+                              ? accentColor
+                              : (isDark
+                                    ? Colors.white38
+                                    : const Color(0xFF8A8A8A)),
                         ),
                         child: Text(item.label),
                       ),

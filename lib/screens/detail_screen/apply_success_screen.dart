@@ -1,15 +1,21 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:jobber_city_app/routes/app_routes.dart'; // ប្តូរតាម Project អ្នក
-import 'package:jobber_city_app/utils/theme/app_colors.dart'; // ប្តូរតាម Project អ្នក
+import 'package:jobber_city_app/routes/app_routes.dart';
+import 'package:jobber_city_app/utils/theme/app_colors.dart';
 
 class ApplySuccessScreen extends StatelessWidget {
   const ApplySuccessScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    // 🌟 ឆែកមើល Theme បច្ចុប្បន្ន
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bgColor = isDark ? const Color(0xFF121212) : Colors.white;
+    final titleColor = isDark ? Colors.white : Colors.black87;
+    final subTitleColor = isDark ? Colors.grey[400] : Colors.grey[600];
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: bgColor, // 🌟 ប្តូរពណ៌តាម Theme
       body: SafeArea(
         child: Center(
           child: Padding(
@@ -17,37 +23,37 @@ class ApplySuccessScreen extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                // រូបតំណាងជោគជ័យ (អាចប្តូរជារូបភាព Asset ក៏បាន)
+                // រូបតំណាងជោគជ័យ
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: Colors.green.withOpacity(0.1),
+                    color: Colors.green.withOpacity(0.15),
                     shape: BoxShape.circle,
                   ),
                   child: const Icon(
                     Icons.check_circle_rounded,
                     color: Colors.green,
-                    size: 80,
+                    size: 100, // បង្កើនទំហំបន្តិចឱ្យមើលទៅស្អាត
                   ),
                 ),
                 const SizedBox(height: 32),
 
                 // អក្សរអបអរសាទរ
-                const Text(
+                Text(
                   "Application Sent!",
                   style: TextStyle(
-                    fontSize: 24,
+                    fontSize: 26,
                     fontWeight: FontWeight.bold,
-                    color: Colors.black87,
+                    color: titleColor, // 🌟 ពណ៌តាម Theme
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
+                Text(
                   "Your resume has been successfully sent to the employer. Good luck!",
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.grey,
+                    color: subTitleColor, // 🌟 ពណ៌តាម Theme
                     height: 1.5,
                   ),
                 ),
@@ -60,11 +66,12 @@ class ApplySuccessScreen extends StatelessWidget {
                   height: 55,
                   child: ElevatedButton(
                     onPressed: () {
-                      // លោតត្រឡប់ទៅ Home Screen វិញ និងលុបប្រវត្តិទំព័រ Detail ចោល
-                      Get.toNamed(AppRoutes.MainScreen);
+                      // 🌟 ប្រើ offAllNamed ដើម្បីលុប History នៃទំព័រមុនៗចោលទាំងអស់
+                      Get.offAllNamed(AppRoutes.MainScreen);
                     },
                     style: ElevatedButton.styleFrom(
                       backgroundColor: AppColors.primaryColor,
+                      foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(30),
                       ),
@@ -75,7 +82,6 @@ class ApplySuccessScreen extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.white,
                       ),
                     ),
                   ),

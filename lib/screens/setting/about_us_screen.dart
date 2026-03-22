@@ -2,6 +2,35 @@
 
 import 'package:flutter/material.dart';
 
+// ── Adaptive Tokens ───────────────────────────────────────────
+// ── Adaptive Tokens (បានកែសម្រួលពណ៌បៃតងចាស់ចេញ) ──────────────
+class _Tok {
+  // ប្តូរពី 0xFF0F1014 ទៅ 0xFF121212 (ប្រផេះក្រាស់សុទ្ធ) ឬ 0xFF000000 (ខ្មៅសុទ្ធតែម្តង)
+  static Color scaffoldBg(bool d) => d ? const Color(0xFF121212) : Colors.white;
+
+  // ប្តូរពី 0xFF16181E ទៅ 0xFF1E1E1E
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+
+  // ប្តូរពី 0xFF1C1F2A ទៅ 0xFF2C2C2C
+  static Color surfaceEl(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFFAFAFA);
+
+  // ប្តូរពី 0xFF252836 ទៅ 0xFF383838
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFEEEEEE);
+
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF0F0F0F);
+
+  static Color sub(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFF555555);
+
+  static Color muted(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFF8A8A8A);
+
+  static Color githubColor(bool d) =>
+      d ? Colors.white : const Color(0xFF24292E);
+}
+
 // ── Data model ────────────────────────────────────────────────
 class _Developer {
   final String name;
@@ -108,11 +137,6 @@ class _AboutUsScreenState extends State<AboutUsScreen>
   final List<Animation<double>> _cardFades = [];
   final List<Animation<Offset>> _cardSlides = [];
 
-  // ── Design tokens ─────────────────────────────────────────
-  static const Color _bg = Colors.white;
-  static const Color _ink = Color(0xFF0F0F0F);
-  static const Color _cardBg = Color(0xFFFAFAFA);
-
   @override
   void initState() {
     super.initState();
@@ -160,9 +184,11 @@ class _AboutUsScreenState extends State<AboutUsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: _bg,
-      appBar: _buildAppBar(context),
+      backgroundColor: _Tok.scaffoldBg(isDark),
+      appBar: _buildAppBar(context, isDark),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Column(
@@ -219,9 +245,9 @@ class _AboutUsScreenState extends State<AboutUsScreen>
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  PreferredSizeWidget _buildAppBar(BuildContext context, bool isDark) {
     return AppBar(
-      backgroundColor: _bg,
+      backgroundColor: _Tok.scaffoldBg(isDark),
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       leading: GestureDetector(
@@ -231,29 +257,33 @@ class _AboutUsScreenState extends State<AboutUsScreen>
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: _cardBg,
+            color: _Tok.surfaceEl(isDark),
             borderRadius: BorderRadius.circular(12),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.06),
+                color: Colors.black.withOpacity(isDark ? 0.3 : 0.06),
                 blurRadius: 10,
                 offset: const Offset(0, 2),
               ),
             ],
+            border: Border.all(
+              color: isDark ? const Color(0xFF252836) : Colors.transparent,
+              width: 0.75,
+            ),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 16,
-            color: _ink,
+            color: _Tok.ink(isDark),
           ),
         ),
       ),
-      title: const Text(
+      title: Text(
         'About Us',
         style: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w600,
-          color: _ink,
+          color: _Tok.ink(isDark),
           letterSpacing: -0.2,
         ),
       ),
@@ -326,7 +356,7 @@ class _HeroSection extends StatelessWidget {
                     borderRadius: BorderRadius.circular(20),
                   ),
                   child: const Text(
-                    '👋  Meet the team',
+                    '👋  Meet the team',
                     style: TextStyle(
                       fontSize: 12,
                       color: Colors.white,
@@ -422,6 +452,8 @@ class _TeamLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
         Container(
@@ -433,12 +465,12 @@ class _TeamLabel extends StatelessWidget {
           ),
         ),
         const SizedBox(width: 10),
-        const Text(
+        Text(
           'Our Developers',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0F0F0F),
+            color: _Tok.ink(isDark),
             letterSpacing: -0.3,
           ),
         ),
@@ -462,23 +494,26 @@ class _DeveloperCardState extends State<_DeveloperCard> {
   @override
   Widget build(BuildContext context) {
     final dev = widget.dev;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return AnimatedContainer(
       duration: const Duration(milliseconds: 320),
       curve: Curves.easeInOut,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _Tok.surface(isDark),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.07),
+            color: Colors.black.withOpacity(isDark ? 0.2 : 0.07),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
         ],
         border: Border.all(
           color: _expanded
-              ? const Color(0xFF2E5BFF).withOpacity(0.25)
+              ? const Color(0xFF2E5BFF).withOpacity(isDark ? 0.6 : 0.25)
+              : isDark
+              ? const Color(0xFF252836)
               : Colors.transparent,
           width: 1.5,
         ),
@@ -503,10 +538,10 @@ class _DeveloperCardState extends State<_DeveloperCard> {
                       children: [
                         Text(
                           dev.name,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
-                            color: Color(0xFF0F0F0F),
+                            color: _Tok.ink(isDark),
                             letterSpacing: -0.2,
                           ),
                         ),
@@ -517,15 +552,17 @@ class _DeveloperCardState extends State<_DeveloperCard> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFEEF2FF),
+                            color: const Color(0xFF2E5BFF).withOpacity(0.12),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
                             dev.role,
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF2E5BFF),
+                              color: isDark
+                                  ? const Color(0xFF8AABFF)
+                                  : const Color(0xFF2E5BFF),
                               letterSpacing: 0.1,
                             ),
                           ),
@@ -552,15 +589,13 @@ class _DeveloperCardState extends State<_DeveloperCard> {
                       decoration: BoxDecoration(
                         color: _expanded
                             ? const Color(0xFF2E5BFF)
-                            : const Color(0xFFF2F2F2),
+                            : _Tok.surfaceEl(isDark),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.keyboard_arrow_down_rounded,
                         size: 18,
-                        color: _expanded
-                            ? Colors.white
-                            : const Color(0xFF8A8A8A),
+                        color: _expanded ? Colors.white : _Tok.muted(isDark),
                       ),
                     ),
                   ),
@@ -641,7 +676,9 @@ class _SkillChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: skill.color.withOpacity(0.10),
+        color: skill.color.withOpacity(
+          0.15,
+        ), // បង្កើន Opacity បន្តិចអោយច្បាស់ពេល Dark Mode
         borderRadius: BorderRadius.circular(6),
       ),
       child: Row(
@@ -677,13 +714,15 @@ class _ExpandedDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
           height: 1,
           margin: const EdgeInsets.symmetric(horizontal: 18),
-          color: const Color(0xFFEEEEEE),
+          color: _Tok.border(isDark),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
@@ -693,9 +732,9 @@ class _ExpandedDetail extends StatelessWidget {
               // Bio
               Text(
                 dev.bio,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
-                  color: Color(0xFF555555),
+                  color: _Tok.sub(isDark),
                   height: 1.6,
                 ),
               ),
@@ -708,7 +747,9 @@ class _ExpandedDetail extends StatelessWidget {
                       _SocialButton(
                         icon: Icons.code_rounded,
                         label: 'GitHub',
-                        color: const Color(0xFF24292E),
+                        color: _Tok.githubColor(
+                          isDark,
+                        ), // ប្រើពណ៌ GitHub ដែលប្រែប្រួលតាម Theme
                         url: dev.github!,
                       ),
                     if (dev.github != null && dev.linkedin != null)
@@ -717,7 +758,11 @@ class _ExpandedDetail extends StatelessWidget {
                       _SocialButton(
                         icon: Icons.work_outline_rounded,
                         label: 'LinkedIn',
-                        color: const Color(0xFF0A66C2),
+                        color: isDark
+                            ? const Color(0xFF3b88d9)
+                            : const Color(
+                                0xFF0A66C2,
+                              ), // ពណ៌ LinkedIn អោយភ្លឺបន្តិចពេល Dark
                         url: dev.linkedin!,
                       ),
                   ],
@@ -754,7 +799,7 @@ class _SocialButton extends StatelessWidget {
         decoration: BoxDecoration(
           color: color.withOpacity(0.08),
           borderRadius: BorderRadius.circular(10),
-          border: Border.all(color: color.withOpacity(0.15), width: 1),
+          border: Border.all(color: color.withOpacity(0.2), width: 1),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -780,13 +825,24 @@ class _SocialButton extends StatelessWidget {
 class _AppInfoFooter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: const Color(0xFFF9F9F9),
+        color: _Tok.surface(isDark),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFEEEEEE), width: 1),
+        border: Border.all(color: _Tok.border(isDark), width: 1),
+        boxShadow: isDark
+            ? [
+                BoxShadow(
+                  color: Colors.black.withOpacity(0.2),
+                  blurRadius: 10,
+                  offset: const Offset(0, 4),
+                ),
+              ]
+            : [],
       ),
       child: Column(
         children: [
@@ -816,59 +872,59 @@ class _AppInfoFooter extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 14),
-          const Text(
+          Text(
             'Jobber City',
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.w800,
-              color: Color(0xFF0F0F0F),
+              color: _Tok.ink(isDark),
               letterSpacing: -0.4,
             ),
           ),
           const SizedBox(height: 4),
-          const Text(
+          Text(
             'Your Career Starts Here',
             style: TextStyle(
               fontSize: 13,
-              color: Color(0xFF8A8A8A),
+              color: _Tok.muted(isDark),
               fontWeight: FontWeight.w500,
             ),
           ),
           const SizedBox(height: 20),
-          Container(height: 1, color: const Color(0xFFEEEEEE)),
+          Container(height: 1, color: _Tok.border(isDark)),
           const SizedBox(height: 20),
           // Info rows
-          _InfoRow(
+          const _InfoRow(
             icon: Icons.info_outline_rounded,
             label: 'Version',
             value: '1.0.0',
           ),
           const SizedBox(height: 12),
-          _InfoRow(
+          const _InfoRow(
             icon: Icons.location_on_outlined,
             label: 'Made in',
             value: 'Cambodia 🇰🇭',
           ),
           const SizedBox(height: 12),
-          _InfoRow(
+          const _InfoRow(
             icon: Icons.email_outlined,
             label: 'Contact',
             value: 'hello@jobbercity.app',
           ),
           const SizedBox(height: 12),
-          _InfoRow(
+          const _InfoRow(
             icon: Icons.language_rounded,
             label: 'Website',
             value: 'www.jobbercity.app',
           ),
           const SizedBox(height: 20),
-          Container(height: 1, color: const Color(0xFFEEEEEE)),
+          Container(height: 1, color: _Tok.border(isDark)),
           const SizedBox(height: 16),
           Text(
             '© ${DateTime.now().year} Jobber City. All rights reserved.',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
-              color: Color(0xFFAAAAAA),
+              color: _Tok.muted(isDark),
               letterSpacing: 0.2,
             ),
           ),
@@ -890,24 +946,26 @@ class _InfoRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Row(
       children: [
-        Icon(icon, size: 16, color: const Color(0xFF8A8A8A)),
+        Icon(icon, size: 16, color: _Tok.muted(isDark)),
         const SizedBox(width: 8),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: Color(0xFF8A8A8A),
+            color: _Tok.muted(isDark),
             fontWeight: FontWeight.w500,
           ),
         ),
         const Spacer(),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
-            color: Color(0xFF0F0F0F),
+            color: _Tok.ink(isDark),
             fontWeight: FontWeight.w600,
           ),
         ),

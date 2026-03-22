@@ -2,7 +2,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 
-import 'edit_profile_colors.dart';
 import 'input_decoration_helper.dart';
 
 class DropdownTile extends StatelessWidget {
@@ -23,22 +22,34 @@ class DropdownTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final bg = enabled
+        ? (isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF2F2F2))
+        : (isDark ? const Color(0xFF1E1E1E) : const Color(0xFFF8F8F8));
+    final mutedIcon = isDark
+        ? const Color(0xFF757575)
+        : const Color(0xFF8C8C8C);
+    final disabledColor = isDark
+        ? const Color(0xFF555555)
+        : const Color(0xFFCCCCCC);
+    final iconColor = enabled ? mutedIcon : disabledColor;
+    final ink = isDark ? Colors.white : const Color(0xFF1A1A1A);
+    final hintColor = isDark
+        ? const Color(0xFF757575)
+        : const Color(0xFFBBBBBB);
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
         width: double.infinity,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: enabled ? inputBg : const Color(0xFFF8F8F8),
+          color: bg,
           borderRadius: BorderRadius.circular(12),
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 18,
-              color: enabled ? muted : const Color(0xFFCCCCCC),
-            ),
+            Icon(icon, size: 18, color: iconColor),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -49,16 +60,12 @@ class DropdownTile extends StatelessWidget {
                   color: value != null
                       ? ink
                       : enabled
-                      ? const Color(0xFFBBBBBB)
-                      : const Color(0xFFCCCCCC),
+                      ? hintColor
+                      : disabledColor,
                 ),
               ),
             ),
-            Icon(
-              Icons.keyboard_arrow_down_rounded,
-              size: 20,
-              color: enabled ? muted : const Color(0xFFCCCCCC),
-            ),
+            Icon(Icons.keyboard_arrow_down_rounded, size: 20, color: iconColor),
           ],
         ),
       ),
@@ -73,9 +80,10 @@ void showPicker({
   required List<String> items,
   required Function(String) onSelect,
 }) {
+  final isDark = Theme.of(context).brightness == Brightness.dark;
   showModalBottomSheet(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: isDark ? const Color(0xFF1E1E1E) : Colors.white,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
@@ -124,6 +132,9 @@ class _PickerSheetState extends State<_PickerSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final ink = isDark ? Colors.white : const Color(0xFF1A1A1A);
+
     return Padding(
       padding: EdgeInsets.only(
         bottom: MediaQuery.of(context).viewInsets.bottom,
@@ -138,14 +149,16 @@ class _PickerSheetState extends State<_PickerSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: const Color(0xFFDDDDDD),
+                color: isDark
+                    ? const Color(0xFF555555)
+                    : const Color(0xFFDDDDDD),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
             const SizedBox(height: 14),
             Text(
               widget.title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 16,
                 fontWeight: FontWeight.w700,
                 color: ink,
@@ -161,6 +174,7 @@ class _PickerSheetState extends State<_PickerSheet> {
                 decoration: inputDeco(
                   hint: 'Search…',
                   icon: Icons.search_rounded,
+                  isDark: isDark,
                 ),
               ),
             ),
@@ -172,7 +186,7 @@ class _PickerSheetState extends State<_PickerSheet> {
                   dense: true,
                   title: Text(
                     _filtered[i],
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: ink,

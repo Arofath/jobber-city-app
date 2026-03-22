@@ -53,7 +53,7 @@ class ChatController extends GetxController {
       createdAt: DateTime.now().millisecondsSinceEpoch,
       id: const Uuid().v4(),
       text:
-          'សួស្ដី! 👋 ខ្ញុំគឺ Jobber AI Assistant.\n\nខ្ញុំអាចជួយអ្នកស្វែងរកការងារ ណែនាំពីរបៀបសរសេរ CV/Resume ឱ្យទាក់ទាញ និងឆ្លើយតបគ្រប់ចម្ងល់ពាក់ព័ន្ធនឹងការសម្ភាសន៍ការងារ។\n\nតើថ្ងៃនេះមានអ្វីឱ្យខ្ញុំជួយទេ?',
+          'Hello! 👋 I am Jobber AI Assistant.\n\nI can help you find jobs, provide tips on how to write an attractive CV/Resume, and answer all questions related to job interviews.\n\nIs there anything I can help you with today?',
     );
     messages.add(welcomeMsg);
   }

@@ -2,6 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
 import 'package:jobber_city_app/utils/dynamic_image.dart';
 
+// ── Adaptive Tokens (Pure Dark Mode) ──────────────────────────
+class _Tok {
+  static Color scaffoldBg(bool d) =>
+      d ? const Color(0xFF121212) : const Color(0xFFF5F4F0);
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+  static Color surfaceEl(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFF5F4F0);
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : Colors.transparent;
+  static Color divider(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFEEECE8);
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF1A1A1A);
+  static Color muted(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFF8C8C8C);
+  static Color accent(bool d) =>
+      d ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+  static Color tagBg(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFF0EEE9);
+  static Color tagText(bool d) =>
+      d ? const Color(0xFFCCCCCC) : const Color(0xFF555555);
+  static Color inactiveBg(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFF0EEE9);
+  static Color inactiveFg(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFFBBBBBB);
+}
+
 class ApplicationStage extends StatefulWidget {
   const ApplicationStage({super.key});
 
@@ -14,11 +40,6 @@ class _ApplicationStageState extends State<ApplicationStage>
   late AnimationController _ctrl;
   late Animation<double> _fadeAnim;
   late Animation<Offset> _slideAnim;
-
-  // Design tokens — matches ApplicationScreen palette
-  static const Color _bg = Color(0xFFF5F4F0);
-  static const Color _cardBg = Color(0xFFFFFFFF);
-  static const Color _ink = Color(0xFF1A1A1A);
 
   @override
   void initState() {
@@ -43,10 +64,12 @@ class _ApplicationStageState extends State<ApplicationStage>
   @override
   Widget build(BuildContext context) {
     final args = ModalRoute.of(context)?.settings.arguments as Applicationslist;
+    // 🌟 ឆែក Theme
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return Scaffold(
-      backgroundColor: _bg,
-      appBar: _buildAppBar(context),
+      backgroundColor: _Tok.scaffoldBg(isDark), // 🌟 ពណ៌ Background អេក្រង់
+      appBar: _buildAppBar(context, isDark),
       body: FadeTransition(
         opacity: _fadeAnim,
         child: SlideTransition(
@@ -62,14 +85,14 @@ class _ApplicationStageState extends State<ApplicationStage>
                 const SizedBox(height: 28),
 
                 // ── Status Section ──────────────────────────
-                _SectionLabel(label: 'Application Status'),
+                const _SectionLabel(label: 'Application Status'),
                 const SizedBox(height: 12),
                 _StatusBanner(args: args),
 
                 const SizedBox(height: 28),
 
                 // ── Stage Timeline ──────────────────────────
-                _SectionLabel(label: 'Stage Progress'),
+                const _SectionLabel(label: 'Stage Progress'),
                 const SizedBox(height: 16),
                 _StageTimeline(currentStatus: args.status),
 
@@ -85,25 +108,25 @@ class _ApplicationStageState extends State<ApplicationStage>
     );
   }
 
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
+  PreferredSizeWidget _buildAppBar(BuildContext context, bool isDark) {
     return AppBar(
-      backgroundColor: _bg,
+      backgroundColor: _Tok.scaffoldBg(isDark),
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       leading: GestureDetector(
         onTap: () => Navigator.of(context).pop(),
-        child: const Icon(
+        child: Icon(
           Icons.arrow_back_ios_new_rounded,
           size: 16,
-          color: _ink,
+          color: _Tok.ink(isDark), // 🌟 ពណ៌ Icon
         ),
       ),
-      title: const Text(
+      title: Text(
         'Application Details',
         style: TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w600,
-          color: _ink,
+          color: _Tok.ink(isDark), // 🌟 ពណ៌ចំណងជើង
           letterSpacing: -0.2,
         ),
       ),
@@ -117,19 +140,18 @@ class _JobCard extends StatelessWidget {
   final Applicationslist args;
   const _JobCard({required this.args});
 
-  static const Color _accent = Color(0xFF2E5BFF);
-  static const Color _muted = Color(0xFF8C8C8C);
-  static const Color _ink = Color(0xFF1A1A1A);
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _Tok.surface(isDark),
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _Tok.border(isDark), width: 0.75),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withOpacity(isDark ? 0.25 : 0.06),
             blurRadius: 20,
             offset: const Offset(0, 6),
           ),
@@ -144,7 +166,7 @@ class _JobCard extends StatelessWidget {
               width: 80,
               height: 80,
               decoration: BoxDecoration(
-                color: const Color(0xFFF5F4F0),
+                color: _Tok.surfaceEl(isDark),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Center(
@@ -162,10 +184,10 @@ class _JobCard extends StatelessWidget {
             Text(
               args.title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 22,
                 fontWeight: FontWeight.w700,
-                color: _ink,
+                color: _Tok.ink(isDark),
                 letterSpacing: -0.4,
               ),
             ),
@@ -175,17 +197,17 @@ class _JobCard extends StatelessWidget {
             Text(
               args.company,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
-                color: _accent,
+                color: _Tok.accent(isDark),
               ),
             ),
 
             const SizedBox(height: 16),
 
             // Thin divider
-            Container(height: 1, color: const Color(0xFFEEECE8)),
+            Container(height: 1, color: _Tok.divider(isDark)),
 
             const SizedBox(height: 16),
 
@@ -193,12 +215,12 @@ class _JobCard extends StatelessWidget {
             _MetaChip(
               icon: Icons.location_on_outlined,
               label: args.location,
-              color: _muted,
+              color: _Tok.muted(isDark),
             ),
             const SizedBox(height: 8),
             _MetaChip(
               label: args.salary,
-              color: _accent,
+              color: _Tok.accent(isDark),
               bold: true,
               fontSize: 16,
             ),
@@ -242,8 +264,11 @@ class _MetaChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 15, color: color),
-        const SizedBox(width: 4),
+        if (icon != null) ...[
+          // ការពារ Error ពេលគ្មាន Icon
+          Icon(icon, size: 15, color: color),
+          const SizedBox(width: 4),
+        ],
         Text(
           label,
           style: TextStyle(
@@ -264,18 +289,20 @@ class _Tag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: const Color(0xFFF0EEE9),
+        color: _Tok.tagBg(isDark),
         borderRadius: BorderRadius.circular(10),
       ),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13,
           fontWeight: FontWeight.w500,
-          color: Color(0xFF555555),
+          color: _Tok.tagText(isDark),
         ),
       ),
     );
@@ -289,12 +316,14 @@ class _SectionLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Text(
       label,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 13,
         fontWeight: FontWeight.w600,
-        color: Color(0xFF8C8C8C),
+        color: _Tok.muted(isDark),
         letterSpacing: 0.6,
       ),
     );
@@ -308,13 +337,16 @@ class _StatusBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _Tok.surface(isDark),
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: _Tok.border(isDark), width: 0.75),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(isDark ? 0.25 : 0.04),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -343,7 +375,7 @@ class _StatusBanner extends StatelessWidget {
           const Spacer(),
           Container(
             decoration: BoxDecoration(
-              color: args.bgColor.withOpacity(0.15),
+              color: args.bgColor.withOpacity(isDark ? 0.25 : 0.15),
               borderRadius: BorderRadius.circular(8),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
@@ -386,13 +418,19 @@ class _StageTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = _activeIndex;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _Tok.surface(isDark),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark ? _Tok.border(isDark) : Colors.transparent,
+          width: 0.75,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(isDark ? 0.25 : 0.04),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -408,9 +446,7 @@ class _StageTimeline extends StatelessWidget {
               child: Container(
                 height: 2,
                 decoration: BoxDecoration(
-                  color: filled
-                      ? const Color(0xFF2E5BFF)
-                      : const Color(0xFFE8E6E0),
+                  color: filled ? _Tok.accent(isDark) : _Tok.border(isDark),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -423,6 +459,7 @@ class _StageTimeline extends StatelessWidget {
             stage: _stages[index],
             done: done,
             current: current,
+            isDark: isDark,
           );
         }),
       ),
@@ -440,19 +477,21 @@ class _StageNode extends StatelessWidget {
   final _Stage stage;
   final bool done;
   final bool current;
+  final bool isDark;
 
   const _StageNode({
     required this.stage,
     required this.done,
     required this.current,
+    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
     final Color bg = done || current
-        ? const Color(0xFF2E5BFF)
-        : const Color(0xFFF0EEE9);
-    final Color fg = done || current ? Colors.white : const Color(0xFFBBBBBB);
+        ? _Tok.accent(isDark)
+        : _Tok.inactiveBg(isDark);
+    final Color fg = done || current ? Colors.white : _Tok.inactiveFg(isDark);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -467,7 +506,9 @@ class _StageNode extends StatelessWidget {
             boxShadow: current
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF2E5BFF).withOpacity(0.35),
+                      color: _Tok.accent(
+                        isDark,
+                      ).withOpacity(isDark ? 0.45 : 0.35),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -487,10 +528,10 @@ class _StageNode extends StatelessWidget {
             fontSize: 11,
             fontWeight: current ? FontWeight.w700 : FontWeight.w400,
             color: current
-                ? const Color(0xFF2E5BFF)
+                ? _Tok.accent(isDark)
                 : done
-                ? const Color(0xFF1A1A1A)
-                : const Color(0xFFAAAAAA),
+                ? _Tok.ink(isDark)
+                : _Tok.muted(isDark),
           ),
         ),
       ],
@@ -521,12 +562,15 @@ class _CtaButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final resolved = _resolved;
+    // 🌟 ឆែក Theme បច្ចុប្បន្នសម្រាប់កំណត់ស្រមោលប៊ូតុង
+    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     switch (resolved) {
       case _AppStatus.accepted:
         return _CtaContainer(
           gradientColors: const [Color(0xFF16A34A), Color(0xFF22C55E)],
           shadowColor: const Color(0xFF16A34A),
+          isDark: isDark,
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -549,6 +593,7 @@ class _CtaButton extends StatelessWidget {
         return _CtaContainer(
           gradientColors: const [Color(0xFFDC2626), Color(0xFFEF4444)],
           shadowColor: const Color(0xFFDC2626),
+          isDark: isDark,
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -569,8 +614,12 @@ class _CtaButton extends StatelessWidget {
 
       case _AppStatus.waiting:
         return _CtaContainer(
-          gradientColors: const [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
-          shadowColor: const Color(0xFF2E5BFF),
+          gradientColors: [
+            _Tok.accent(isDark),
+            _Tok.accent(isDark).withOpacity(0.8),
+          ],
+          shadowColor: _Tok.accent(isDark),
+          isDark: isDark,
           child: const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -603,11 +652,13 @@ class _CtaContainer extends StatelessWidget {
   final List<Color> gradientColors;
   final Color shadowColor;
   final Widget child;
+  final bool isDark;
 
   const _CtaContainer({
     required this.gradientColors,
     required this.shadowColor,
     required this.child,
+    required this.isDark,
   });
 
   @override
@@ -625,7 +676,8 @@ class _CtaContainer extends StatelessWidget {
         borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: shadowColor.withOpacity(0.35),
+            // 🌟 បន្ថយស្រមោលបន្តិចពេល Dark Mode ដើម្បីកុំឱ្យចាំងពេក
+            color: shadowColor.withOpacity(isDark ? 0.15 : 0.35),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),

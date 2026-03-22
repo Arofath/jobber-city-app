@@ -1,11 +1,55 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:jobber_city_app/controllers/auth_controller.dart';
+// 🌟 ១. លុប provider ទាំង ២ ចោល ហើយ Import ThemeController ជំនួសវិញ
+import 'package:jobber_city_app/controllers/theme_controller.dart';
 import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
-import 'package:jobber_city_app/utils/theme/theme_provider.dart';
-import 'package:provider/provider.dart';
+
+// ─── Same adaptive tokens as ProfileScreen ────────────────────
+class _Tok {
+  // ប្តូរទៅ 0xFF121212 ដើម្បីបានផ្ទៃពណ៌ប្រផេះងងឹតខ្លាំង (ស្តង់ដារ Dark Mode)
+  static Color scaffoldBg(bool d) => d ? const Color(0xFF121212) : Colors.white;
+
+  // ប្តូរទៅ 0xFF1E1E1E សម្រាប់ផ្ទៃ Card
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+
+  // ប្តូរទៅ 0xFF2C2C2C សម្រាប់ផ្ទៃប៊ូតុង ឬ Element តូចៗ
+  static Color surfaceEl(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFF7F8FC);
+
+  // ប្តូរទៅ 0xFF383838 សម្រាប់បន្ទាត់គែម
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFEBEDF5);
+
+  // ពណ៌អក្សរធំៗ ដាក់ពណ៌ស ពេល Dark Mode
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF0F0F0F);
+
+  // ពណ៌អក្សរតូចៗ (ប្រផេះសុទ្ធ គ្មានលាយបៃតង)
+  static Color sub(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFF4A4A4A);
+
+  // ពណ៌អក្សរព្រាលៗ (ប្រផេះសុទ្ធ)
+  static Color muted(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFF8A8A8A);
+
+  // ពណ៌ខៀវ (រក្សាដដែលព្រោះវាស្អាតហើយ)
+  static Color accent(bool d) =>
+      d ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+  static Color accentLt(bool d) =>
+      d ? const Color(0xFF8AABFF) : const Color(0xFF5B7FFF);
+
+  // បន្ទាត់ខណ្ឌចែក
+  static Color divider(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFEBEDF5);
+
+  // អក្សរចំណងជើង Section
+  static Color sectionLabel(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFF8A8A8A);
+
+  // ពណ៌ Icon សញ្ញាព្រួញ (Arrow)
+  static Color arrowIcon(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFFB0B8CC);
+}
 
 class SettingScreen extends StatefulWidget {
   const SettingScreen({super.key});
@@ -15,177 +59,203 @@ class SettingScreen extends StatefulWidget {
 }
 
 class _SettingScreenState extends State<SettingScreen> {
-  String selectedLanguage = 'English (US)';
+  // 🌟 ២. ទាញយក ThemeController មកប្រើប្រាស់
+  final ThemeController themeCtrl = Get.put(ThemeController());
+
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
+      backgroundColor: _Tok.scaffoldBg(isDark),
+      extendBodyBehindAppBar: false,
+      // ── AppBar — matches ProfileScreen top-bar style ───────
       appBar: AppBar(
+        backgroundColor: _Tok.scaffoldBg(isDark),
         elevation: 0,
-        backgroundColor: Colors.white,
         scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back, size: 28),
-          onPressed: () => Navigator.pop(context),
+        surfaceTintColor: Colors.transparent,
+        leading: Padding(
+          padding: const EdgeInsets.only(left: 16),
+          child: GestureDetector(
+            onTap: () => Navigator.pop(context),
+            child: Container(
+              margin: const EdgeInsets.symmetric(vertical: 10),
+              decoration: BoxDecoration(
+                color: _Tok.surfaceEl(isDark),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: _Tok.border(isDark), width: 0.75),
+              ),
+              child: Icon(
+                Icons.arrow_back_ios_new_rounded,
+                size: 15,
+                color: _Tok.ink(isDark),
+              ),
+            ),
+          ),
         ),
-        title: const Text(
-          'Settings',
-          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+        title: Text(
+          'Settings'.tr,
+          style: TextStyle(
+            fontWeight: FontWeight.w800,
+            fontSize: 20,
+            color: _Tok.ink(isDark),
+            letterSpacing: -0.4,
+          ),
+        ),
+        centerTitle: true,
+        // Hairline bottom border — matches ProfileScreen appBar
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(0.5),
+          child: Container(height: 0.5, color: _Tok.divider(isDark)),
         ),
       ),
+
       body: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 5),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             children: [
-              _buildProfileCompletedCard(),
-              _buildDivider(),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.jobSeekingStatus);
-                },
-                child: _buildSettingItem(
-                  'Job Seeking Status',
-                  AssetIcon.darkMode,
-                  24,
-                  24,
-                ),
-              ),
-              _buildDivider(),
+              const SizedBox(height: 16),
 
-              _buildSectionHeader('Account'),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.personalInfo);
-                },
-                child: _buildSettingItem(
-                  'Personal Information',
-                  AssetIcon.personalInfo,
-                  24,
-                  24,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.linkededAccount);
-                },
-                child: _buildSettingItem(
-                  'Linked Accounts',
-                  AssetIcon.linkedAccounts,
-                  22,
-                  22,
-                ),
-              ),
-              _buildDivider(),
-              _buildSectionHeader('General'),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.notificationSetting);
-                },
-                child: _buildSettingItem(
-                  'Notification',
-                  AssetIcon.notifications,
-                  24,
-                  24,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  // Navigator.pushNamed(context, AppRoutes.profile);
-                },
-                child: _buildSettingItem(
-                  'Application Issues',
-                  AssetIcon.applicationIssues,
-                  24,
-                  24,
-                ),
-              ),
-              _buildSettingItem('Timezone', AssetIcon.timeZone, 24, 24),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.security);
-                },
-                child: _buildSettingItem(
-                  'Security',
-                  AssetIcon.security,
-                  24,
-                  24,
-                ),
-              ),
-              GestureDetector(
-                onTap: _showLanguagePicker,
-                child: _buildLanguage(
-                  'Language',
-                  selectedLanguage,
-                  AssetIcon.language,
-                ),
-              ),
-              _buildSettingItemWithToggle('Dark Mode', AssetIcon.darkMode),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.helpCenter);
-                },
-                child: _buildSettingItem(
-                  'Help Center',
-                  AssetIcon.helpCenter,
-                  24,
-                  24,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.inviteFriends);
-                },
-                child: _buildSettingItem(
-                  'Invite Friends',
-                  AssetIcon.inviteFriends,
-                  24,
-                  24,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.CityBlankScreen);
-                },
-                child: _buildSettingItem('Rate us', AssetIcon.rateUs, 24, 24),
-              ),
-              _buildDivider(),
-              _buildSectionHeader('About'),
-              _buildSettingItem(
-                'Privacy & Policy',
-                AssetIcon.privacyPolicy,
-                24,
-                24,
-              ),
-              _buildSettingItem(
-                'Terms of Services',
-                AssetIcon.termsOfService,
-                24,
-                24,
-              ),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.aboutUs);
-                },
-                child: _buildSettingItem('About us', AssetIcon.aboutUs, 24, 24),
-              ),
-              _buildDivider(),
-              GestureDetector(
-                onTap: () {
-                  Navigator.pushNamed(context, AppRoutes.deactivateAccount);
-                },
-                child: _buildDangerItem(
-                  'Deactivate My Account',
-                  AssetIcon.deactivateMyAccount,
-                ),
-              ),
-              GestureDetector(
-                onTap: () {
-                  _showLogoutDialog();
-                },
-                child: _buildDangerItem('Logout', AssetIcon.logout),
+              // ── Profile completion card ──────────────────
+              _ProfileCompletedCard(isDark: isDark),
+
+              const SizedBox(height: 8),
+
+              // ── Job seeking status ───────────────────────
+              _SettingItem(
+                title: 'Job Seeking Status',
+                iconPath: AssetIcon.darkMode,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.jobSeekingStatus),
+                isDark: isDark,
               ),
 
-              SizedBox(height: 30),
+              _SectionDivider(isDark: isDark),
+              _SectionHeader(title: 'Account Section ', isDark: isDark),
+
+              _SettingItem(
+                title: 'Personal Info',
+                iconPath: AssetIcon.personalInfo,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.personalInfo),
+                isDark: isDark,
+              ),
+              _SettingItem(
+                title: 'Linked Accounts',
+                iconPath: AssetIcon.linkedAccounts,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.linkededAccount),
+                isDark: isDark,
+              ),
+
+              _SectionDivider(isDark: isDark),
+              _SectionHeader(title: 'General Section'.tr, isDark: isDark),
+
+              _SettingItem(
+                title: 'Notification',
+                iconPath: AssetIcon.notifications,
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.notificationSettingScreen,
+                ),
+                isDark: isDark,
+              ),
+              _SettingItem(
+                title: 'Application Issues',
+                iconPath: AssetIcon.applicationIssues,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.applicationIssues),
+                isDark: isDark,
+              ),
+              _SettingItem(
+                title: 'Security',
+                iconPath: AssetIcon.security,
+                onTap: () => Navigator.pushNamed(context, AppRoutes.security),
+                isDark: isDark,
+              ),
+              _SettingItem(
+                title: 'Language',
+                iconPath: AssetIcon.language,
+                onTap: () => Navigator.pushNamed(context, AppRoutes.language),
+                isDark: isDark,
+              ),
+
+              // 🌟 ៣. កែប្រែ Appearance មកប្រើ Obx និងហៅ BottomSheet ជំនួសការប្តូរ Route
+              _SettingItem(
+                title: 'Appearance',
+                iconPath: AssetIcon.darkMode,
+                onTap: () =>
+                    Get.toNamed(AppRoutes.themeMode), // ត្រលប់ទៅប្រើ Route វិញ
+                isDark: isDark,
+              ),
+
+              _SettingItem(
+                title: 'Help Center',
+                iconPath: AssetIcon.helpCenter,
+                onTap: () => Navigator.pushNamed(context, AppRoutes.helpCenter),
+                isDark: isDark,
+              ),
+              _SettingItem(
+                title: 'Invite Friends',
+                iconPath: AssetIcon.inviteFriends,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.inviteFriends),
+                isDark: isDark,
+              ),
+              _SettingItem(
+                title: 'Rate Us',
+                iconPath: AssetIcon.rateUs,
+                onTap: () => Navigator.pushNamed(context, AppRoutes.rateUs),
+                isDark: isDark,
+              ),
+
+              _SectionDivider(isDark: isDark),
+              _SectionHeader(title: 'about_section'.tr, isDark: isDark),
+
+              _SettingItem(
+                title: 'Privacy Policy',
+                iconPath: AssetIcon.privacyPolicy,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.privacyPolicy),
+                isDark: isDark,
+              ),
+              _SettingItem(
+                title: 'Terms of Service',
+                iconPath: AssetIcon.termsOfService,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.termsOfService),
+                isDark: isDark,
+              ),
+              _SettingItem(
+                title: 'About Us',
+                iconPath: AssetIcon.aboutUs,
+                onTap: () => Navigator.pushNamed(context, AppRoutes.aboutUs),
+                isDark: isDark,
+              ),
+
+              _SectionDivider(isDark: isDark),
+
+              // Danger items
+              _SettingItem(
+                title: 'Deactivate Account',
+                iconPath: AssetIcon.deactivateMyAccount,
+                onTap: () =>
+                    Navigator.pushNamed(context, AppRoutes.deactivateAccount),
+                isDark: isDark,
+                isDanger: true,
+              ),
+              _SettingItem(
+                title: 'Logout',
+                iconPath: AssetIcon.logout,
+                onTap: () => _showLogoutDialog(),
+                isDark: isDark,
+                isDanger: true,
+              ),
+
+              const SizedBox(height: 40),
             ],
           ),
         ),
@@ -193,80 +263,57 @@ class _SettingScreenState extends State<SettingScreen> {
     );
   }
 
-  Widget _buildLanguage(String title, String subtitle, String iconPath) {
-    return Padding(
-      padding: const EdgeInsets.all(10.0),
-      child: Row(
-        children: [
-          Image.asset(
-            iconPath,
-            width: 24,
-            height: 24,
-            color: Theme.of(context).iconTheme.color,
-          ),
-          const SizedBox(width: 20),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-          const Spacer(),
-          Text(
-            subtitle,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-          const SizedBox(width: 12),
-          Icon(Icons.arrow_forward_ios, size: 16),
-        ],
-      ),
-    );
-  }
+  // 🌟 ៤. បង្កើត BottomSheet សម្រាប់ជ្រើសរើស Appearance
 
   void _showLogoutDialog() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     Get.dialog(
       AlertDialog(
+        backgroundColor: _Tok.surface(isDark),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: const Row(
+        title: Row(
           children: [
-            Icon(Icons.logout, color: Colors.redAccent),
-            SizedBox(width: 10),
+            const Icon(Icons.logout, color: Colors.redAccent),
+            const SizedBox(width: 10),
             Text(
-              "Confirm Logout",
-              style: TextStyle(fontWeight: FontWeight.bold),
+              'confirm_logout'.tr,
+              style: TextStyle(
+                fontWeight: FontWeight.bold,
+                color: _Tok.ink(isDark),
+              ),
             ),
           ],
         ),
-        content: const Text(
-          "Are you sure you want to log out of your account?",
-          style: TextStyle(fontSize: 16),
+        content: Text(
+          'logout_message'.tr,
+          style: TextStyle(fontSize: 16, height: 1.4, color: _Tok.sub(isDark)),
         ),
-        actionsPadding: const EdgeInsets.only(right: 16, bottom: 16),
         actions: [
-          // ── ប៊ូតុង No (Cancel) ──
           TextButton(
-            onPressed: () => Get.back(), // បិទផ្ទាំង Dialog វិញ
-            child: const Text(
-              "No, Cancel",
-              style: TextStyle(color: Colors.grey, fontWeight: FontWeight.bold),
+            onPressed: () => Get.back(),
+            child: Text(
+              'cancel'.tr,
+              style: TextStyle(
+                color: _Tok.muted(isDark),
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
-
-          // ── ប៊ូតុង Yes (Logout) ──
           ElevatedButton(
             onPressed: () {
-              Get.back(); // បិទផ្ទាំង Dialog ជាមុនសិន
-              Get.find<AuthController>()
-                  .logout(); // រួចទើបហៅមុខងារ Logout ពិតប្រាកដ
+              // Get.back();
+              // Get.find<AuthController>().logout();
+              Navigator.pushNamed(context, AppRoutes.LoginScreen);
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.redAccent,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(10),
               ),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
             ),
-            child: const Text(
-              "Yes, Logout",
-              style: TextStyle(
+            child: Text(
+              'logout'.tr,
+              style: const TextStyle(
                 color: Colors.white,
                 fontWeight: FontWeight.bold,
               ),
@@ -274,193 +321,42 @@ class _SettingScreenState extends State<SettingScreen> {
           ),
         ],
       ),
-      barrierDismissible:
-          false, // ការពារកុំឱ្យចុចក្រៅផ្ទាំងហើយបិទ ត្រូវតែចុចប៊ូតុង
     );
   }
+}
 
-  void _showLanguagePicker() {
-    showDialog(
-      context: context,
-      builder: (BuildContext context) {
-        return AlertDialog(
-          backgroundColor: Theme.of(context).dialogTheme.backgroundColor,
-          title: Text(
-            'Select Language',
-            style: TextStyle(fontWeight: FontWeight.bold),
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                title: Text(
-                  'English (US)',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                trailing: selectedLanguage == 'English (US)'
-                    ? Icon(
-                        Icons.check,
-                        color: Theme.of(context).colorScheme.primary,
-                      )
-                    : null,
-                onTap: () {
-                  setState(() {
-                    selectedLanguage = 'English (US)';
-                  });
-                  Navigator.pop(context);
-                },
-              ),
-              ListTile(
-                title: Text(
-                  'ភាសាខ្មែរ (Khmer)',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                trailing: selectedLanguage == 'ភាសាខ្មែរ (Khmer)'
-                    ? Icon(
-                        Icons.check,
-                        color: Theme.of(context).colorScheme.primary,
-                      )
-                    : null,
-                onTap: () {
-                  setState(() {
-                    selectedLanguage = 'ភាសាខ្មែរ (Khmer)';
-                  });
-                  Navigator.pop(context);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
+// ─── Profile Completed Card ───────────────────────────────────
+// Same card, now dark-mode adaptive
+class _ProfileCompletedCard extends StatelessWidget {
+  final bool isDark;
+  const _ProfileCompletedCard({required this.isDark});
 
-  Widget _buildDivider() {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12.0),
-      child: Divider(color: Theme.of(context).dividerColor, thickness: 1.2),
-    );
-  }
+  @override
+  Widget build(BuildContext context) {
+    final accent = _Tok.accent(isDark);
+    final accentLt = _Tok.accentLt(isDark);
 
-  Widget _buildSettingItem(
-    String title,
-    String iconPath,
-    double width,
-    double height,
-  ) {
-    return ListTile(
-      leading: Image.asset(
-        iconPath,
-        width: width,
-        height: height,
-        color: Theme.of(context).iconTheme.color,
-      ),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      title: Text(
-        title,
-        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-      ),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-      horizontalTitleGap: 24,
-    );
-  }
-
-  Widget _buildSettingItemWithToggle(String title, String iconPath) {
-    return Consumer<ThemeProvider>(
-      builder: (context, themeProvider, child) {
-        return ListTile(
-          leading: Image.asset(
-            iconPath,
-            width: 24,
-            height: 24,
-            color: Theme.of(context).iconTheme.color,
-          ),
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: 6,
-          ),
-          title: Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-          ),
-          trailing: Container(
-            padding: const EdgeInsets.symmetric(vertical: 5),
-            child: Transform.scale(
-              scaleX: 1,
-              scaleY: 0.9,
-              child: CupertinoSwitch(
-                value: themeProvider.isDarkMode,
-                activeTrackColor: Colors.blueAccent,
-                onChanged: (value) {
-                  themeProvider.toggleTheme();
-                },
-              ),
-            ),
-          ),
-          horizontalTitleGap: 24,
-        );
-      },
-    );
-  }
-
-  Widget _buildSectionHeader(String title) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: Text(
-          title,
-          style: TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.color?.withOpacity(0.6),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDangerItem(String title, String iconPath) {
-    return ListTile(
-      leading: Image.asset(iconPath, width: 24, height: 24, color: Colors.red),
-      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      title: Text(
-        title,
-        style: const TextStyle(
-          color: Colors.red,
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
-        ),
-      ),
-      trailing: const Icon(
-        Icons.arrow_forward_ios,
-        size: 16,
-        color: Colors.red,
-      ),
-      horizontalTitleGap: 24,
-    );
-  }
-
-  Widget _buildProfileCompletedCard() {
     return Container(
-      margin: const EdgeInsets.all(12.0),
-      padding: const EdgeInsets.all(12.0),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.blueAccent,
-        borderRadius: BorderRadius.circular(15.0),
+        gradient: LinearGradient(
+          colors: [accent, accentLt],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: Colors.blueAccent.withValues(alpha: 0.3),
-            blurRadius: 15,
-            offset: const Offset(0, 7),
+            color: accent.withOpacity(isDark ? 0.35 : 0.28),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Row(
         children: [
-          Stack(
+          // Progress ring
+          const Stack(
             alignment: Alignment.center,
             children: [
               SizedBox(
@@ -469,7 +365,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 child: CircularProgressIndicator(
                   value: 0.95,
                   strokeWidth: 4,
-                  backgroundColor: Colors.white54,
+                  backgroundColor: Colors.white24,
                   valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                 ),
               ),
@@ -478,33 +374,182 @@ class _SettingScreenState extends State<SettingScreen> {
                 style: TextStyle(
                   color: Colors.white,
                   fontWeight: FontWeight.bold,
+                  fontSize: 12,
                 ),
               ),
             ],
           ),
-          SizedBox(width: 13.0),
+          const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Profile Completed!',
-                  style: TextStyle(
+                  'Profile Completed'.tr,
+                  style: const TextStyle(
                     color: Colors.white,
                     fontSize: 17,
                     fontWeight: FontWeight.bold,
+                    height: 1.3,
                   ),
                 ),
-                SizedBox(height: 4.0),
+                const SizedBox(height: 4),
                 Text(
-                  'A complete profile increases the chances of a recruiter being more interested in recruiting you',
-                  style: TextStyle(color: Colors.white, fontSize: 12),
+                  'Profile Completed Description'.tr,
+                  style: const TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11,
+                    height: 1.4,
+                  ),
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+}
+
+// ─── Setting Item ─────────────────────────────────────────────
+class _SettingItem extends StatelessWidget {
+  final String title;
+  final String iconPath;
+  final String? subtitle;
+  final VoidCallback onTap;
+  final bool isDark;
+  final bool isDanger;
+
+  const _SettingItem({
+    required this.title,
+    required this.iconPath,
+    required this.onTap,
+    required this.isDark,
+    this.subtitle,
+    this.isDanger = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent = isDanger ? Colors.redAccent : _Tok.accent(isDark);
+    final surface = _Tok.surface(isDark);
+    final border = _Tok.border(isDark);
+    final ink = isDanger ? Colors.redAccent : _Tok.ink(isDark);
+    final arrow = isDanger ? Colors.redAccent : _Tok.arrowIcon(isDark);
+
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+        decoration: BoxDecoration(
+          color: surface,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: border, width: isDark ? 0.75 : 1.0),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.28 : 0.032),
+              blurRadius: 8,
+              offset: const Offset(0, 2),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            // Icon pill — same as ProfileScreen
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: accent.withOpacity(isDark ? 0.14 : 0.08),
+                borderRadius: BorderRadius.circular(11),
+              ),
+              child: Center(
+                child: Image.asset(
+                  iconPath,
+                  width: 22,
+                  height: 22,
+                  color: accent,
+                  errorBuilder: (_, __, ___) =>
+                      Icon(Icons.settings_outlined, size: 20, color: accent),
+                ),
+              ),
+            ),
+
+            const SizedBox(width: 14),
+
+            // Title
+            Expanded(
+              child: Text(
+                title,
+                style: TextStyle(
+                  fontSize: 14.5,
+                  fontWeight: FontWeight.w600,
+                  color: ink,
+                  letterSpacing: -0.1,
+                ),
+              ),
+            ),
+
+            // Optional subtitle (e.g. Appearance)
+            if (subtitle != null) ...[
+              Text(
+                subtitle!,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w500,
+                  color: _Tok.muted(isDark),
+                ),
+              ),
+              const SizedBox(width: 6),
+            ],
+
+            // Arrow
+            Icon(Icons.arrow_forward_ios_rounded, size: 13, color: arrow),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Section Header ───────────────────────────────────────────
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final bool isDark;
+  const _SectionHeader({required this.title, required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          title.toUpperCase(),
+          style: TextStyle(
+            fontSize: 11,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1.2,
+            color: _Tok.sectionLabel(isDark),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Section Divider ──────────────────────────────────────────
+class _SectionDivider extends StatelessWidget {
+  final bool isDark;
+  const _SectionDivider({required this.isDark});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 0.75,
+      margin: const EdgeInsets.symmetric(vertical: 8),
+      color: _Tok.divider(isDark),
     );
   }
 }

@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:jobber_city_app/controllers/auth_controller.dart';
+import 'package:jobber_city_app/utils/dynamic_image.dart'; // ប្រើសម្រាប់បង្ហាញរូបភាពពី URL ឬ Path
 
 class EditEmployerProfileScreen extends StatefulWidget {
   const EditEmployerProfileScreen({super.key});
@@ -29,28 +30,15 @@ class _EditEmployerProfileScreenState extends State<EditEmployerProfileScreen> {
   @override
   void initState() {
     super.initState();
-    // ទាញយកទិន្នន័យពី Controller
     final profile = _authCtrl.profileData.value;
 
     if (profile != null) {
-      // 🌟 ១. Company Name
       _companyNameCtrl.text = profile.companyName ?? profile.firstName;
-
-      // 🌟 ២. Website
       _websiteCtrl.text = profile.website ?? '';
-
-      // 🌟 ៣. About Company (ត្រូវប្រាកដថាហៅ aboutCompany មុនគេ)
       _aboutCtrl.text = profile.aboutCompany ?? profile.position ?? '';
-
-      // 🌟 ៤. Contact Information
       _emailCtrl.text = profile.email ?? '';
       _phoneCtrl.text = profile.phone ?? '';
       _telegramCtrl.text = profile.telegram ?? '';
-
-      // 🌟 ៥. Logo
-      if (profile.photoUrl != null && profile.photoUrl!.isNotEmpty) {
-        _logoFile = File(profile.photoUrl!);
-      }
     }
   }
 
@@ -62,12 +50,9 @@ class _EditEmployerProfileScreenState extends State<EditEmployerProfileScreen> {
   }
 
   Future<void> _saveProfile() async {
-    // ក. ទាញយក Profile ចាស់សិន ដើម្បីកុំឱ្យបាត់ Field ផ្សេងៗដែលមិនបានកែប្រែ
     final currentProfile = _authCtrl.profileData.value;
     if (currentProfile == null) return;
 
-    // ខ. រៀបចំទិន្នន័យថ្មី
-    // បញ្ជាក់៖ ត្រូវប្រាកដថា UserProfileModel របស់អ្នកមានអនុគមន៍ copyWith
     final updatedProfile = currentProfile.copyWith(
       companyName: _companyNameCtrl.text.trim(),
       website: _websiteCtrl.text.trim(),
@@ -75,56 +60,51 @@ class _EditEmployerProfileScreenState extends State<EditEmployerProfileScreen> {
       email: _emailCtrl.text.trim(),
       phone: _phoneCtrl.text.trim(),
       telegram: _telegramCtrl.text.trim(),
-      // យករូប Logo ថ្មីបើមានរើស បើអត់រើសទេទុករូបចាស់
       photoUrl: _logoFile?.path ?? currentProfile.photoUrl,
     );
 
-    // គ. ហៅ Controller ឱ្យបញ្ជូនទៅ Database
     bool isSuccess = await _authCtrl.updateProfile(updatedProfile);
 
-    // ឃ. បង្ហាញលទ្ធផល និងលោតត្រលប់ក្រោយ
     if (isSuccess) {
-      Get.back(); // បិទទំព័រ Edit នេះ
+      Get.back();
       Get.snackbar(
         "Success",
-        "Company profile updated successfully!",
+        "Profile updated!",
         backgroundColor: Colors.green,
         colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
-      );
-    } else {
-      Get.snackbar(
-        "Failed",
-        "Could not update profile. Please try again.",
-        backgroundColor: Colors.redAccent,
-        colorText: Colors.white,
-        snackPosition: SnackPosition.BOTTOM,
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+    final Color accentColor = const Color(0xFF2E5BFF);
+    final Color scaffoldBg = isDark ? const Color(0xFF121212) : Colors.white;
+    final Color cardBg = isDark
+        ? Colors.white.withOpacity(0.05)
+        : const Color(0xFFF5F5F5);
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: scaffoldBg,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: scaffoldBg,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
         leading: IconButton(
-          icon: const Icon(
+          icon: Icon(
             Icons.arrow_back_ios_new_rounded,
             size: 18,
-            color: Colors.black,
+            color: isDark ? Colors.white : Colors.black,
           ),
           onPressed: () => Get.back(),
         ),
-        title: const Text(
+        title: Text(
           'Edit Company Profile',
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.bold,
-            color: Colors.black,
+            color: isDark ? Colors.white : Colors.black,
           ),
         ),
       ),
@@ -133,70 +113,102 @@ class _EditEmployerProfileScreenState extends State<EditEmployerProfileScreen> {
         child: Column(
           children: [
             // ── Logo Picker ──
-            GestureDetector(
-              onTap: _pickLogo,
-              child: Container(
-                width: 100,
-                height: 100,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF5F5F5),
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(
-                    color: const Color(0xFF2E5BFF).withOpacity(0.3),
-                    width: 2,
+            Center(
+              child: GestureDetector(
+                onTap: _pickLogo,
+                child: Container(
+                  width: 110,
+                  height: 110,
+                  decoration: BoxDecoration(
+                    color: cardBg,
+                    borderRadius: BorderRadius.circular(28),
+                    border: Border.all(
+                      color: accentColor.withOpacity(0.4),
+                      width: 2,
+                    ),
                   ),
-                ),
-                child: _logoFile != null
-                    ? ClipRRect(
-                        borderRadius: BorderRadius.circular(22),
-                        child: Image.file(_logoFile!, fit: BoxFit.cover),
-                      )
-                    : const Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(
-                            Icons.add_a_photo_rounded,
-                            color: Color(0xFF2E5BFF),
-                          ),
-                          SizedBox(height: 5),
-                          Text(
-                            'Logo',
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF2E5BFF),
+                  child: Stack(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(26),
+                        child: _logoFile != null
+                            ? Image.file(
+                                _logoFile!,
+                                width: 110,
+                                height: 110,
+                                fit: BoxFit.cover,
+                              )
+                            : (_authCtrl.profileData.value?.photoUrl != null
+                                  ? DynamicImage(
+                                      path: _authCtrl
+                                          .profileData
+                                          .value!
+                                          .photoUrl!,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Center(
+                                      child: Icon(
+                                        Icons.business_rounded,
+                                        size: 40,
+                                        color: accentColor,
+                                      ),
+                                    )),
+                      ),
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(6),
+                          decoration: BoxDecoration(
+                            color: accentColor,
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(12),
+                              bottomRight: Radius.circular(24),
                             ),
                           ),
-                        ],
+                          child: const Icon(
+                            Icons.camera_alt_rounded,
+                            color: Colors.white,
+                            size: 16,
+                          ),
+                        ),
                       ),
+                    ],
+                  ),
+                ),
               ),
             ),
             const SizedBox(height: 30),
 
             // ── Forms ──
             _buildTextField(
+              context,
               "Company Name",
               _companyNameCtrl,
               Icons.business_rounded,
             ),
             const SizedBox(height: 16),
             _buildTextField(
+              context,
               "Website URL",
               _websiteCtrl,
               Icons.language_rounded,
             ),
             const SizedBox(height: 16),
             _buildTextField(
+              context,
               "About Company",
               _aboutCtrl,
               Icons.info_outline_rounded,
               maxLines: 4,
             ),
             const SizedBox(height: 16),
-            _buildTextField("Email", _emailCtrl, Icons.email_outlined),
+            _buildTextField(context, "Email", _emailCtrl, Icons.email_outlined),
             const SizedBox(height: 16),
-            _buildTextField("Phone", _phoneCtrl, Icons.phone_outlined),
+            _buildTextField(context, "Phone", _phoneCtrl, Icons.phone_outlined),
             const SizedBox(height: 16),
             _buildTextField(
+              context,
               "Telegram (Link or @user)",
               _telegramCtrl,
               Icons.send_rounded,
@@ -207,19 +219,19 @@ class _EditEmployerProfileScreenState extends State<EditEmployerProfileScreen> {
             // ── Save Button ──
             SizedBox(
               width: double.infinity,
-              height: 52,
+              height: 54,
               child: Obx(() {
-                // ស្តាប់មើលថាតើ Controller កំពុងដំណើរការ Update ដែរឬទេ
                 bool isLoading = _authCtrl.isLoading.value;
-
                 return ElevatedButton(
-                  // បើកំពុង Load គឺឃាត់មិនឱ្យចុចបានទេ
                   onPressed: isLoading ? null : _saveProfile,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF2E5BFF),
+                    backgroundColor: accentColor,
+                    foregroundColor: Colors.white,
+                    disabledBackgroundColor: accentColor.withOpacity(0.5),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: BorderRadius.circular(16),
                     ),
+                    elevation: 0,
                   ),
                   child: isLoading
                       ? const SizedBox(
@@ -227,13 +239,12 @@ class _EditEmployerProfileScreenState extends State<EditEmployerProfileScreen> {
                           height: 24,
                           child: CircularProgressIndicator(
                             color: Colors.white,
-                            strokeWidth: 2.5,
+                            strokeWidth: 2,
                           ),
                         )
                       : const Text(
                           'Save Changes',
                           style: TextStyle(
-                            color: Colors.white,
                             fontSize: 16,
                             fontWeight: FontWeight.bold,
                           ),
@@ -241,6 +252,7 @@ class _EditEmployerProfileScreenState extends State<EditEmployerProfileScreen> {
                 );
               }),
             ),
+            const SizedBox(height: 20),
           ],
         ),
       ),
@@ -248,24 +260,69 @@ class _EditEmployerProfileScreenState extends State<EditEmployerProfileScreen> {
   }
 
   Widget _buildTextField(
+    BuildContext context,
     String label,
     TextEditingController ctrl,
     IconData icon, {
     int maxLines = 1,
   }) {
-    return TextField(
-      controller: ctrl,
-      maxLines: maxLines,
-      decoration: InputDecoration(
-        labelText: label,
-        prefixIcon: maxLines == 1 ? Icon(icon, color: Colors.grey) : null,
-        filled: true,
-        fillColor: const Color(0xFFF5F5F5),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
+    final bool isDark = Theme.of(context).brightness == Brightness.dark;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(left: 4, bottom: 8),
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              color: isDark ? Colors.white70 : Colors.black87,
+            ),
+          ),
         ),
-      ),
+        TextField(
+          controller: ctrl,
+          maxLines: maxLines,
+          style: TextStyle(color: isDark ? Colors.white : Colors.black),
+          decoration: InputDecoration(
+            prefixIcon: maxLines == 1
+                ? Icon(
+                    icon,
+                    color: isDark ? Colors.white54 : Colors.grey,
+                    size: 20,
+                  )
+                : null,
+            filled: true,
+            fillColor: isDark
+                ? Colors.white.withOpacity(0.05)
+                : const Color(0xFFF8F9FA),
+            hintText: "Enter $label",
+            hintStyle: TextStyle(
+              color: isDark ? Colors.white24 : Colors.grey[400],
+              fontSize: 14,
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 16,
+              vertical: 16,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: BorderSide(
+                color: isDark ? Colors.white10 : Colors.transparent,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: Color(0xFF2E5BFF),
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

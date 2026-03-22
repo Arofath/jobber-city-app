@@ -56,7 +56,7 @@ class _RecruitScreenState extends State<RecruitScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: _buildAppBar(context),
       body: FadeTransition(
         opacity: _fadeAnim,
@@ -68,73 +68,77 @@ class _RecruitScreenState extends State<RecruitScreen>
             if (_jobController.isLoading.value && myJobs.isEmpty) {
               return const Center(child: CircularProgressIndicator());
             }
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Overview card
-                  _OverviewCard(jobs: myJobs.toList()),
-                  const SizedBox(height: 24),
-
-                  // Section title
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text(
-                        'Active Job Posts',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F0F0F),
-                          letterSpacing: -0.2,
+            return RefreshIndicator(
+              onRefresh: _loadMyJobs,
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _OverviewCard(jobs: myJobs.toList()),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          'Active Job Posts',
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: Theme.of(
+                              context,
+                            ).textTheme.titleLarge?.color,
+                            letterSpacing: -0.2,
+                          ),
                         ),
-                      ),
-                      Text(
-                        '${myJobs.length} posts',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          color: Color(0xFF8A8A8A),
+                        Text(
+                          '${myJobs.length} posts',
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: Theme.of(context).hintColor,
+                          ),
                         ),
-                      ),
-                    ],
-                  ),
-
-                  const SizedBox(height: 14),
-
-                  // Job post cards
-                  if (myJobs.isEmpty)
-                    const Center(
-                      child: Padding(
-                        padding: EdgeInsets.all(20.0),
-                        child: Text("You haven't posted any jobs yet."),
-                      ),
-                    )
-                  else
-                    ...myJobs.map((job) => _JobPostCard(job: job)),
-                ],
+                      ],
+                    ),
+                    const SizedBox(height: 14),
+                    if (myJobs.isEmpty)
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(40.0),
+                          child: Text(
+                            "You haven't posted any jobs yet.",
+                            style: TextStyle(
+                              color: Theme.of(context).hintColor,
+                            ),
+                          ),
+                        ),
+                      )
+                    else
+                      ...myJobs.map((job) => _JobPostCard(job: job)),
+                  ],
+                ),
               ),
             );
           }),
         ),
       ),
-      floatingActionButton: _PostJobFAB(),
+      floatingActionButton: const _PostJobFAB(),
     );
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
-      title: const Text(
+      title: Text(
         'Recruit',
         style: TextStyle(
           fontSize: 22,
           fontWeight: FontWeight.w800,
-          color: Color(0xFF0F0F0F),
+          color: Theme.of(context).textTheme.titleLarge?.color,
           letterSpacing: -0.4,
         ),
       ),
@@ -144,46 +148,41 @@ class _RecruitScreenState extends State<RecruitScreen>
           width: 40,
           height: 40,
           decoration: BoxDecoration(
-            color: const Color(0xFFF5F5F5),
+            color: Theme.of(context).dividerColor.withOpacity(0.05),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.filter_list_rounded,
             size: 20,
-            color: Color(0xFF0F0F0F),
+            color: Theme.of(context).iconTheme.color,
           ),
         ),
       ],
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(height: 1, color: const Color(0xFFF0F0F0)),
+        child: Container(
+          height: 1,
+          color: Theme.of(context).dividerColor.withOpacity(0.1),
+        ),
       ),
     );
   }
 }
 
-// ── Overview Card ──────────────────────────────────────────────
-// ── Overview Card ──────────────────────────────────────────────
+// ── Overview Card (រក្សាពណ៌ Gradient ព្រោះអក្សរពណ៌សស្រាប់) ───────────
 class _OverviewCard extends StatelessWidget {
-  final List<JobModel> jobs; // 🌟 ទទួលយកបញ្ជីការងារពិតប្រាកដ
+  final List<JobModel> jobs;
 
   const _OverviewCard({required this.jobs});
 
   @override
   Widget build(BuildContext context) {
-    // គណនាទិន្នន័យពិតចេញពី List ដែលមាន
     final int totalJobPosts = jobs.length;
-
-    // បូកបញ្ចូលចំនួន Vacancy ពីគ្រប់ការងារទាំងអស់
     final int totalVacancies = jobs.fold<int>(
       0,
       (sum, job) => sum + job.vacancy,
     );
-
-    // ដាក់ 0 សិន ព្រោះ Database មិនទាន់មាន Table ផ្ទុកអ្នកដាក់ពាក្យ
-    final int totalApplicants = 0;
-
-    // ទាញយកឈ្មោះក្រុមហ៊ុនពីការងារដំបូងគេ (បើមាន)
+    const int totalApplicants = 0;
     final String companyName = jobs.isNotEmpty
         ? jobs.first.companyName
         : 'My Company';
@@ -199,77 +198,47 @@ class _OverviewCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2E5BFF).withOpacity(0.35),
+            color: const Color(0xFF2E5BFF).withOpacity(0.3),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: Stack(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // រង្វង់ Background សម្រាប់ Design
-          Positioned(
-            top: -20,
-            right: -10,
-            child: Container(
-              width: 100,
-              height: 100,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withOpacity(0.06),
-              ),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
             children: [
-              Row(
-                children: [
-                  const Icon(
-                    Icons.business_rounded,
-                    color: Colors.white,
-                    size: 18,
-                  ),
-                  const SizedBox(width: 8),
-                  Text(
-                    companyName, // 🌟 បង្ហាញឈ្មោះក្រុមហ៊ុន
-                    style: TextStyle(
-                      fontSize: 13,
-                      color: Colors.white.withOpacity(0.85),
-                      fontWeight: FontWeight.w500,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 14),
-              const Text(
-                'Recruitment Overview',
+              const Icon(Icons.business_rounded, color: Colors.white, size: 18),
+              const SizedBox(width: 8),
+              Text(
+                companyName,
                 style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                  letterSpacing: -0.3,
+                  fontSize: 13,
+                  color: Colors.white.withOpacity(0.85),
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  _OverviewStat(
-                    value: '$totalJobPosts', // 🌟 ចំនួនការងារ
-                    label: 'Job Posts',
-                  ),
-                  const SizedBox(width: 12),
-                  _OverviewStat(
-                    value: '$totalApplicants', // 🌟 ចំនួនអ្នកដាក់ពាក្យ
-                    label: 'Applicants',
-                  ),
-                  const SizedBox(width: 12),
-                  _OverviewStat(
-                    value: '$totalVacancies', // 🌟 ចំនួន Vacancy សរុប
-                    label: 'Vacancies',
-                  ),
-                ],
-              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          const Text(
+            'Recruitment Overview',
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              color: Colors.white,
+              letterSpacing: -0.3,
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              _OverviewStat(value: '$totalJobPosts', label: 'Job Posts'),
+              const SizedBox(width: 12),
+              _OverviewStat(value: '$totalApplicants', label: 'Applicants'),
+              const SizedBox(width: 12),
+              _OverviewStat(value: '$totalVacancies', label: 'Vacancies'),
             ],
           ),
         ],
@@ -285,31 +254,33 @@ class _OverviewStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.15),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.white.withOpacity(0.2), width: 1),
-      ),
-      child: Column(
-        children: [
-          Text(
-            value,
-            style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: Colors.white,
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.12),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.white.withOpacity(0.1), width: 1),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: const TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w800,
+                color: Colors.white,
+              ),
             ),
-          ),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 10,
-              color: Colors.white.withOpacity(0.75),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10,
+                color: Colors.white.withOpacity(0.7),
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -322,14 +293,8 @@ class _JobPostCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // final pending = job.applicants
-    //     .where((a) => a.status == ApplicationStatus.pending)
-    //     .length;
-    // final accepted = job.applicants
-    //     .where((a) => a.status == ApplicationStatus.accepted)
-    //     .length;
-    final int pending = 0;
-    final int totalApplicants = 0;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor; // 🌟 ប្រើ Theme Color
 
     return GestureDetector(
       onTap: () => _showJobDetail(context),
@@ -337,11 +302,12 @@ class _JobPostCard extends StatelessWidget {
         margin: const EdgeInsets.only(bottom: 14),
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: Theme.of(context).cardColor, // 🌟 យកតាម Theme Background
           borderRadius: BorderRadius.circular(20),
+          border: isDark ? Border.all(color: Colors.white10) : null,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.06),
+              color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -351,18 +317,16 @@ class _JobPostCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Logo
                 Container(
                   width: 52,
                   height: 52,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF5F5F5),
+                    color: Theme.of(context).dividerColor.withOpacity(0.05),
                     borderRadius: BorderRadius.circular(14),
                   ),
                   clipBehavior: Clip.hardEdge,
-                  child: Center(child: _buildCompanyLogo(job.logoUrl)),
+                  child: _buildCompanyLogo(job.logoUrl, context),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -371,73 +335,43 @@ class _JobPostCard extends StatelessWidget {
                     children: [
                       Text(
                         job.jobTitle,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0F0F0F),
-                          letterSpacing: -0.2,
+                          color: Theme.of(context).textTheme.titleMedium?.color,
                         ),
                       ),
-                      const SizedBox(height: 3),
                       Text(
                         job.location,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF8A8A8A),
+                          color: Theme.of(context).hintColor,
                         ),
                         maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),
                 ),
-                // Active badge
-                // Container(
-                //   padding: const EdgeInsets.symmetric(
-                //     horizontal: 10,
-                //     vertical: 4,
-                //   ),
-                //   decoration: BoxDecoration(
-                //     color: job.isActive
-                //         ? const Color(0xFF16A34A).withOpacity(0.10)
-                //         : const Color(0xFFEEEEEE),
-                //     borderRadius: BorderRadius.circular(20),
-                //   ),
-                //   child: Text(
-                //     job.isActive ? 'Active' : 'Closed',
-                //     style: TextStyle(
-                //       fontSize: 11,
-                //       fontWeight: FontWeight.w700,
-                //       color: job.isActive
-                //           ? const Color(0xFF16A34A)
-                //           : const Color(0xFF8A8A8A),
-                //     ),
-                //   ),
-                // ),
               ],
             ),
-
             const SizedBox(height: 14),
-            const Divider(height: 1, color: Color(0xFFF0F0F0)),
+            Divider(
+              height: 1,
+              color: Theme.of(context).dividerColor.withOpacity(0.1),
+            ),
             const SizedBox(height: 12),
-
-            // Meta chips row
-            Row(
+            Wrap(
+              spacing: 8,
               children: [
                 _JobMetaChip(icon: Icons.schedule_rounded, label: job.timeType),
-                const SizedBox(width: 8),
                 _JobMetaChip(icon: Icons.laptop_rounded, label: job.workMode),
-                const SizedBox(width: 8),
                 _JobMetaChip(
                   icon: Icons.people_rounded,
                   label: '${job.vacancy} vacancy',
                 ),
               ],
             ),
-
             const SizedBox(height: 12),
-
-            // Salary + applicant progress
             Row(
               children: [
                 Expanded(
@@ -446,79 +380,45 @@ class _JobPostCard extends StatelessWidget {
                     children: [
                       Text(
                         '\$${job.salaryMin.toStringAsFixed(0)} – \$${job.salaryMax.toStringAsFixed(0)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF2E5BFF),
+                          color: isDark
+                              ? Colors.blue[300]
+                              : primaryColor, // 🌟 ឲ្យភ្លឺបន្តិចពេល Dark Mode
                         ),
                       ),
                       Text(
                         job.salaryPeriod,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
-                          color: Color(0xFF8A8A8A),
+                          color: Theme.of(context).hintColor,
                         ),
                       ),
                     ],
                   ),
                 ),
-                // Applicant count
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 12,
                     vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8F9FF),
+                    color: primaryColor.withOpacity(
+                      isDark ? 0.2 : 0.1,
+                    ), // 🌟 សម្រួលពណ៌តាមពន្លឺ
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFEEEEEE)),
                   ),
-                  child: Row(
-                    children: [
-                      const Icon(
-                        Icons.people_alt_rounded,
-                        size: 14,
-                        color: Color(0xFF2E5BFF),
-                      ),
-                      const SizedBox(width: 5),
-                      Text(
-                        //'${job.applicants.length} applicants',
-                        '$totalApplicants applicants',
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF2E5BFF),
-                        ),
-                      ),
-                      if (pending > 0) ...[
-                        const SizedBox(width: 6),
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFFFA000),
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                        const SizedBox(width: 3),
-                        Text(
-                          '$pending pending',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: Color(0xFFFFA000),
-                          ),
-                        ),
-                      ],
-                    ],
+                  child: Text(
+                    '0 applicants',
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.blue[300] : primaryColor,
+                    ),
                   ),
                 ),
               ],
-            ),
-
-            const SizedBox(height: 12),
-            Text(
-              job.postedAt,
-              style: const TextStyle(fontSize: 11, color: Color(0xFFAAAAAA)),
             ),
           ],
         ),
@@ -530,7 +430,7 @@ class _JobPostCard extends StatelessWidget {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).cardColor, // 🌟 ស៊ីគ្នាជាមួយ Theme
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
@@ -538,23 +438,18 @@ class _JobPostCard extends StatelessWidget {
     );
   }
 
-  // បង្កើតអនុគមន៍តូចមួយសម្រាប់បង្ហាញរូបភាពឱ្យត្រូវតាមប្រភេទរបស់វា
-  Widget _buildCompanyLogo(String path) {
+  Widget _buildCompanyLogo(String path, BuildContext context) {
     if (path.isEmpty) {
-      // បើគ្មានរូបភាព បង្ហាញ Icon ជំនួស
-      return const Icon(
+      return Icon(
         Icons.business_rounded,
         size: 26,
-        color: Color(0xFF8A8A8A),
+        color: Theme.of(context).hintColor,
       );
-    } else if (path.startsWith('http') || path.startsWith('https')) {
-      // បើជា Link ពី Internet
+    } else if (path.startsWith('http')) {
       return Image.network(path, fit: BoxFit.cover);
-    } else if (path.startsWith('/data') || path.startsWith('file://')) {
-      // បើជារូបភាពរើសពីទូរស័ព្ទ (Local File) 🌟 នេះជាចំណុចដោះស្រាយ Error របស់អ្នក
+    } else if (path.startsWith('/') || path.startsWith('file')) {
       return Image.file(File(path), fit: BoxFit.cover);
     } else {
-      // បើជា Asset ធម្មតា (ឧ. assets/images/logo.png)
       return Image.asset(path, fit: BoxFit.cover);
     }
   }
@@ -570,20 +465,20 @@ class _JobMetaChip extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFF5F5F5),
+        color: Theme.of(context).dividerColor.withOpacity(0.05),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 12, color: const Color(0xFF8A8A8A)),
+          Icon(icon, size: 12, color: Theme.of(context).hintColor),
           const SizedBox(width: 4),
           Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w500,
-              color: Color(0xFF555555),
+              color: Theme.of(context).textTheme.bodyMedium?.color,
             ),
           ),
         ],
@@ -600,6 +495,10 @@ class _JobDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final PostJobController jobCtrl = Get.find<PostJobController>();
+    final textColor = Theme.of(context).textTheme.titleLarge?.color;
+    final primaryColor = Theme.of(context).primaryColor;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return DraggableScrollableSheet(
       initialChildSize: 0.85,
       maxChildSize: 0.95,
@@ -612,7 +511,7 @@ class _JobDetailSheet extends StatelessWidget {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFDDDDDD),
+              color: Theme.of(context).dividerColor,
               borderRadius: BorderRadius.circular(2),
             ),
           ),
@@ -621,48 +520,34 @@ class _JobDetailSheet extends StatelessWidget {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.end,
               children: [
-                TextButton.icon(
+                IconButton(
                   onPressed: () {
-                    Get.back(); // បិទ Sheet នេះសិន
-                    Get.to(
-                      () => PostJobScreen(jobToEdit: job),
-                    ); // បើកទំព័រ Post ក្នុង Mode កែប្រែ
+                    Get.back();
+                    Get.to(() => PostJobScreen(jobToEdit: job));
                   },
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.edit_rounded,
-                    size: 18,
-                    color: Colors.blue,
-                  ),
-                  label: const Text(
-                    'Edit',
-                    style: TextStyle(color: Colors.blue),
+                    color: isDark ? Colors.blue[300] : Colors.blue,
                   ),
                 ),
-                TextButton.icon(
+                IconButton(
                   onPressed: () {
-                    // បង្ហាញផ្ទាំងបញ្ជាក់មុននឹងលុប (Confirmation Dialog)
                     Get.defaultDialog(
                       title: "Delete Job?",
-                      middleText:
-                          "Are you sure you want to delete this job post?",
+                      middleText: "This action cannot be undone.",
                       textConfirm: "Delete",
-                      confirmTextColor: Colors.white,
                       textCancel: "Cancel",
                       buttonColor: Colors.redAccent,
+                      confirmTextColor: Colors.white,
                       onConfirm: () {
-                        Get.back(); // បិទ Dialog
-                        jobCtrl.deleteJob(job.id); // ហៅមុខងារលុប
+                        Get.back();
+                        jobCtrl.deleteJob(job.id);
                       },
                     );
                   },
                   icon: const Icon(
                     Icons.delete_rounded,
-                    size: 18,
                     color: Colors.redAccent,
-                  ),
-                  label: const Text(
-                    'Delete',
-                    style: TextStyle(color: Colors.redAccent),
                   ),
                 ),
               ],
@@ -677,70 +562,65 @@ class _JobDetailSheet extends StatelessWidget {
                 children: [
                   Text(
                     job.jobTitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 22,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF0F0F0F),
-                      letterSpacing: -0.5,
+                      color: textColor,
                     ),
                   ),
                   const SizedBox(height: 4),
                   Text(
                     job.companyName,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF2E5BFF),
+                      color: isDark
+                          ? Colors.blue[300]
+                          : primaryColor, // 🌟 ទាញពណ៌តាម Theme
                     ),
                   ),
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 24),
                   _SheetSection(
                     title: 'Description',
                     items: job.jobDescription,
                   ),
-                  const SizedBox(height: 16),
                   _SheetSection(
                     title: 'Qualifications',
                     items: job.minimumQualifications,
                   ),
-                  const SizedBox(height: 16),
-                  _SheetSection(
-                    title: 'Perks & Benefits',
-                    items: job.perksAndBenefits,
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
+                  Text(
                     'Required Skills',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F0F0F),
+                      fontWeight: FontWeight.bold,
+                      color: textColor, // 🌟
                     ),
                   ),
                   const SizedBox(height: 8),
                   Wrap(
                     spacing: 8,
-                    runSpacing: 6,
+                    runSpacing: 8,
                     children: job.requiredSkills
-                        .map((s) => _SkillTagBlue(label: s))
+                        .map(
+                          (s) => _SkillTagDynamic(label: s),
+                        ) // 🌟 ប្តូរឈ្មោះ Class
                         .toList(),
                   ),
-                  const SizedBox(height: 16),
-                  const Text(
+                  const SizedBox(height: 24),
+                  Text(
                     'About',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFF0F0F0F),
+                      fontWeight: FontWeight.bold,
+                      color: textColor, // 🌟
                     ),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     job.aboutCompany,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF555555),
-                      height: 1.6,
+                    style: TextStyle(
+                      color: Theme.of(context).hintColor,
+                      height: 1.5,
                     ),
                   ),
                 ],
@@ -765,145 +645,87 @@ class _SheetSection extends StatelessWidget {
       children: [
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
-            fontWeight: FontWeight.w700,
-            color: Color(0xFF0F0F0F),
+            fontWeight: FontWeight.bold,
+            color: Theme.of(context).textTheme.titleLarge?.color, // 🌟
           ),
         ),
         const SizedBox(height: 8),
         ...items.map(
           (item) => Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  margin: const EdgeInsets.only(top: 6),
-                  width: 5,
-                  height: 5,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF2E5BFF),
-                    shape: BoxShape.circle,
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: CircleAvatar(
+                    radius: 3,
+                    backgroundColor: Theme.of(context).primaryColor, // 🌟
                   ),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     item,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      color: Color(0xFF555555),
-                      height: 1.5,
-                    ),
+                    style: TextStyle(color: Theme.of(context).hintColor),
                   ),
                 ),
               ],
             ),
           ),
         ),
+        const SizedBox(height: 16),
       ],
     );
   }
 }
 
-class _SkillTagBlue extends StatelessWidget {
+// 🌟 ប្តូរឈ្មោះពី _SkillTagBlue ទៅ _SkillTagDynamic ដើម្បីឲ្យត្រូវពេល Dark Mode
+class _SkillTagDynamic extends StatelessWidget {
   final String label;
-  const _SkillTagBlue({required this.label});
+  const _SkillTagDynamic({required this.label});
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor;
+
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: const Color(0xFF2E5BFF).withOpacity(0.08),
+        color: primaryColor.withOpacity(isDark ? 0.2 : 0.1),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w600,
-          color: Color(0xFF2E5BFF),
+          color: isDark ? Colors.blue[300] : primaryColor,
         ),
       ),
     );
   }
 }
 
-// ── Post Job FAB ───────────────────────────────────────────────
-class _PostJobFAB extends StatefulWidget {
-  @override
-  State<_PostJobFAB> createState() => _PostJobFABState();
-}
-
-class _PostJobFABState extends State<_PostJobFAB>
-    with SingleTickerProviderStateMixin {
-  late AnimationController _ctrl;
-  late Animation<double> _scale;
-
-  @override
-  void initState() {
-    super.initState();
-    _ctrl = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 100),
-    );
-    _scale = Tween<double>(begin: 1.0, end: 0.93).animate(_ctrl);
-  }
-
-  @override
-  void dispose() {
-    _ctrl.dispose();
-    super.dispose();
-  }
+class _PostJobFAB extends StatelessWidget {
+  const _PostJobFAB();
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTapDown: (_) => _ctrl.forward(),
-      onTapUp: (_) => _ctrl.reverse(),
-      onTapCancel: () => _ctrl.reverse(),
-      child: ScaleTransition(
-        scale: _scale,
-        child: Container(
-          height: 52,
-          padding: const EdgeInsets.symmetric(horizontal: 22),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
-            ),
-            borderRadius: BorderRadius.circular(16),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF2E5BFF).withOpacity(0.40),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
-              ),
-            ],
-          ),
-          child: GestureDetector(
-            onTap: () {
-              Get.to(() => const PostJobScreen());
-            },
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(Icons.add_rounded, color: Colors.white, size: 20),
-                SizedBox(width: 8),
-                Text(
-                  'Post a Job',
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
+    return FloatingActionButton.extended(
+      onPressed: () => Get.to(() => const PostJobScreen()),
+      backgroundColor: Theme.of(
+        context,
+      ).primaryColor, // 🌟 ទាញយកពណ៌ចេញពី Theme ដែលយើងបានកំណត់
+      foregroundColor: Colors.white,
+      label: const Text(
+        'Post a Job',
+        style: TextStyle(fontWeight: FontWeight.bold),
       ),
+      icon: const Icon(Icons.add_rounded),
     );
   }
 }

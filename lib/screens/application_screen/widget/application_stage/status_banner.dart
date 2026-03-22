@@ -1,19 +1,35 @@
 import 'package:flutter/material.dart';
 import 'package:jobber_city_app/data/application_data/applicationsList.dart';
 
+// ── Adaptive Tokens (Pure Dark Mode) ──────────────────────────
+class _Tok {
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : Colors.transparent;
+}
+
 class StatusBanner extends StatelessWidget {
   final Applicationslist args;
   const StatusBanner({super.key, required this.args});
 
   @override
   Widget build(BuildContext context) {
+    // 🌟 ឆែក Theme បច្ចុប្បន្ន
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _Tok.surface(isDark), // 🌟 ពណ៌ Background
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _Tok.border(isDark), // 🌟 បន្ថែមបន្ទាត់គែមពេល Dark
+          width: 0.75,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(
+              isDark ? 0.25 : 0.04,
+            ), // 🌟 ដំឡើងស្រមោល
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -42,7 +58,8 @@ class StatusBanner extends StatelessWidget {
           const Spacer(),
           Container(
             decoration: BoxDecoration(
-              color: args.bgColor.withOpacity(0.15),
+              // 🌟 ដំឡើង Opacity បន្តិចពេល Dark Mode ដើម្បីឱ្យឃើញពណ៌ច្បាស់
+              color: args.bgColor.withOpacity(isDark ? 0.25 : 0.15),
               borderRadius: BorderRadius.circular(8),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),

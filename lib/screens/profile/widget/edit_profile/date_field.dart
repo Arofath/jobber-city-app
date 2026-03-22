@@ -7,13 +7,18 @@ class DateField extends StatelessWidget {
   final EditProfileController controller;
   const DateField({super.key, required this.controller});
 
-  static const Color _inputBg = Color(0xFFF2F2F2);
-    static const Color _accent = Color(0xFF2E5BFF);
-      static const Color _ink = Color(0xFF1A1A1A);
-  static const Color _muted = Color(0xFF8C8C8C);
-
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    final inputBg = isDark ? const Color(0xFF2C2C2C) : const Color(0xFFF2F2F2);
+    final accent = isDark ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+    final ink = isDark ? Colors.white : const Color(0xFF1A1A1A);
+    final muted = isDark ? const Color(0xFF757575) : const Color(0xFF8C8C8C);
+    final hintColor = isDark
+        ? const Color(0xFF757575)
+        : const Color(0xFFBBBBBB);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -32,11 +37,17 @@ class DateField extends StatelessWidget {
                 ),
                 builder: (ctx, child) => Theme(
                   data: Theme.of(ctx).copyWith(
-                    colorScheme: const ColorScheme.light(
-                      primary: _accent,
-                      onPrimary: Colors.white,
-                      surface: Colors.white,
-                    ),
+                    colorScheme: isDark
+                        ? ColorScheme.dark(
+                            primary: accent,
+                            onPrimary: Colors.white,
+                            surface: const Color(0xFF1E1E1E),
+                          )
+                        : ColorScheme.light(
+                            primary: accent,
+                            onPrimary: Colors.white,
+                            surface: Colors.white,
+                          ),
                   ),
                   child: child!,
                 ),
@@ -49,16 +60,12 @@ class DateField extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               decoration: BoxDecoration(
-                color: _inputBg,
+                color: inputBg,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.calendar_today_rounded,
-                    size: 18,
-                    color: _muted,
-                  ),
+                  Icon(Icons.calendar_today_rounded, size: 18, color: muted),
                   const SizedBox(width: 10),
                   Text(
                     controller.dateOfBirth.value != null
@@ -68,8 +75,8 @@ class DateField extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: FontWeight.w500,
                       color: controller.dateOfBirth.value != null
-                          ? _ink
-                          : const Color(0xFFBBBBBB),
+                          ? ink
+                          : hintColor,
                     ),
                   ),
                 ],

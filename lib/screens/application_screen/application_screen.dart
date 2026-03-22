@@ -9,6 +9,18 @@ import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 import 'widget/application/animated_card.dart';
 import 'widget/application/menu_button.dart';
 
+// ── Adaptive Tokens (Pure Dark Mode) ──────────────────────────
+class _Tok {
+  static Color scaffoldBg(bool d) => d ? const Color(0xFF121212) : Colors.white;
+
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : Colors.transparent;
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF1A1A1A);
+  static Color sub(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFF8C8C8C);
+  static Color searchBg(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+}
+
 class ApplicationScreen extends StatefulWidget {
   const ApplicationScreen({super.key});
 
@@ -21,9 +33,6 @@ class _ApplicationScreenState extends State<ApplicationScreen>
   final TextEditingController _searchController = TextEditingController();
   late AnimationController _animController;
   String _query = '';
-
-  // Theme colors
-  static const Color _ink = Color(0xFF1A1A1A);
 
   @override
   void initState() {
@@ -46,20 +55,6 @@ class _ApplicationScreenState extends State<ApplicationScreen>
 
   final ApplicationController appCtrl = Get.put(ApplicationController());
 
-  // List<Applicationslist> get _filtered {
-  //   final all = applicationData
-  //       .map((e) => Applicationslist.fromMap(e))
-  //       .toList();
-  //   if (_query.isEmpty) return all;
-  //   return all
-  //       .where(
-  //         (a) =>
-  //             a.title.toLowerCase().contains(_query) ||
-  //             a.company.toLowerCase().contains(_query),
-  //       )
-  //       .toList();
-  // }
-
   List<Applicationslist> get _filtered {
     // យកទិន្នន័យពី Controller មកច្រោះ
     final all = appCtrl.appliedJobsList;
@@ -75,8 +70,11 @@ class _ApplicationScreenState extends State<ApplicationScreen>
 
   @override
   Widget build(BuildContext context) {
+    // 🌟 ឆែក Theme បច្ចុប្បន្ន
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: _Tok.scaffoldBg(isDark), // 🌟 ពណ៌ផ្ទៃខាងក្រោយអេក្រង់
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,14 +91,18 @@ class _ApplicationScreenState extends State<ApplicationScreen>
                     children: [
                       Row(
                         children: [
-                          Image.asset(AssetIcon.logo, height: 32),
+                          Image.asset(
+                            AssetIcon.logo,
+                            height: 32,
+                            // បើ Logo ត្រូវការដូរពណ៌តាម Dark Mode: color: isDark ? Colors.white : null
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Applications',
                             style: TextStyle(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
-                              color: _ink,
+                              color: _Tok.ink(isDark), // 🌟 ពណ៌ចំណងជើង
                               letterSpacing: -0.5,
                               height: 1.1,
                             ),
@@ -109,7 +111,7 @@ class _ApplicationScreenState extends State<ApplicationScreen>
                       ),
                     ],
                   ),
-                  MenuButton(),
+                  const MenuButton(), // ⚠️ ត្រូវប្រាកដថា MenuButton ក៏បាន Update Dark Mode រួចរាល់
                 ],
               ),
             ),
@@ -119,7 +121,10 @@ class _ApplicationScreenState extends State<ApplicationScreen>
             // ── Search ──────────────────────────────────────
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24),
-              child: _SearchBar(controller: _searchController),
+              child: _SearchBar(
+                controller: _searchController,
+                isDark: isDark,
+              ), // 🌟 បញ្ជូន isDark
             ),
 
             const SizedBox(height: 20),
@@ -129,7 +134,7 @@ class _ApplicationScreenState extends State<ApplicationScreen>
               child: Obx(() {
                 final items = _filtered;
                 return items.isEmpty
-                    ? _EmptyState()
+                    ? _EmptyState(isDark: isDark) // 🌟 បញ្ជូន isDark
                     : ListView.builder(
                         padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
                         itemCount: items.length,
@@ -139,6 +144,7 @@ class _ApplicationScreenState extends State<ApplicationScreen>
                           return AnimatedCard(
                             delay: delay,
                             child: ApplicationCard(
+                              // ⚠️ ត្រូវប្រាកដថា ApplicationCard បាន Update រួចរាល់
                               application: app,
                               onTap: () {
                                 Navigator.of(
@@ -162,19 +168,27 @@ class _ApplicationScreenState extends State<ApplicationScreen>
   }
 }
 
+// ── Search Bar ─────────────────────────────────────────────────
 class _SearchBar extends StatelessWidget {
   final TextEditingController controller;
-  const _SearchBar({required this.controller});
+  final bool isDark;
+  const _SearchBar({required this.controller, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _Tok.searchBg(isDark), // 🌟 ពណ៌ Background របស់ប្រអប់ Search
         borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: _Tok.border(isDark), // 🌟 ពណ៌បន្ទាត់គែម
+          width: 0.75,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withOpacity(
+              isDark ? 0.25 : 0.05,
+            ), // ដំឡើងស្រមោលពេល Dark
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -182,17 +196,25 @@ class _SearchBar extends StatelessWidget {
       ),
       child: TextField(
         controller: controller,
-        style: const TextStyle(fontSize: 15, color: Color(0xFF1A1A1A)),
+        style: TextStyle(
+          fontSize: 15,
+          color: _Tok.ink(isDark), // 🌟 ពណ៌អក្សរពេលវាយ
+        ),
         decoration: InputDecoration(
           hintText: 'Search jobs or companies…',
-          hintStyle: TextStyle(color: const Color(0xFF8C8C8C), fontSize: 15),
+          hintStyle: TextStyle(
+            color: _Tok.sub(isDark), // 🌟 ពណ៌ Hint Text
+            fontSize: 15,
+          ),
           prefixIcon: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14),
             child: Image.asset(
               'assets/images/search-icon.png',
               width: 18,
               height: 18,
-              color: const Color(0xFF8C8C8C),
+              color: _Tok.sub(isDark), // 🌟 ពណ៌ Search Icon
+              errorBuilder: (_, __, ___) =>
+                  Icon(Icons.search_rounded, size: 20, color: _Tok.sub(isDark)),
             ),
           ),
           prefixIconConstraints: const BoxConstraints(
@@ -214,19 +236,28 @@ class _SearchBar extends StatelessWidget {
 
 // ── Empty State ───────────────────────────────────────────────
 class _EmptyState extends StatelessWidget {
+  final bool isDark;
+  const _EmptyState({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.search_off_rounded, size: 48, color: Color(0xFFCCCCCC)),
+          Icon(
+            Icons.search_off_rounded,
+            size: 48,
+            color: isDark
+                ? const Color(0xFF383838)
+                : const Color(0xFFCCCCCC), // 🌟 ពណ៌ Icon
+          ),
           const SizedBox(height: 12),
           Text(
             'No results found',
             style: TextStyle(
               fontSize: 16,
-              color: Color(0xFF8C8C8C),
+              color: _Tok.sub(isDark), // 🌟 ពណ៌អក្សរ
               fontWeight: FontWeight.w500,
             ),
           ),

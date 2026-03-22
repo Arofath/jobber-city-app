@@ -8,6 +8,27 @@ import 'package:jobber_city_app/routes/app_routes.dart';
 import 'package:jobber_city_app/screens/auth_screen/widget/custom_text_field.dart';
 import 'package:jobber_city_app/utils/theme/asset_icon.dart';
 
+// ── Adaptive Tokens (Pure Dark Mode) ──────────────────────────
+class _Tok {
+  static Color scaffoldBg(bool d) => d ? const Color(0xFF121212) : Colors.white;
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFEEEEEE);
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF0F0F0F);
+  static Color sub(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFF8A8A8A);
+  static Color muted(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFF555555);
+  static Color accent(bool d) =>
+      d ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+  static Color accentLt(bool d) =>
+      d ? const Color(0xFF8AABFF) : const Color(0xFF5B7FFF);
+  static Color divider(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFDDDDDD);
+  static Color barEmpty(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFEEEEEE);
+}
+
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -145,13 +166,16 @@ class _RegisterScreenState extends State<RegisterScreen>
 
   @override
   Widget build(BuildContext context) {
+    // 🌟 ឆែក Theme បច្ចុប្បន្ន
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Scaffold(
       resizeToAvoidBottomInset: true,
-      backgroundColor: Colors.white,
+      backgroundColor: _Tok.scaffoldBg(isDark), // 🌟 ពណ៌ Background អេក្រង់
       body: Obx(() {
         return Stack(
           children: [
-            _BackgroundDecor(),
+            _BackgroundDecor(isDark: isDark), // 🌟 បញ្ជូន Theme
             SafeArea(
               child: Form(
                 key: formKey,
@@ -167,7 +191,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         scale: _logoScale,
                         child: FadeTransition(
                           opacity: _logoFade,
-                          child: _LogoWidget(),
+                          child: _LogoWidget(isDark: isDark), // 🌟 បញ្ជូន Theme
                         ),
                       ),
 
@@ -178,7 +202,9 @@ class _RegisterScreenState extends State<RegisterScreen>
                         opacity: _titleFade,
                         child: SlideTransition(
                           position: _titleSlide,
-                          child: _TitleWidget(),
+                          child: _TitleWidget(
+                            isDark: isDark,
+                          ), // 🌟 បញ្ជូន Theme
                         ),
                       ),
 
@@ -276,6 +302,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                           position: _fieldSlides[4],
                           child: _PasswordStrengthHint(
                             controller: passwordCtrl,
+                            isDark: isDark, // 🌟 បញ្ជូន Theme
                           ),
                         ),
                       ),
@@ -288,6 +315,7 @@ class _RegisterScreenState extends State<RegisterScreen>
                         child: _AgreeRow(
                           value: _isAgree,
                           onChanged: (v) => setState(() => _isAgree = v),
+                          isDark: isDark, // 🌟 បញ្ជូន Theme
                         ),
                       ),
 
@@ -298,14 +326,20 @@ class _RegisterScreenState extends State<RegisterScreen>
                         opacity: _btnFade,
                         child: SlideTransition(
                           position: _btnSlide,
-                          child: _SignUpButton(onTap: _submit),
+                          child: _SignUpButton(
+                            onTap: _submit,
+                            isDark: isDark, // 🌟 បញ្ជូន Theme
+                          ),
                         ),
                       ),
 
                       const SizedBox(height: 26),
 
                       // ── Divider ───────────────────────
-                      FadeTransition(opacity: _socialFade, child: _OrDivider()),
+                      FadeTransition(
+                        opacity: _socialFade,
+                        child: _OrDivider(isDark: isDark),
+                      ),
 
                       const SizedBox(height: 22),
 
@@ -314,14 +348,20 @@ class _RegisterScreenState extends State<RegisterScreen>
                         opacity: _socialFade,
                         child: SlideTransition(
                           position: _socialSlide,
-                          child: _SocialRow(authController: _authController),
+                          child: _SocialRow(
+                            authController: _authController,
+                            isDark: isDark,
+                          ),
                         ),
                       ),
 
                       const SizedBox(height: 24),
 
                       // ── Sign in row ───────────────────
-                      FadeTransition(opacity: _bottomFade, child: _SignInRow()),
+                      FadeTransition(
+                        opacity: _bottomFade,
+                        child: _SignInRow(isDark: isDark),
+                      ),
 
                       const SizedBox(height: 28),
                     ],
@@ -331,7 +371,8 @@ class _RegisterScreenState extends State<RegisterScreen>
             ),
 
             // ── Loading ───────────────────────────────
-            if (_authController.isLoading.value) _LoadingOverlay(),
+            if (_authController.isLoading.value)
+              _LoadingOverlay(isDark: isDark),
           ],
         );
       }),
@@ -341,8 +382,13 @@ class _RegisterScreenState extends State<RegisterScreen>
 
 // ── Background decor ───────────────────────────────────────────
 class _BackgroundDecor extends StatelessWidget {
+  final bool isDark;
+  const _BackgroundDecor({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
+    final blobColor = _Tok.accent(isDark).withOpacity(isDark ? 0.03 : 0.055);
+
     return Stack(
       children: [
         Positioned(
@@ -351,10 +397,7 @@ class _BackgroundDecor extends StatelessWidget {
           child: Container(
             width: 210,
             height: 210,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF2E5BFF).withOpacity(0.055),
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: blobColor),
           ),
         ),
         Positioned(
@@ -363,10 +406,7 @@ class _BackgroundDecor extends StatelessWidget {
           child: Container(
             width: 160,
             height: 160,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: const Color(0xFF2E5BFF).withOpacity(0.045),
-            ),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: blobColor),
           ),
         ),
       ],
@@ -376,6 +416,9 @@ class _BackgroundDecor extends StatelessWidget {
 
 // ── Logo ───────────────────────────────────────────────────────
 class _LogoWidget extends StatelessWidget {
+  final bool isDark;
+  const _LogoWidget({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -383,17 +426,19 @@ class _LogoWidget extends StatelessWidget {
       height: 95,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(26),
-        gradient: const LinearGradient(
-          colors: [
-            Color.fromARGB(255, 232, 233, 236),
-            Color.fromARGB(255, 255, 255, 255),
-          ],
+        gradient: LinearGradient(
+          colors: isDark
+              ? [const Color(0xFF2C2C2C), const Color(0xFF1E1E1E)]
+              : [
+                  const Color.fromARGB(255, 232, 233, 236),
+                  const Color.fromARGB(255, 255, 255, 255),
+                ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF2E5BFF).withOpacity(0.38),
+            color: _Tok.accent(isDark).withOpacity(isDark ? 0.15 : 0.38),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),
@@ -409,16 +454,19 @@ class _LogoWidget extends StatelessWidget {
 
 // ── Title ──────────────────────────────────────────────────────
 class _TitleWidget extends StatelessWidget {
+  final bool isDark;
+  const _TitleWidget({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        const Text(
+        Text(
           'Create Account ✨',
           style: TextStyle(
             fontSize: 26,
             fontWeight: FontWeight.w800,
-            color: Color(0xFF0F0F0F),
+            color: _Tok.ink(isDark), // 🌟 ពណ៌ចំណងជើង
             letterSpacing: -0.6,
             height: 1.1,
           ),
@@ -428,7 +476,7 @@ class _TitleWidget extends StatelessWidget {
           'Fill in your details to get started',
           style: TextStyle(
             fontSize: 14,
-            color: const Color(0xFF8A8A8A),
+            color: _Tok.sub(isDark), // 🌟 ពណ៌ Subtitle
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -440,7 +488,8 @@ class _TitleWidget extends StatelessWidget {
 // ── Password Strength Hint ─────────────────────────────────────
 class _PasswordStrengthHint extends StatefulWidget {
   final TextEditingController controller;
-  const _PasswordStrengthHint({required this.controller});
+  final bool isDark;
+  const _PasswordStrengthHint({required this.controller, required this.isDark});
 
   @override
   State<_PasswordStrengthHint> createState() => _PasswordStrengthHintState();
@@ -467,15 +516,21 @@ class _PasswordStrengthHintState extends State<_PasswordStrengthHint> {
   Color get _color {
     switch (_strength) {
       case 1:
-        return const Color(0xFFE53935);
+        return widget.isDark
+            ? const Color(0xFFEF5350)
+            : const Color(0xFFE53935);
       case 2:
-        return const Color(0xFFFFA000);
+        return widget.isDark
+            ? const Color(0xFFFFB300)
+            : const Color(0xFFFFA000);
       case 3:
-        return const Color(0xFF43A047);
+        return widget.isDark
+            ? const Color(0xFF66BB6A)
+            : const Color(0xFF43A047);
       case 4:
-        return const Color(0xFF2E5BFF);
+        return _Tok.accent(widget.isDark);
       default:
-        return const Color(0xFFEEEEEE);
+        return _Tok.barEmpty(widget.isDark);
     }
   }
 
@@ -510,7 +565,9 @@ class _PasswordStrengthHintState extends State<_PasswordStrengthHint> {
                 height: 4,
                 margin: EdgeInsets.only(right: i < 3 ? 4 : 0),
                 decoration: BoxDecoration(
-                  color: filled ? _color : const Color(0xFFEEEEEE),
+                  color: filled
+                      ? _color
+                      : _Tok.barEmpty(widget.isDark), // 🌟 ពណ៌បន្ទាត់
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -526,7 +583,7 @@ class _PasswordStrengthHintState extends State<_PasswordStrengthHint> {
               key: ValueKey(_label),
               style: TextStyle(
                 fontSize: 11,
-                color: _color,
+                color: _color, // 🌟 ពណ៌អក្សរ
                 fontWeight: FontWeight.w600,
               ),
             ),
@@ -541,7 +598,12 @@ class _PasswordStrengthHintState extends State<_PasswordStrengthHint> {
 class _AgreeRow extends StatelessWidget {
   final bool value;
   final ValueChanged<bool> onChanged;
-  const _AgreeRow({required this.value, required this.onChanged});
+  final bool isDark;
+  const _AgreeRow({
+    required this.value,
+    required this.onChanged,
+    required this.isDark,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -555,12 +617,12 @@ class _AgreeRow extends StatelessWidget {
             width: 22,
             height: 22,
             decoration: BoxDecoration(
-              color: value ? const Color(0xFF2E5BFF) : Colors.transparent,
+              color: value ? _Tok.accent(isDark) : Colors.transparent,
               borderRadius: BorderRadius.circular(6),
               border: Border.all(
                 color: value
-                    ? const Color(0xFF2E5BFF)
-                    : const Color(0xFFCCCCCC),
+                    ? _Tok.accent(isDark)
+                    : _Tok.sub(isDark), // 🌟 ពណ៌គែមពេលមិនទាន់គ្រីស
                 width: 1.8,
               ),
             ),
@@ -571,26 +633,26 @@ class _AgreeRow extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: RichText(
-              text: const TextSpan(
+              text: TextSpan(
                 style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF555555),
+                  color: _Tok.muted(isDark), // 🌟 ពណ៌អក្សរ
                   height: 1.4,
                 ),
                 children: [
-                  TextSpan(text: 'I agree to the '),
+                  const TextSpan(text: 'I agree to the '),
                   TextSpan(
                     text: 'Terms of Service',
                     style: TextStyle(
-                      color: Color(0xFF2E5BFF),
+                      color: _Tok.accent(isDark), // 🌟 ពណ៌ខៀវ
                       fontWeight: FontWeight.w600,
                     ),
                   ),
-                  TextSpan(text: ' and '),
+                  const TextSpan(text: ' and '),
                   TextSpan(
                     text: 'Privacy Policy',
                     style: TextStyle(
-                      color: Color(0xFF2E5BFF),
+                      color: _Tok.accent(isDark), // 🌟 ពណ៌ខៀវ
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -607,7 +669,8 @@ class _AgreeRow extends StatelessWidget {
 // ── Sign Up Button ─────────────────────────────────────────────
 class _SignUpButton extends StatefulWidget {
   final VoidCallback onTap;
-  const _SignUpButton({required this.onTap});
+  final bool isDark;
+  const _SignUpButton({required this.onTap, required this.isDark});
 
   @override
   State<_SignUpButton> createState() => _SignUpButtonState();
@@ -650,15 +713,20 @@ class _SignUpButtonState extends State<_SignUpButton>
         child: Container(
           height: 56,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
+            gradient: LinearGradient(
+              colors: [
+                _Tok.accent(widget.isDark),
+                _Tok.accentLt(widget.isDark),
+              ], // 🌟 Gradient
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
             ),
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF2E5BFF).withOpacity(0.38),
+                color: _Tok.accent(
+                  widget.isDark,
+                ).withOpacity(widget.isDark ? 0.25 : 0.38),
                 blurRadius: 18,
                 offset: const Offset(0, 8),
               ),
@@ -683,6 +751,9 @@ class _SignUpButtonState extends State<_SignUpButton>
 
 // ── Or Divider ─────────────────────────────────────────────────
 class _OrDivider extends StatelessWidget {
+  final bool isDark;
+  const _OrDivider({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -690,20 +761,23 @@ class _OrDivider extends StatelessWidget {
         Expanded(
           child: Container(
             height: 1,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Colors.transparent, Color(0xFFDDDDDD)],
+                colors: [
+                  Colors.transparent,
+                  _Tok.divider(isDark),
+                ], // 🌟 ពណ៌បន្ទាត់
               ),
             ),
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Text(
             'Or continue with',
             style: TextStyle(
               fontSize: 14,
-              color: Color(0xFFAAAAAA),
+              color: _Tok.sub(isDark), // 🌟 ពណ៌អក្សរ
               fontWeight: FontWeight.w500,
             ),
           ),
@@ -711,9 +785,12 @@ class _OrDivider extends StatelessWidget {
         Expanded(
           child: Container(
             height: 1,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFFDDDDDD), Colors.transparent],
+                colors: [
+                  _Tok.divider(isDark),
+                  Colors.transparent,
+                ], // 🌟 ពណ៌បន្ទាត់
               ),
             ),
           ),
@@ -726,7 +803,8 @@ class _OrDivider extends StatelessWidget {
 // ── Social Row ─────────────────────────────────────────────────
 class _SocialRow extends StatelessWidget {
   final dynamic authController;
-  const _SocialRow({required this.authController});
+  final bool isDark;
+  const _SocialRow({required this.authController, required this.isDark});
 
   @override
   Widget build(BuildContext context) {
@@ -736,16 +814,23 @@ class _SocialRow extends StatelessWidget {
         _SocialButton(
           icon: AssetIcon.facebook,
           label: 'Facebook',
+          isDark: isDark,
           onTap: () {},
         ),
         const SizedBox(width: 12),
         _SocialButton(
           icon: AssetIcon.google,
           label: 'Google',
+          isDark: isDark,
           onTap: () => authController.loginWithGoogle(),
         ),
         const SizedBox(width: 12),
-        _SocialButton(icon: AssetIcon.apple, label: 'Apple', onTap: () {}),
+        _SocialButton(
+          icon: AssetIcon.apple,
+          label: 'Apple',
+          isDark: isDark,
+          onTap: () {},
+        ),
       ],
     );
   }
@@ -754,10 +839,12 @@ class _SocialRow extends StatelessWidget {
 class _SocialButton extends StatefulWidget {
   final String icon;
   final String label;
+  final bool isDark;
   final VoidCallback onTap;
   const _SocialButton({
     required this.icon,
     required this.label,
+    required this.isDark,
     required this.onTap,
   });
 
@@ -803,12 +890,15 @@ class _SocialButtonState extends State<_SocialButton>
           width: 90,
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: _Tok.surface(widget.isDark), // 🌟 ពណ៌ផ្ទៃ
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFEEEEEE), width: 1.2),
+            border: Border.all(
+              color: _Tok.border(widget.isDark),
+              width: 1.2,
+            ), // 🌟 ពណ៌គែម
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
+                color: Colors.black.withOpacity(widget.isDark ? 0.25 : 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 3),
               ),
@@ -821,10 +911,10 @@ class _SocialButtonState extends State<_SocialButton>
               const SizedBox(height: 5),
               Text(
                 widget.label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w600,
-                  color: Color(0xFF555555),
+                  color: _Tok.ink(widget.isDark), // 🌟 ពណ៌អក្សរ
                 ),
               ),
             ],
@@ -837,23 +927,29 @@ class _SocialButtonState extends State<_SocialButton>
 
 // ── Sign In Row ────────────────────────────────────────────────
 class _SignInRow extends StatelessWidget {
+  final bool isDark;
+  const _SignInRow({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        const Text(
+        Text(
           'Already have an account?',
-          style: TextStyle(fontSize: 14, color: Color(0xFF8A8A8A)),
+          style: TextStyle(
+            fontSize: 14,
+            color: _Tok.sub(isDark),
+          ), // 🌟 ពណ៌អក្សរ
         ),
         GestureDetector(
           onTap: () => Get.toNamed(AppRoutes.LoginScreen),
-          child: const Text(
+          child: Text(
             '  Sign In',
             style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF2E5BFF),
+              color: _Tok.accent(isDark), // 🌟 ពណ៌ខៀវ
             ),
           ),
         ),
@@ -864,28 +960,31 @@ class _SignInRow extends StatelessWidget {
 
 // ── Loading Overlay ────────────────────────────────────────────
 class _LoadingOverlay extends StatelessWidget {
+  final bool isDark;
+  const _LoadingOverlay({required this.isDark});
+
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: Colors.black.withOpacity(0.25),
+      color: Colors.black.withOpacity(isDark ? 0.5 : 0.25),
       child: Center(
         child: Container(
           width: 72,
           height: 72,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: _Tok.surface(isDark), // 🌟 ពណ៌ Card
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.12),
+                color: Colors.black.withOpacity(isDark ? 0.4 : 0.12),
                 blurRadius: 20,
                 offset: const Offset(0, 6),
               ),
             ],
           ),
-          child: const Center(
+          child: Center(
             child: CircularProgressIndicator(
-              color: Color(0xFF2E5BFF),
+              color: _Tok.accent(isDark), // 🌟 ពណ៌ Loading
               strokeWidth: 2.5,
             ),
           ),

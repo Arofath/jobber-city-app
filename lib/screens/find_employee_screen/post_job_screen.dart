@@ -63,13 +63,19 @@ class _PostJobScreenState extends State<PostJobScreen>
   final _emailCtrl = TextEditingController();
   final _telegramCtrl = TextEditingController();
 
-  // ── Design tokens ─────────────────────────────────────────
-
   // ── Dropdown options ──────────────────────────────────────
   static const _categories = [
-    'Design', 'Marketing', 'Technology', 'Engineering', 'Customer Service',
-    'Accounting', 'HR', 'Operations', 'Education', 'Healthcare',
-    'Other (Type your own)', // 🌟 បន្ថែមមួយនេះ
+    'Design',
+    'Marketing',
+    'Technology',
+    'Engineering',
+    'Customer Service',
+    'Accounting',
+    'HR',
+    'Operations',
+    'Education',
+    'Healthcare',
+    'Other (Type your own)',
   ];
   static const _timeTypes = [
     'Full Time',
@@ -116,7 +122,6 @@ class _PostJobScreenState extends State<PostJobScreen>
 
   // ── Time Picker Helper ───────────────────────────────────
   Future<void> _pickWorkingHours(BuildContext context) async {
-    // ១. ជ្រើសរើសម៉ោងចូលធ្វើការ (Start Time)
     final TimeOfDay? startTime = await showTimePicker(
       context: context,
       initialTime: const TimeOfDay(hour: 8, minute: 0),
@@ -124,21 +129,18 @@ class _PostJobScreenState extends State<PostJobScreen>
     );
 
     if (startTime != null) {
-      // ២. ជ្រើសរើសម៉ោងចេញពីធ្វើការ (End Time)
       final TimeOfDay? endTime = await showTimePicker(
         context: context,
-        initialTime: const TimeOfDay(hour: 17, minute: 0), // ម៉ោង 5 ល្ងាច
+        initialTime: const TimeOfDay(hour: 17, minute: 0),
         helpText: 'Select End Time',
       );
 
       if (endTime != null && mounted) {
-        // ៣. បម្លែងម៉ោងទៅជាអក្សរ (AM/PM) ហើយបញ្ចូលគ្នា
         final localizations = MaterialLocalizations.of(context);
         final formattedStart = localizations.formatTimeOfDay(startTime);
         final formattedEnd = localizations.formatTimeOfDay(endTime);
 
         setState(() {
-          // ឧទាហរណ៍លទ្ធផល: "8:00 AM - 5:00 PM"
           _workingHoursCtrl.text = '$formattedStart - $formattedEnd';
         });
       }
@@ -158,12 +160,9 @@ class _PostJobScreenState extends State<PostJobScreen>
       end: Offset.zero,
     ).animate(CurvedAnimation(parent: _stepAnimCtrl, curve: Curves.easeOut));
 
-    // 🌟 ១. ទាញយក Profile របស់ថៅកែពី AuthController
     final profile = Get.find<AuthController>().profileData.value;
 
-    // 🌟 ២. ពិនិត្យមើលថាតើគាត់កំពុង Edit Job ចាស់ ឬ Post Job ថ្មី
     if (widget.jobToEdit != null) {
-      // ករណី Edit Job៖ ទាញទិន្នន័យពីការងារចាស់មកបង្ហាញ
       final job = widget.jobToEdit!;
 
       if (job.logoUrl.isNotEmpty) _companyLogo = File(job.logoUrl);
@@ -184,7 +183,7 @@ class _PostJobScreenState extends State<PostJobScreen>
       _descCtrl.text = job.jobDescription.join('\n');
       _qualCtrl.text = job.minimumQualifications.join('\n');
 
-      _aboutCtrl.text = job.aboutCompany; // ទាញ About ពី Job ចាស់
+      _aboutCtrl.text = job.aboutCompany;
       _perks.addAll(job.perksAndBenefits);
       _skills.addAll(job.requiredSkills);
       _selectedWorkingDays = job.workingDays;
@@ -197,22 +196,17 @@ class _PostJobScreenState extends State<PostJobScreen>
         }
       }
     } else {
-      // 🌟 ករណី Post Job ថ្មី៖ ធ្វើការ Auto-fill ទិន្នន័យពី Profile
       if (profile != null) {
-        // Auto-fill Logo
         if (profile.photoUrl != null && profile.photoUrl!.isNotEmpty) {
           _companyLogo = File(profile.photoUrl!);
         }
 
-        // Auto-fill About Company
         if (profile.aboutCompany != null && profile.aboutCompany!.isNotEmpty) {
           _aboutCtrl.text = profile.aboutCompany!;
         } else if (profile.position != null) {
-          // បើអត់មាន about យក position មកដាក់សិន
           _aboutCtrl.text = profile.position!;
         }
 
-        // Auto-fill Contact Info (Email & Telegram)
         if (profile.email != null) {
           _emailCtrl.text = profile.email!;
         }
@@ -263,12 +257,10 @@ class _PostJobScreenState extends State<PostJobScreen>
     }
   }
 
-  // ត្រូវប្រាកដថាអ្នកដាក់ពាក្យ async នៅទីនេះ
   Future<void> _submitJob() async {
     final PostJobController jobCtrl = Get.find<PostJobController>();
     final currentUserId = Get.find<AuthController>().authData.value?.id ?? '';
 
-    // ១. Validation
     if (_jobTitleCtrl.text.trim().isEmpty ||
         _locationCtrl.text.trim().isEmpty ||
         _selectedCategory == null ||
@@ -283,7 +275,6 @@ class _PostJobScreenState extends State<PostJobScreen>
       return;
     }
 
-    // ២. រៀបចំទិន្នន័យ
     List<String> descList = _descCtrl.text
         .split('\n')
         .where((e) => e.trim().isNotEmpty)
@@ -293,16 +284,13 @@ class _PostJobScreenState extends State<PostJobScreen>
         .where((e) => e.trim().isNotEmpty)
         .toList();
 
-    // 🌟 កំណត់ Category ចុងក្រោយ
     String finalCategory = _selectedCategory ?? 'Other';
     if (_selectedCategory == 'Other (Type your own)') {
       finalCategory = _customCategoryCtrl.text.trim();
-      // បើគាត់រើស Other តែអត់វាយអក្សរ យើងដាក់ General ឱ្យ
       if (finalCategory.isEmpty) finalCategory = 'General';
     }
 
     JobModel newJob = JobModel(
-
       id: widget.jobToEdit?.id ?? 0,
       user_id: currentUserId,
       jobTitle: _jobTitleCtrl.text,
@@ -338,26 +326,18 @@ class _PostJobScreenState extends State<PostJobScreen>
       ],
     );
 
-    // ៣. បញ្ជូនទិន្នន័យ និងរង់ចាំលទ្ធផល (ត្រូវមានពាក្យ await 🌟)
     bool isSuccess;
     if (widget.jobToEdit == null) {
       isSuccess = await jobCtrl.postJob(newJob);
     } else {
       isSuccess = await jobCtrl.updateJob(newJob);
     }
-    // ៤. ឆែកលទ្ធផល
-    if (isSuccess) {
-      Get.back(); // បិទទំព័រ Post Job
 
-      // 🌟 ១. ប្រាប់ HomeFilterController ឱ្យទាញទិន្នន័យថ្មីពី Database មកវិញភ្លាមៗ 🌟
+    if (isSuccess) {
+      Get.back();
       if (Get.isRegistered<HomeFilterController>()) {
         Get.find<HomeFilterController>().fetchAllJobs();
       }
-
-      // 🌟 ២. (បើមាន) ប្រាប់ PostJobController ឱ្យ Refresh បញ្ជីការងាររបស់ថៅកែ (My Jobs)
-      // ដើម្បីឱ្យទំព័រ Profile របស់គាត់ឃើញការងារទី ៤ នេះដែរ
-      // Get.find<PostJobController>().fetchMyPostedJobs(អាយឌីថៅកែ);
-
       Get.snackbar(
         "Success",
         "Job posted successfully!",
@@ -367,7 +347,7 @@ class _PostJobScreenState extends State<PostJobScreen>
       );
     } else {
       Get.snackbar(
-        "Failed", 
+        "Failed",
         "Something went wrong. Please try again.",
         backgroundColor: Colors.redAccent,
         colorText: Colors.white,
@@ -377,7 +357,6 @@ class _PostJobScreenState extends State<PostJobScreen>
     }
   }
 
-  // ── Image picker helper ───────────────────────────────────
   Future<void> _pickLogo() async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(
@@ -390,7 +369,7 @@ class _PostJobScreenState extends State<PostJobScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor, // 🌟
       appBar: _buildAppBar(),
       body: Column(
         children: [
@@ -504,15 +483,15 @@ class _PostJobScreenState extends State<PostJobScreen>
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: Colors.white,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor, // 🌟
       elevation: 0,
       surfaceTintColor: Colors.transparent,
       leading: GestureDetector(
         onTap: () => Navigator.of(context).pop(),
-        child: const Icon(
+        child: Icon(
           Icons.arrow_back_ios_new_rounded,
           size: 16,
-          color: Color(0xFF0F0F0F),
+          color: Theme.of(context).iconTheme.color, // 🌟
         ),
       ),
       title: Text(
@@ -520,14 +499,17 @@ class _PostJobScreenState extends State<PostJobScreen>
         style: TextStyle(
           fontSize: 17,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF0F0F0F),
+          color: Theme.of(context).textTheme.titleLarge?.color, // 🌟
           letterSpacing: -0.2,
         ),
       ),
       centerTitle: true,
       bottom: PreferredSize(
         preferredSize: const Size.fromHeight(1),
-        child: Container(height: 1, color: const Color(0xFFF0F0F0)),
+        child: Container(
+          height: 1,
+          color: Theme.of(context).dividerColor.withOpacity(0.1), // 🌟
+        ),
       ),
     );
   }
@@ -564,8 +546,9 @@ class _StepIndicator extends StatelessWidget {
                 height: 2,
                 decoration: BoxDecoration(
                   color: filled
-                      ? const Color(0xFF2E5BFF)
-                      : const Color(0xFFEEEEEE),
+                      ? Theme.of(context)
+                            .primaryColor // 🌟
+                      : Theme.of(context).dividerColor.withOpacity(0.1), // 🌟
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),
@@ -599,6 +582,9 @@ class _StepDot extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor;
+
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -608,13 +594,13 @@ class _StepDot extends StatelessWidget {
           height: isActive ? 42 : 36,
           decoration: BoxDecoration(
             color: isDone || isActive
-                ? const Color(0xFF2E5BFF)
-                : const Color(0xFFF0F0F0),
+                ? primaryColor
+                : (isDark ? Colors.white10 : const Color(0xFFF0F0F0)), // 🌟
             shape: BoxShape.circle,
             boxShadow: isActive
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF2E5BFF).withOpacity(0.35),
+                      color: primaryColor.withOpacity(0.35),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -624,7 +610,9 @@ class _StepDot extends StatelessWidget {
           child: Icon(
             isDone ? Icons.check_rounded : icon,
             size: isActive ? 20 : 17,
-            color: isDone || isActive ? Colors.white : const Color(0xFFBBBBBB),
+            color: isDone || isActive
+                ? Colors.white
+                : (isDark ? Colors.white54 : const Color(0xFFBBBBBB)), // 🌟
           ),
         ),
         const SizedBox(height: 5),
@@ -634,10 +622,13 @@ class _StepDot extends StatelessWidget {
             fontSize: 10,
             fontWeight: isActive ? FontWeight.w700 : FontWeight.w400,
             color: isActive
-                ? const Color(0xFF2E5BFF)
+                ? primaryColor
                 : isDone
-                ? const Color(0xFF0F0F0F)
-                : const Color(0xFFAAAAAA),
+                ? Theme.of(context)
+                      .textTheme
+                      .bodyLarge
+                      ?.color // 🌟
+                : Theme.of(context).hintColor, // 🌟
           ),
         ),
       ],
@@ -646,9 +637,10 @@ class _StepDot extends StatelessWidget {
 }
 
 // ══════════════════════════════════════════════════════════════
-// STEP 1 — BASIC INFO  (with Company Logo)
+// STEP 1 — BASIC INFO
 // ══════════════════════════════════════════════════════════════
 class _Step1BasicInfo extends StatelessWidget {
+  // ... (មិនមានការផ្លាស់ប្តូរ properties ទេ)
   final File? companyLogo;
   final VoidCallback onPickLogo;
   final VoidCallback onRemoveLogo;
@@ -721,14 +713,13 @@ class _Step1BasicInfo extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _StepHeader(
+        const _StepHeader(
           title: 'Basic Information',
           subtitle: 'Tell candidates what this position is about',
           icon: Icons.work_outline_rounded,
         ),
         const SizedBox(height: 24),
 
-        // ── Company Logo ─────────────────────────────────
         _CompanyLogoCard(
           logo: companyLogo,
           onPick: onPickLogo,
@@ -736,7 +727,6 @@ class _Step1BasicInfo extends StatelessWidget {
         ),
         const SizedBox(height: 16),
 
-        // ── Job Info Card ────────────────────────────────
         _FormCard(
           children: [
             _FormField(
@@ -774,12 +764,10 @@ class _Step1BasicInfo extends StatelessWidget {
                     items: categories,
                     onChanged: onCategoryChanged,
                   ),
-                  // 🌟 លោតប្រអប់វាយអក្សរ បើគាត់រើសយក "Other"
                   if (selectedCategory == 'Other (Type your own)') ...[
                     const SizedBox(height: 10),
                     _TextInput(
-                      controller:
-                          customCategoryCtrl, // កុំភ្លេច pass controller នេះពី PostJobScreen មកផង
+                      controller: customCategoryCtrl,
                       hint: 'e.g. Construction, Real Estate...',
                       icon: Icons.edit_note_rounded,
                     ),
@@ -846,14 +834,18 @@ class _CompanyLogoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor;
+
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor, // 🌟
         borderRadius: BorderRadius.circular(18),
+        border: isDark ? Border.all(color: Colors.white10) : null, // 🌟
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.055),
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.055),
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -861,7 +853,6 @@ class _CompanyLogoCard extends StatelessWidget {
       ),
       child: Row(
         children: [
-          // ── Logo tap area ──────────────────────────────
           GestureDetector(
             onTap: onPick,
             child: Stack(
@@ -874,23 +865,16 @@ class _CompanyLogoCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: logo != null
                         ? Colors.transparent
-                        : const Color(0xFFF0F3FF),
+                        : (isDark
+                              ? primaryColor.withOpacity(0.15)
+                              : const Color(0xFFF0F3FF)), // 🌟
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
                       color: logo != null
-                          ? const Color(0xFF2E5BFF).withOpacity(0.30)
-                          : const Color(0xFF2E5BFF).withOpacity(0.15),
+                          ? primaryColor.withOpacity(0.30)
+                          : primaryColor.withOpacity(isDark ? 0.4 : 0.15),
                       width: 1.5,
                     ),
-                    boxShadow: logo != null
-                        ? [
-                            BoxShadow(
-                              color: const Color(0xFF2E5BFF).withOpacity(0.15),
-                              blurRadius: 12,
-                              offset: const Offset(0, 4),
-                            ),
-                          ]
-                        : [],
                     image: logo != null
                         ? DecorationImage(
                             image: FileImage(logo!),
@@ -902,17 +886,19 @@ class _CompanyLogoCard extends StatelessWidget {
                       ? Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.add_photo_alternate_rounded,
                               size: 28,
-                              color: Color(0xFF2E5BFF),
+                              color: isDark
+                                  ? Colors.blue[300]
+                                  : primaryColor, // 🌟
                             ),
                             const SizedBox(height: 4),
-                            const Text(
+                            Text(
                               'Upload',
                               style: TextStyle(
                                 fontSize: 9.5,
-                                color: Color(0xFF2E5BFF),
+                                color: isDark ? Colors.blue[300] : primaryColor,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -920,8 +906,6 @@ class _CompanyLogoCard extends StatelessWidget {
                         )
                       : null,
                 ),
-
-                // Required star badge
                 Positioned(
                   top: -5,
                   right: -5,
@@ -945,8 +929,6 @@ class _CompanyLogoCard extends StatelessWidget {
                     ),
                   ),
                 ),
-
-                // Remove button when image selected
                 if (logo != null)
                   Positioned(
                     bottom: -5,
@@ -959,7 +941,10 @@ class _CompanyLogoCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: const Color(0xFFDC2626),
                           shape: BoxShape.circle,
-                          border: Border.all(color: Colors.white, width: 2),
+                          border: Border.all(
+                            color: Theme.of(context).cardColor,
+                            width: 2,
+                          ), // 🌟
                         ),
                         child: const Icon(
                           Icons.close_rounded,
@@ -972,26 +957,25 @@ class _CompanyLogoCard extends StatelessWidget {
               ],
             ),
           ),
-
           const SizedBox(width: 16),
-
-          // ── Text + actions ────────────────────────────
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Row(
+                Row(
                   children: [
                     Text(
                       'Company Logo',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF0F0F0F),
+                        color: Theme.of(
+                          context,
+                        ).textTheme.titleLarge?.color, // 🌟
                       ),
                     ),
-                    SizedBox(width: 4),
-                    Text(
+                    const SizedBox(width: 4),
+                    const Text(
                       '*',
                       style: TextStyle(
                         fontSize: 13,
@@ -1010,14 +994,13 @@ class _CompanyLogoCard extends StatelessWidget {
                     fontSize: 12,
                     color: logo != null
                         ? const Color(0xFF16A34A)
-                        : const Color(0xFF8A8A8A),
+                        : Theme.of(context).hintColor, // 🌟
                     height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 10),
                 Row(
                   children: [
-                    // Upload / Change button
                     GestureDetector(
                       onTap: onPick,
                       child: Container(
@@ -1026,17 +1009,8 @@ class _CompanyLogoCard extends StatelessWidget {
                           vertical: 8,
                         ),
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
-                          ),
+                          color: primaryColor, // 🌟
                           borderRadius: BorderRadius.circular(10),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF2E5BFF).withOpacity(0.28),
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -1061,8 +1035,6 @@ class _CompanyLogoCard extends StatelessWidget {
                         ),
                       ),
                     ),
-
-                    // Remove button
                     if (logo != null) ...[
                       const SizedBox(width: 8),
                       GestureDetector(
@@ -1113,21 +1085,17 @@ class _CompanyLogoCard extends StatelessWidget {
 }
 
 // ══════════════════════════════════════════════════════════════
-// STEP 2 — COMPENSATION  (unchanged)
+// STEP 2 — COMPENSATION
 // ══════════════════════════════════════════════════════════════
 class _Step2Compensation extends StatelessWidget {
-  final TextEditingController salaryMinCtrl;
-  final TextEditingController salaryMaxCtrl;
+  // ...(អថេរដូចដើម)
+  final TextEditingController salaryMinCtrl, salaryMaxCtrl, vacancyCtrl;
   final String salaryPeriod;
-  final TextEditingController vacancyCtrl;
-  final String? selectedExperience;
-  final String? selectedEducation;
-  final List<String> salaryPeriods;
-  final List<String> experienceLevels;
-  final List<String> educationLevels;
-  final ValueChanged<String?> onSalaryPeriodChanged;
-  final ValueChanged<String?> onExperienceChanged;
-  final ValueChanged<String?> onEducationChanged;
+  final String? selectedExperience, selectedEducation;
+  final List<String> salaryPeriods, experienceLevels, educationLevels;
+  final ValueChanged<String?> onSalaryPeriodChanged,
+      onExperienceChanged,
+      onEducationChanged;
 
   const _Step2Compensation({
     required this.salaryMinCtrl,
@@ -1149,7 +1117,7 @@ class _Step2Compensation extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _StepHeader(
+        const _StepHeader(
           title: 'Compensation & Requirements',
           subtitle: 'Set salary and candidate requirements',
           icon: Icons.attach_money_rounded,
@@ -1170,11 +1138,14 @@ class _Step2Compensation extends StatelessWidget {
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                     ),
                   ),
-                  const Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 10),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Text(
                       '–',
-                      style: TextStyle(fontSize: 18, color: Color(0xFF8A8A8A)),
+                      style: TextStyle(
+                        fontSize: 18,
+                        color: Theme.of(context).hintColor,
+                      ), // 🌟
                     ),
                   ),
                   Expanded(
@@ -1246,9 +1217,10 @@ class _Step2Compensation extends StatelessWidget {
 }
 
 // ══════════════════════════════════════════════════════════════
-// STEP 3 — DETAILS  (unchanged)
+// STEP 3 — DETAILS
 // ══════════════════════════════════════════════════════════════
 class _Step3Details extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final TextEditingController descCtrl,
       qualCtrl,
       aboutCtrl,
@@ -1277,7 +1249,7 @@ class _Step3Details extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _StepHeader(
+        const _StepHeader(
           title: 'Job Details',
           subtitle: 'Describe the role clearly to attract the right candidates',
           icon: Icons.description_outlined,
@@ -1290,7 +1262,7 @@ class _Step3Details extends StatelessWidget {
               required: true,
               child: _TextInput(
                 controller: descCtrl,
-                hint: 'List the main responsibilities, one per line...',
+                hint: 'List the main responsibilities...',
                 maxLines: 5,
               ),
             ),
@@ -1300,7 +1272,7 @@ class _Step3Details extends StatelessWidget {
               required: true,
               child: _TextInput(
                 controller: qualCtrl,
-                hint: 'List required qualifications, one per line...',
+                hint: 'List required qualifications...',
                 maxLines: 4,
               ),
             ),
@@ -1375,7 +1347,7 @@ class _Step3Details extends StatelessWidget {
                         skills.length,
                         (i) => _RemovableChip(
                           label: skills[i],
-                          color: const Color(0xFF2E5BFF),
+                          color: Theme.of(context).primaryColor, // 🌟
                           onRemove: () => onRemoveSkill(i),
                         ),
                       ),
@@ -1393,9 +1365,10 @@ class _Step3Details extends StatelessWidget {
 }
 
 // ══════════════════════════════════════════════════════════════
-// STEP 4 — SCHEDULE & CONTACT  (unchanged)
+// STEP 4 — SCHEDULE & CONTACT
 // ══════════════════════════════════════════════════════════════
 class _Step4Schedule extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final String? selectedWorkingDays;
   final TextEditingController workingHoursCtrl, emailCtrl, telegramCtrl;
   final List<String> workingDaysOptions;
@@ -1414,10 +1387,12 @@ class _Step4Schedule extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _StepHeader(
+        const _StepHeader(
           title: 'Schedule & Contact',
           subtitle: 'Set working hours and how applicants can reach you',
           icon: Icons.schedule_rounded,
@@ -1441,10 +1416,10 @@ class _Step4Schedule extends StatelessWidget {
               required: false,
               child: _TextInput(
                 controller: workingHoursCtrl,
-                hint: 'e.g. 8:00 AM – 5:00 PM or Flexible Hours (20h/week)',
+                hint: 'e.g. 8:00 AM – 5:00 PM',
                 icon: Icons.access_time_rounded,
-                readOnly: true, // 🌟 បិទមិនឱ្យវាយអក្សរ
-                onTap: onPickWorkingHours, // 🌟 ហៅមុខងារពេលចុចលើប្រអប់
+                readOnly: true,
+                onTap: onPickWorkingHours,
               ),
             ),
           ],
@@ -1452,22 +1427,22 @@ class _Step4Schedule extends StatelessWidget {
         const SizedBox(height: 16),
         _FormCard(
           children: [
-            const Padding(
-              padding: EdgeInsets.only(bottom: 14),
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
               child: Row(
                 children: [
                   Icon(
                     Icons.contact_phone_outlined,
                     size: 16,
-                    color: Color(0xFF8A8A8A),
+                    color: Theme.of(context).hintColor, // 🌟
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Text(
                     'Contact Information',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF8A8A8A),
+                      color: Theme.of(context).hintColor, // 🌟
                     ),
                   ),
                 ],
@@ -1496,20 +1471,17 @@ class _Step4Schedule extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 20),
+
+        // Almost done banner
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                const Color(0xFF2E5BFF).withOpacity(0.06),
-                const Color(0xFF5B7FFF).withOpacity(0.03),
-              ],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: isDark
+                ? Theme.of(context).primaryColor.withOpacity(0.1)
+                : Theme.of(context).primaryColor.withOpacity(0.05), // 🌟
             borderRadius: BorderRadius.circular(18),
             border: Border.all(
-              color: const Color(0xFF2E5BFF).withOpacity(0.15),
+              color: Theme.of(context).primaryColor.withOpacity(0.2), // 🌟
             ),
           ),
           child: Column(
@@ -1521,7 +1493,7 @@ class _Step4Schedule extends StatelessWidget {
                     width: 28,
                     height: 28,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF2E5BFF),
+                      color: Theme.of(context).primaryColor, // 🌟
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: const Icon(
@@ -1531,22 +1503,24 @@ class _Step4Schedule extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 10),
-                  const Text(
+                  Text(
                     'Almost done!',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF2E5BFF),
+                      color: isDark
+                          ? Colors.blue[300]
+                          : Theme.of(context).primaryColor, // 🌟
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 10),
-              const Text(
+              Text(
                 'Review your details above, then tap "Post Job" to publish this listing immediately.',
                 style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF555555),
+                  color: Theme.of(context).textTheme.bodyMedium?.color, // 🌟
                   height: 1.5,
                 ),
               ),
@@ -1560,9 +1534,10 @@ class _Step4Schedule extends StatelessWidget {
 }
 
 // ══════════════════════════════════════════════════════════════
-// NAVIGATION BAR  (unchanged)
+// NAVIGATION BAR
 // ══════════════════════════════════════════════════════════════
 class _StepNavBar extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final int currentStep, totalSteps;
   final VoidCallback onBack, onNext, onSubmit;
   final bool isEditMode;
@@ -1580,6 +1555,8 @@ class _StepNavBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final isLast = currentStep == totalSteps - 1;
     final PostJobController jobCtrl = Get.find<PostJobController>();
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       padding: EdgeInsets.fromLTRB(
         20,
@@ -1588,10 +1565,10 @@ class _StepNavBar extends StatelessWidget {
         MediaQuery.of(context).padding.bottom + 14,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor, // 🌟
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withOpacity(isDark ? 0.4 : 0.06), // 🌟
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -1606,13 +1583,15 @@ class _StepNavBar extends StatelessWidget {
                 height: 52,
                 width: 52,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF5F5F5),
+                  color: isDark
+                      ? Colors.white10
+                      : const Color(0xFFF5F5F5), // 🌟
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.arrow_back_ios_new_rounded,
                   size: 18,
-                  color: Color(0xFF555555),
+                  color: Theme.of(context).iconTheme.color, // 🌟
                 ),
               ),
             )
@@ -1627,18 +1606,16 @@ class _StepNavBar extends StatelessWidget {
                 child: Container(
                   height: 52,
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: isLast
-                          ? [const Color(0xFF16A34A), const Color(0xFF22C55E)]
-                          : [const Color(0xFF2E5BFF), const Color(0xFF5B7FFF)],
-                    ),
+                    color: isLast
+                        ? const Color(0xFF16A34A)
+                        : Theme.of(context).primaryColor, // 🌟
                     borderRadius: BorderRadius.circular(14),
                     boxShadow: [
                       BoxShadow(
                         color:
                             (isLast
                                     ? const Color(0xFF16A34A)
-                                    : const Color(0xFF2E5BFF))
+                                    : Theme.of(context).primaryColor)
                                 .withOpacity(0.35),
                         blurRadius: 14,
                         offset: const Offset(0, 5),
@@ -1691,7 +1668,7 @@ class _StepNavBar extends StatelessWidget {
 }
 
 // ══════════════════════════════════════════════════════════════
-// SHARED FORM WIDGETS  (unchanged)
+// SHARED FORM WIDGETS
 // ══════════════════════════════════════════════════════════════
 class _StepHeader extends StatelessWidget {
   final String title, subtitle;
@@ -1711,15 +1688,11 @@ class _StepHeader extends StatelessWidget {
           width: 44,
           height: 44,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              colors: [Color(0xFF2E5BFF), Color(0xFF5B7FFF)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
+            color: Theme.of(context).primaryColor, // 🌟
             borderRadius: BorderRadius.circular(13),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF2E5BFF).withOpacity(0.30),
+                color: Theme.of(context).primaryColor.withOpacity(0.30),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -1734,19 +1707,19 @@ class _StepHeader extends StatelessWidget {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F0F0F),
+                  color: Theme.of(context).textTheme.titleLarge?.color, // 🌟
                   letterSpacing: -0.4,
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 subtitle,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
-                  color: Color(0xFF8A8A8A),
+                  color: Theme.of(context).hintColor, // 🌟
                   height: 1.4,
                 ),
               ),
@@ -1764,15 +1737,17 @@ class _FormCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardColor, // 🌟
         borderRadius: BorderRadius.circular(18),
+        border: isDark ? Border.all(color: Colors.white10) : null, // 🌟
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.055),
+            color: Colors.black.withOpacity(isDark ? 0.3 : 0.055), // 🌟
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -1805,10 +1780,10 @@ class _FormField extends StatelessWidget {
           children: [
             Text(
               label,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
-                color: Color(0xFF8A8A8A),
+                color: Theme.of(context).hintColor, // 🌟
                 letterSpacing: 0.2,
               ),
             ),
@@ -1833,14 +1808,15 @@ class _FormField extends StatelessWidget {
 }
 
 class _TextInput extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final TextEditingController controller;
   final String hint;
   final int maxLines;
   final TextInputType? keyboardType;
   final List<TextInputFormatter>? inputFormatters;
   final IconData? icon;
-  final bool readOnly; // 🌟 ១. បន្ថែមអថេរនេះ
-  final VoidCallback? onTap; // 🌟 ២. បន្ថែមអថេរនេះ
+  final bool readOnly;
+  final VoidCallback? onTap;
 
   const _TextInput({
     required this.controller,
@@ -1849,40 +1825,47 @@ class _TextInput extends StatelessWidget {
     this.keyboardType,
     this.inputFormatters,
     this.icon,
-    this.readOnly = false, // 🌟 កំណត់លំនាំដើម
-    this.onTap, // 🌟
+    this.readOnly = false,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return TextField(
       controller: controller,
       maxLines: maxLines,
       keyboardType: keyboardType,
       inputFormatters: inputFormatters,
-      readOnly: readOnly, // 🌟 ៣. បញ្ចូលទៅក្នុង TextField
-      onTap: onTap, // 🌟 ៤. បញ្ចូលទៅក្នុង TextField
-      style: const TextStyle(
+      readOnly: readOnly,
+      onTap: onTap,
+      style: TextStyle(
         fontSize: 14,
-        color: Color(0xFF0F0F0F),
+        color: Theme.of(context).textTheme.bodyLarge?.color, // 🌟
         fontWeight: FontWeight.w500,
       ),
       decoration: InputDecoration(
         hintText: hint,
-        hintStyle: const TextStyle(
+        hintStyle: TextStyle(
           fontSize: 13,
-          color: Color(0xFFBBBBBB),
+          color: Theme.of(context).hintColor.withOpacity(0.5), // 🌟
           fontWeight: FontWeight.w400,
         ),
         prefixIcon: icon != null
             ? Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Icon(icon, size: 18, color: const Color(0xFF8A8A8A)),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: Theme.of(context).hintColor,
+                ), // 🌟
               )
             : null,
         prefixIconConstraints: const BoxConstraints(minWidth: 44),
         filled: true,
-        fillColor: const Color(0xFFF5F5F5),
+        fillColor: isDark
+            ? Theme.of(context).dividerColor.withOpacity(0.05)
+            : const Color(0xFFF5F5F5), // 🌟
         contentPadding: EdgeInsets.symmetric(
           horizontal: icon != null ? 4 : 14,
           vertical: 13,
@@ -1891,13 +1874,12 @@ class _TextInput extends StatelessWidget {
           borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide.none,
         ),
-        enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
-          borderSide: BorderSide.none,
-        ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),
-          borderSide: const BorderSide(color: Color(0xFF2E5BFF), width: 1.5),
+          borderSide: BorderSide(
+            color: Theme.of(context).primaryColor,
+            width: 1.5,
+          ), // 🌟
         ),
       ),
     );
@@ -1905,6 +1887,7 @@ class _TextInput extends StatelessWidget {
 }
 
 class _DropField extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final String hint;
   final String? value;
   final List<String> items;
@@ -1919,10 +1902,11 @@ class _DropField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return GestureDetector(
       onTap: () => showModalBottomSheet(
         context: context,
-        backgroundColor: Colors.white,
+        backgroundColor: Theme.of(context).cardColor, // 🌟
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
@@ -1939,11 +1923,13 @@ class _DropField extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: const Color(0xFFF5F5F5),
+          color: isDark
+              ? Theme.of(context).dividerColor.withOpacity(0.05)
+              : const Color(0xFFF5F5F5), // 🌟
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
             color: value != null
-                ? const Color(0xFF2E5BFF).withOpacity(0.3)
+                ? Theme.of(context).primaryColor.withOpacity(0.3)
                 : Colors.transparent,
             width: 1.2,
           ),
@@ -1957,15 +1943,18 @@ class _DropField extends StatelessWidget {
                   fontSize: 14,
                   fontWeight: value != null ? FontWeight.w500 : FontWeight.w400,
                   color: value != null
-                      ? const Color(0xFF0F0F0F)
-                      : const Color(0xFFBBBBBB),
+                      ? Theme.of(context)
+                            .textTheme
+                            .bodyLarge
+                            ?.color // 🌟
+                      : Theme.of(context).hintColor.withOpacity(0.5), // 🌟
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               Icons.keyboard_arrow_down_rounded,
               size: 20,
-              color: Color(0xFF8A8A8A),
+              color: Theme.of(context).hintColor, // 🌟
             ),
           ],
         ),
@@ -1975,6 +1964,7 @@ class _DropField extends StatelessWidget {
 }
 
 class _PickerSheet extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final String title;
   final List<String> items;
   final String? selected;
@@ -1998,17 +1988,17 @@ class _PickerSheet extends StatelessWidget {
             width: 36,
             height: 4,
             decoration: BoxDecoration(
-              color: const Color(0xFFDDDDDD),
+              color: Theme.of(context).dividerColor, // 🌟
               borderRadius: BorderRadius.circular(2),
             ),
           ),
           const SizedBox(height: 14),
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF0F0F0F),
+              color: Theme.of(context).textTheme.titleLarge?.color, // 🌟
             ),
           ),
           const SizedBox(height: 8),
@@ -2027,15 +2017,16 @@ class _PickerSheet extends StatelessWidget {
                       fontSize: 14,
                       fontWeight: sel ? FontWeight.w700 : FontWeight.w400,
                       color: sel
-                          ? const Color(0xFF2E5BFF)
-                          : const Color(0xFF0F0F0F),
+                          ? Theme.of(context)
+                                .primaryColor // 🌟
+                          : Theme.of(context).textTheme.bodyLarge?.color, // 🌟
                     ),
                   ),
                   trailing: sel
-                      ? const Icon(
+                      ? Icon(
                           Icons.check_rounded,
                           size: 18,
-                          color: Color(0xFF2E5BFF),
+                          color: Theme.of(context).primaryColor, // 🌟
                         )
                       : null,
                 );
@@ -2049,6 +2040,7 @@ class _PickerSheet extends StatelessWidget {
 }
 
 class _ChipSelector extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final List<(String, IconData)> options;
   final String? selected;
   final ValueChanged<String?> onTap;
@@ -2061,6 +2053,9 @@ class _ChipSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor;
+
     return Wrap(
       spacing: 8,
       runSpacing: 8,
@@ -2074,13 +2069,13 @@ class _ChipSelector extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
             decoration: BoxDecoration(
               color: isSelected
-                  ? const Color(0xFF2E5BFF)
-                  : const Color(0xFFF5F5F5),
+                  ? primaryColor
+                  : (isDark
+                        ? Theme.of(context).dividerColor.withOpacity(0.05)
+                        : const Color(0xFFF5F5F5)), // 🌟
               borderRadius: BorderRadius.circular(10),
               border: Border.all(
-                color: isSelected
-                    ? const Color(0xFF2E5BFF)
-                    : Colors.transparent,
+                color: isSelected ? primaryColor : Colors.transparent,
               ),
             ),
             child: Row(
@@ -2089,7 +2084,9 @@ class _ChipSelector extends StatelessWidget {
                 Icon(
                   icon,
                   size: 14,
-                  color: isSelected ? Colors.white : const Color(0xFF8A8A8A),
+                  color: isSelected
+                      ? Colors.white
+                      : Theme.of(context).hintColor, // 🌟
                 ),
                 const SizedBox(width: 6),
                 Text(
@@ -2097,7 +2094,9 @@ class _ChipSelector extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isSelected ? Colors.white : const Color(0xFF555555),
+                    color: isSelected
+                        ? Colors.white
+                        : Theme.of(context).textTheme.bodyMedium?.color, // 🌟
                   ),
                 ),
               ],
@@ -2110,6 +2109,7 @@ class _ChipSelector extends StatelessWidget {
 }
 
 class _TagInput extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final TextEditingController controller;
   final String hint;
   final ValueChanged<String> onAdd;
@@ -2124,35 +2124,41 @@ class _TagInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         Expanded(
           child: TextField(
             controller: controller,
-            style: const TextStyle(fontSize: 14, color: Color(0xFF0F0F0F)),
+            style: TextStyle(
+              fontSize: 14,
+              color: Theme.of(context).textTheme.bodyLarge?.color,
+            ), // 🌟
             onSubmitted: onAdd,
             decoration: InputDecoration(
               hintText: hint,
-              hintStyle: const TextStyle(
+              hintStyle: TextStyle(
                 fontSize: 13,
-                color: Color(0xFFBBBBBB),
+                color: Theme.of(context).hintColor.withOpacity(0.5), // 🌟
               ),
-              prefixIcon: Icon(icon, size: 16, color: const Color(0xFF8A8A8A)),
+              prefixIcon: Icon(
+                icon,
+                size: 16,
+                color: Theme.of(context).hintColor,
+              ), // 🌟
               filled: true,
-              fillColor: const Color(0xFFF5F5F5),
+              fillColor: isDark
+                  ? Theme.of(context).dividerColor.withOpacity(0.05)
+                  : const Color(0xFFF5F5F5), // 🌟
               contentPadding: const EdgeInsets.symmetric(vertical: 12),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
                 borderSide: BorderSide.none,
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(10),
-                borderSide: BorderSide.none,
-              ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(10),
-                borderSide: const BorderSide(
-                  color: Color(0xFF2E5BFF),
+                borderSide: BorderSide(
+                  color: Theme.of(context).primaryColor, // 🌟
                   width: 1.5,
                 ),
               ),
@@ -2166,7 +2172,7 @@ class _TagInput extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: const Color(0xFF2E5BFF),
+              color: Theme.of(context).primaryColor, // 🌟
               borderRadius: BorderRadius.circular(10),
             ),
             child: const Icon(Icons.add_rounded, color: Colors.white, size: 20),
@@ -2178,6 +2184,7 @@ class _TagInput extends StatelessWidget {
 }
 
 class _RemovableChip extends StatelessWidget {
+  // ...(អថេរដូចដើម)
   final String label;
   final Color color;
   final VoidCallback onRemove;

@@ -1,5 +1,21 @@
 import 'package:flutter/material.dart';
 
+// ── Adaptive Tokens (Pure Dark Mode) ──────────────────────────
+class _Tok {
+  static Color surface(bool d) => d ? const Color(0xFF1E1E1E) : Colors.white;
+  static Color border(bool d) =>
+      d ? const Color(0xFF383838) : const Color(0xFFE8E6E0);
+  static Color inactiveBg(bool d) =>
+      d ? const Color(0xFF2C2C2C) : const Color(0xFFF0EEE9);
+  static Color inactiveFg(bool d) =>
+      d ? const Color(0xFF757575) : const Color(0xFFBBBBBB);
+  static Color ink(bool d) => d ? Colors.white : const Color(0xFF1A1A1A);
+  static Color muted(bool d) =>
+      d ? const Color(0xFFAAAAAA) : const Color(0xFFAAAAAA);
+  static Color accent(bool d) =>
+      d ? const Color(0xFF6B94FF) : const Color(0xFF2E5BFF);
+}
+
 class StageTimeline extends StatelessWidget {
   final String currentStatus;
 
@@ -23,13 +39,24 @@ class StageTimeline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = _activeIndex;
+    // 🌟 ឆែក Theme បច្ចុប្បន្ន
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _Tok.surface(isDark), // 🌟 ពណ៌ Background
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: isDark
+              ? _Tok.border(isDark)
+              : Colors.transparent, // 🌟 បន្ថែមបន្ទាត់គែមពេល Dark
+          width: 0.75,
+        ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(
+              isDark ? 0.25 : 0.04,
+            ), // 🌟 ដំឡើងស្រមោល
             blurRadius: 14,
             offset: const Offset(0, 4),
           ),
@@ -46,8 +73,8 @@ class StageTimeline extends StatelessWidget {
                 height: 2,
                 decoration: BoxDecoration(
                   color: filled
-                      ? const Color(0xFF2E5BFF)
-                      : const Color(0xFFE8E6E0),
+                      ? _Tok.accent(isDark) // 🌟 ពណ៌ខៀវពេល Active
+                      : _Tok.border(isDark), // 🌟 ពណ៌ប្រផេះពេល Inactive
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -60,6 +87,7 @@ class StageTimeline extends StatelessWidget {
             stage: _stages[index],
             done: done,
             current: current,
+            isDark: isDark, // 🌟 បញ្ជូន isDark ទៅ Node
           );
         }),
       ),
@@ -77,19 +105,22 @@ class _StageNode extends StatelessWidget {
   final _Stage stage;
   final bool done;
   final bool current;
+  final bool isDark; // 🌟 ទទួលយក Theme State
 
   const _StageNode({
     required this.stage,
     required this.done,
     required this.current,
+    required this.isDark,
   });
 
   @override
   Widget build(BuildContext context) {
+    // 🌟 កំណត់ពណ៌តាម Theme និងស្ថានភាព (Done/Current)
     final Color bg = done || current
-        ? const Color(0xFF2E5BFF)
-        : const Color(0xFFF0EEE9);
-    final Color fg = done || current ? Colors.white : const Color(0xFFBBBBBB);
+        ? _Tok.accent(isDark)
+        : _Tok.inactiveBg(isDark);
+    final Color fg = done || current ? Colors.white : _Tok.inactiveFg(isDark);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -104,7 +135,9 @@ class _StageNode extends StatelessWidget {
             boxShadow: current
                 ? [
                     BoxShadow(
-                      color: const Color(0xFF2E5BFF).withOpacity(0.35),
+                      color: _Tok.accent(
+                        isDark,
+                      ).withOpacity(isDark ? 0.45 : 0.35), // 🌟 ពណ៌ស្រមោលខៀវ
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -124,10 +157,10 @@ class _StageNode extends StatelessWidget {
             fontSize: 11,
             fontWeight: current ? FontWeight.w700 : FontWeight.w400,
             color: current
-                ? const Color(0xFF2E5BFF)
+                ? _Tok.accent(isDark) // 🌟 ពណ៌ខៀវពេលកំពុងស្ថិតក្នុង Stage នេះ
                 : done
-                ? const Color(0xFF1A1A1A)
-                : const Color(0xFFAAAAAA),
+                ? _Tok.ink(isDark) // 🌟 ពណ៌អក្សរធម្មតាពេលឆ្លងកាត់រួច
+                : _Tok.muted(isDark), // 🌟 ពណ៌ប្រផេះពេលមិនទាន់ទៅដល់
           ),
         ),
       ],

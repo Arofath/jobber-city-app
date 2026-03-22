@@ -29,7 +29,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   var selectedCategory = "All".obs;
 
-  // Category Logic ដែលអ្នកចង់រក្សាទុកក្នុង Screen ដដែល
   List<JobModel> get filteredJobs {
     if (selectedCategory.value == "All") return filterController.allJobs;
     return filterController.allJobs
@@ -40,32 +39,26 @@ class _HomeScreenState extends State<HomeScreen> {
   List<String> get categories {
     final distinctCategories = filterController.allJobs
         .map((j) {
-          // ១. កាត់ការដកឃ្លាចេញសងខាង
           String cat = j.category.trim();
-          // ២. ធ្វើឱ្យអក្សរដំបូងជាអក្សរធំ (Title Case) ដើម្បីកុំឱ្យ "tech" និង "Tech" ក្លាយជា ២ ផ្សេងគ្នា
           if (cat.isNotEmpty) {
             cat = '${cat[0].toUpperCase()}${cat.substring(1)}';
           }
           return cat;
         })
-        .where((c) => c.isNotEmpty) // ការពារកុំឱ្យមាន Category ទទេ
-        .toSet() // ៣. toSet() នឹងលុបឈ្មោះដែលជាន់គ្នាចោលដោយស្វ័យប្រវត្តិ
+        .where((c) => c.isNotEmpty)
+        .toSet()
         .toList();
 
-    // តម្រៀបតាមអក្ខរក្រម (A-Z) ដើម្បីងាយស្រួលរក
     distinctCategories.sort();
-
     return ["All", ...distinctCategories];
   }
 
   ImageProvider? _getAvatarImage(String? path) {
-    if (path == null || path.trim().isEmpty) {
-      return null; // គ្មានរូបភាព
-    }
+    if (path == null || path.trim().isEmpty) return null;
     if (path.startsWith('http') || path.startsWith('https')) {
-      return NetworkImage(path); // ជារូបភាពពី Google ឬ Internet
+      return NetworkImage(path);
     } else {
-      return FileImage(File(path)); // ជារូបភាពដែលរើសចេញពី Gallery ទូរស័ព្ទ
+      return FileImage(File(path));
     }
   }
 
@@ -73,9 +66,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     var height = MediaQuery.of(context).size.height;
     var width = MediaQuery.of(context).size.width;
+
+    // 🌟 ឆែកមើលថាតើជា Dark Mode ឬអត់
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final primaryColor = Theme.of(context).primaryColor;
+    final textColor = Theme.of(context).textTheme.titleLarge?.color;
+
     return Scaffold(
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor, // 🌟
       appBar: PreferredSize(
-        preferredSize: Size.fromHeight(65),
+        preferredSize: const Size.fromHeight(65),
         child: SafeArea(
           child: Padding(
             padding: const EdgeInsets.only(left: 16, right: 16, top: 8),
@@ -94,15 +94,14 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(
         child: Padding(
-          //padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
           padding: const EdgeInsets.symmetric(horizontal: 16.0),
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             child: Column(
               children: [
-                SizedBox(height: 20),
-                _buildSearchField(),
-                SizedBox(height: 20),
+                const SizedBox(height: 20),
+                _buildSearchField(isDark), // 🌟 បញ្ជូន isDark ទៅ
+                const SizedBox(height: 20),
                 _buildCardPoster(context),
                 const SizedBox(height: 20),
                 Row(
@@ -113,19 +112,20 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: GoogleFonts.roboto(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: textColor, // 🌟 ប្តូរពណ៌អក្សរតាម Theme
                       ),
                     ),
                     Text(
                       'See All',
                       style: GoogleFonts.roboto(
                         fontSize: 14,
-                        color: AppColors.primaryColor,
+                        color: isDark ? Colors.blue[300] : primaryColor, // 🌟
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                _buildRecommendation(height, width),
+                _buildRecommendation(height, width, textColor),
                 const SizedBox(height: 10),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -135,6 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       style: GoogleFonts.roboto(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
+                        color: textColor, // 🌟
                       ),
                     ),
                     InkWell(
@@ -148,16 +149,16 @@ class _HomeScreenState extends State<HomeScreen> {
                         'See All',
                         style: GoogleFonts.roboto(
                           fontSize: 14,
-                          color: AppColors.primaryColor,
+                          color: isDark ? Colors.blue[300] : primaryColor, // 🌟
                         ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                _buildCategory(),
+                _buildCategory(isDark, primaryColor), // 🌟 បញ្ជូនពណ៌
                 const SizedBox(height: 10),
-                _buildRecentJobs(width),
+                _buildRecentJobs(width, textColor),
                 const SizedBox(height: 10),
               ],
             ),
@@ -167,14 +168,19 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  SizedBox _buildRecommendation(double height, double width) {
+  SizedBox _buildRecommendation(double height, double width, Color? textColor) {
     return SizedBox(
       height: height * 0.27,
       child: Obx(() {
         final displayJobs = filterController.recommendedJobs;
 
         if (displayJobs.isEmpty) {
-          return const Center(child: Text("No matching jobs found."));
+          return Center(
+            child: Text(
+              "No matching jobs found.",
+              style: TextStyle(color: Theme.of(context).hintColor),
+            ), // 🌟
+          );
         }
 
         return ListView.builder(
@@ -209,7 +215,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildRecentJobs(double width) {
+  Widget _buildRecentJobs(double width, Color? textColor) {
     return Obx(() {
       if (filterController.isLoading.value) {
         return const Center(child: CircularProgressIndicator());
@@ -217,7 +223,12 @@ class _HomeScreenState extends State<HomeScreen> {
 
       final jobsToShow = filteredJobs;
       if (jobsToShow.isEmpty) {
-        return const Center(child: Text("No jobs found."));
+        return Center(
+          child: Text(
+            "No jobs found.",
+            style: TextStyle(color: Theme.of(context).hintColor),
+          ), // 🌟
+        );
       }
 
       return ListView.builder(
@@ -231,9 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: () {
               Get.toNamed(AppRoutes.DetailScreen, arguments: job);
             },
-            // 🌟 ត្រូវរុំ Obx ទីនេះ ដើម្បីឱ្យការចុច Bookmark នៅលើ Card នីមួយៗ លោតប្តូរពណ៌ភ្លាមៗ
             child: Obx(() {
-              // ឆែកមើល Status របស់ Job នេះរាល់ពេលមានការចុច
               bool isSaved = bookmarkController.isSaved(job.id.toString());
 
               return JobCardWidget(
@@ -257,7 +266,7 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  SizedBox _buildCategory() {
+  SizedBox _buildCategory(bool isDark, Color primaryColor) {
     return SizedBox(
       height: 40,
       child: ListView.builder(
@@ -268,7 +277,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
           return GestureDetector(
             onTap: () => selectedCategory.value = category,
-            // យើងដាក់ Obx តែត្រង់នេះ ដើម្បី Rebuild តែ Item ដែលមានការផ្លាស់ប្តូរ
             child: Obx(() {
               final isSelected = selectedCategory.value == category;
 
@@ -276,15 +284,25 @@ class _HomeScreenState extends State<HomeScreen> {
                 margin: const EdgeInsets.only(right: 8),
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 decoration: BoxDecoration(
-                  color: isSelected ? AppColors.primaryColor : Colors.white,
+                  // 🌟 ប្តូរពណ៌ Background របស់ Category ពេល Dark Mode
+                  color: isSelected
+                      ? primaryColor
+                      : (isDark ? Theme.of(context).cardColor : Colors.white),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.primaryColor),
+                  border: Border.all(
+                    color: isSelected
+                        ? primaryColor
+                        : (isDark ? Colors.white24 : primaryColor),
+                  ),
                 ),
                 child: Center(
                   child: Text(
                     category,
                     style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.primaryColor,
+                      // 🌟 ប្តូរពណ៌អក្សររបស់ Category
+                      color: isSelected
+                          ? Colors.white
+                          : (isDark ? Colors.white70 : primaryColor),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -305,14 +323,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildCardPoster(BuildContext context) {
     return CarouselCardSlider(
-      images: slideShows, // your existing list
+      images: slideShows,
       height: 180,
       autoPlay: true,
-      autoPlayInterval: Duration(seconds: 4),
+      autoPlayInterval: const Duration(seconds: 4),
     );
   }
 
-  Widget _buildSearchField() {
+  Widget _buildSearchField(bool isDark) {
     return Row(
       children: [
         Expanded(
@@ -326,18 +344,25 @@ class _HomeScreenState extends State<HomeScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
               decoration: BoxDecoration(
-                color: AppColors.textfieldfillcolor,
+                // 🌟 ប្តូរពណ៌ប្រអប់ Search ពេល Dark Mode
+                color: isDark
+                    ? Theme.of(context).dividerColor.withOpacity(0.05)
+                    : AppColors.textfieldfillcolor,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Row(
                 children: [
-                  Image.asset(AssetIcon.search, height: 25),
+                  Image.asset(
+                    AssetIcon.search,
+                    height: 25,
+                    color: Theme.of(context).iconTheme.color, // 🌟
+                  ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
                       'Search for jobs or companies',
                       style: TextStyle(
-                        color: AppColors.textSecondary,
+                        color: Theme.of(context).hintColor, // 🌟
                         fontSize: 16,
                       ),
                     ),
@@ -352,14 +377,13 @@ class _HomeScreenState extends State<HomeScreen> {
           onTap: () async {
             final results = await Get.toNamed(AppRoutes.FilterOptionScreen);
             if (results != null && results is Map<String, dynamic>) {
-              // ហៅ Logic ពី Controller
               filterController.applyCompleteFilter(results);
             }
           },
           child: Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.primaryColor,
+              color: Theme.of(context).primaryColor, // 🌟
               borderRadius: BorderRadius.circular(12),
             ),
             child: Image.asset(
@@ -375,6 +399,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   Widget _buildAppBar(String name, String? avatarPath) {
     final bool hasAvatar = avatarPath != null && avatarPath.trim().isNotEmpty;
+    final isDark = Theme.of(context).brightness == Brightness.dark; // 🌟
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
@@ -382,7 +407,6 @@ class _HomeScreenState extends State<HomeScreen> {
         // ── Avatar ──────────────────────────────────────────────
         GestureDetector(
           onTap: () {
-            // but profile in inner navigator to avoid bottom nav bar
             Navigator.of(
               context,
               rootNavigator: true,
@@ -420,7 +444,10 @@ class _HomeScreenState extends State<HomeScreen> {
                   height: 48,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: const Color(0xFFEAEEFF),
+                    // 🌟 ពណ៌ផ្ទៃពេលអត់រូប
+                    color: isDark
+                        ? const Color(0xFF16181E)
+                        : const Color(0xFFEAEEFF),
                     image: hasAvatar
                         ? DecorationImage(
                             image: _getAvatarImage(avatarPath)!,
@@ -434,10 +461,12 @@ class _HomeScreenState extends State<HomeScreen> {
                             name.isNotEmpty
                                 ? name.trim()[0].toUpperCase()
                                 : '?',
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 19,
                               fontWeight: FontWeight.w700,
-                              color: Color(0xFF2E5BFF),
+                              color: isDark
+                                  ? Colors.blue[300]
+                                  : const Color(0xFF2E5BFF), // 🌟
                               letterSpacing: -0.5,
                             ),
                           ),
@@ -459,9 +488,9 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text(
                 GreetingUtil.getGreeting(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
-                  color: Color(0xFF8A8A8A),
+                  color: Theme.of(context).hintColor, // 🌟
                   fontWeight: FontWeight.w400,
                   letterSpacing: 0.1,
                 ),
@@ -471,10 +500,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 name,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: Color(0xFF0F0F0F),
+                  color: Theme.of(context).textTheme.titleLarge?.color, // 🌟
                   letterSpacing: -0.4,
                   height: 1.2,
                 ),
@@ -501,15 +530,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 width: 46,
                 height: 46,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF7F8FC),
+                  // 🌟 ពណ៌ Background និង Border កណ្តឹងពេល Dark Mode
+                  color: isDark
+                      ? Theme.of(context).dividerColor.withOpacity(0.05)
+                      : const Color(0xFFF7F8FC),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: const Color(0xFFEBEDF5), width: 1),
+                  border: Border.all(
+                    color: isDark ? Colors.white10 : const Color(0xFFEBEDF5),
+                    width: 1,
+                  ),
                 ),
                 child: Center(
                   child: Image.asset(
                     AssetIcon.notifications,
                     width: 22,
                     height: 22,
+                    color: Theme.of(context).iconTheme.color, // 🌟 ពណ៌ Icon
                   ),
                 ),
               ),
@@ -524,7 +560,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     color: const Color(0xFFEF4444),
                     shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white, width: 1.5),
+                    border: Border.all(
+                      color: Theme.of(
+                        context,
+                      ).scaffoldBackgroundColor, // 🌟 Border របស់សញ្ញាក្រហម
+                      width: 1.5,
+                    ),
                     boxShadow: [
                       BoxShadow(
                         color: const Color(0xFFEF4444).withOpacity(0.40),
