@@ -1,4 +1,4 @@
-name: Jobber-City
+name: Jobber City
 
 on:
   workflow_dispatch:
@@ -11,18 +11,17 @@ jobs:
     name: 🎉 iOS Build
     runs-on: macos-latest
     env:
-      APP_NAME: "Ey Kor Ban"  # Set the app name here
+      APP_NAME: "Ey Kor Ban" # Set the app name here
 
     steps:
       - uses: actions/checkout@v3
 
       - uses: subosito/flutter-action@v2
         with:
-          channel: 'stable'
+          channel: "stable"
           architecture: x64
-          
+
       - run: flutter pub get
-      
 
       - run: pod repo update
         working-directory: ios
